@@ -63,3 +63,24 @@ loaded page, with the same display scale and window size. Record capture
 latency, UI responsiveness and PSS/RSS; repeat with Memory Saver off and on.
 Check the preview after rapid toggling and closing or moving a tab. No
 automatic tab suspension or measured memory reduction is implied.
+
+
+### Lazy embedding initialization
+
+The local backend constructs model metadata and binds its socket at startup,
+but initializes the FastEmbed/ONNX model on the first encode request.
+Concurrent requests share a successful initialization; a failed load returns
+through the existing request error path and can be retried. The selected
+model, cache directory, vector dimension, batch size and persisted index
+format are unchanged. The readiness marker does not guarantee that the
+embedding weights are already loaded or that inference has succeeded.
+After first use, the model remains resident; this is not idle eviction.
+
+Measure backend readiness time and process PSS before the first embedding
+request, then measure the first and subsequent encode latencies and PSS.
+Use the same selected model and cached weights for both builds. Test an
+empty cache separately, including download failure, retry and existing
+client-side timeouts. If background indexing triggers inference immediately
+after launch, lazy initialization may only shift startup work rather than
+reduce settled RAM. Do not delete or rebuild the user's existing index for
+this test; use a disposable profile and verify search results and dimensions.
