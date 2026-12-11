@@ -424,14 +424,9 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
   }
 
   attachListeners() {
-    // @ts-ignore
-    const unsubWebContentsEvents = window.preloadEvents.onWebContentsViewEvent(
+    const unsubWebContentsEvents = this.manager.viewEvents.subscribe(
+      this.view.id,
       (event: WebContentsViewEvent) => {
-        // only handle events for our own view
-        if (event.viewId !== this.view.id) {
-          return
-        }
-
         let skipDispatch = false
 
         if (event.type === WebContentsViewEventType.DID_FINISH_LOAD) {
@@ -1324,11 +1319,13 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
     this.boundsDispatcher.dispose()
     // Clean up subscription handlers
     this._unsubs.forEach((unsub) => unsub())
+    this._unsubs = []
 
     // Unregister the new window handler if it was registered
     if (this._newWindowHandlerRegistered) {
       // @ts-ignore
       window.api.unregisterNewWindowHandler(this.webContentsId)
+      this._newWindowHandlerRegistered = false
     }
   }
 
