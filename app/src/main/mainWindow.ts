@@ -162,6 +162,12 @@ export function createWindow() {
   })()
 
   webRequestManager.addBeforeRequest(webviewSession, (details, callback) => {
+    // Fast path: regular web traffic never needs the internal-protocol checks below.
+    if (details.url.startsWith('http')) {
+      callback({})
+      return
+    }
+
     const isSurfProtocol = details.url.startsWith('surf:')
     const isSurfletProtocol = details.url.startsWith('surflet:')
     const isInternalPageRequest = details.url.startsWith('surf-internal:')
@@ -200,10 +206,19 @@ export function createWindow() {
   })
 
   webRequestManager.addBeforeSendHeaders(webviewSession, (details, callback) => {
-    const { requestHeaders, url, id } = details
-    const parsedURL = new URL(url)
-    const isTwitch = parsedURL.hostname === 'twitch.tv' || parsedURL.hostname.endsWith('.twitch.tv')
-    const isGoogleAccounts = parsedURL.hostname === 'accounts.google.com'
+    const { requestHeaders, url, id, resourceType } = details
+    const isMainFrame = resourceType === 'mainFrame'
+    const isGoogleAccounts = url.startsWith('https://accounts.google.com/')
+
+    // The session user agent already covers everything else; touching headers on
+    // every subresource only costs main-process time on heavy pages.
+    if (!isMainFrame && !isGoogleAccounts) {
+      callback({})
+      return
+    }
+
+    const hostname = new URL(url).hostname
+    const isTwitch = hostname === 'twitch.tv' || hostname.endsWith('.twitch.tv')
 
     if (!isTwitch) {
       requestHeaders['User-Agent'] = isGoogleAccounts
@@ -211,7 +226,9 @@ export function createWindow() {
         : webviewSessionUserAgent
     }
 
-    requestHeaderMap.set(id, url, { ...requestHeaders })
+    // Only main frames are read back (PDF handling). Recording every subresource
+    // evicted them from the 50-entry map on busy pages.
+    if (isMainFrame) requestHeaderMap.set(id, url, { ...requestHeaders })
     callback({ requestHeaders })
   })
 
@@ -294,7 +311,6 @@ export function createWindow() {
     if (isPDF && !isAttachment) {
       callback({ cancel: true })
 
-      const requestData = requestHeaderMap.pop(details.id)
       const tmpFile = join(app.getPath('temp'), crypto.randomUUID())
       const url = requestData?.url ?? details.url
 

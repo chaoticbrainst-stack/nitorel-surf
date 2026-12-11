@@ -290,6 +290,8 @@ const configureGpu = () => {
   cl.appendSwitch('enable-gpu-rasterization')
   cl.appendSwitch('enable-zero-copy')
   cl.appendSwitch('ignore-gpu-blocklist')
+  // Vulkan does not work with the Wayland backend and only logs errors there.
+  cl.appendSwitch('disable-features', 'Vulkan')
 }
 
 const setupApplication = () => {
