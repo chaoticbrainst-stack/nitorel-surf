@@ -403,12 +403,27 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
       }
     }
 
+    if (view.isPermanentlyClosed || !view.webContents) return false
     await view.webContents.action(WebContentsViewActionType.ACTIVATE)
+    if (view.isPermanentlyClosed) return false
     this.activeViewId.set(view.id)
 
     this.emit(ViewManagerEmitterNames.ACTIVATED, view.webContents)
 
     return true
+  }
+
+  releaseClosedTabView(view: WebContentsView) {
+    try {
+      view.closePermanently()
+    } finally {
+      this.views.update((views) => views.filter((item) => item !== view))
+      this.webContentsViews.delete(view.id)
+      this.viewOverlays.delete(view.id)
+      if (this.activeViewIdValue === view.id) this.activeViewId.set(null)
+      if (this.activeSidebarView === view) this.setSidebarState({ view: null })
+      this.emit(ViewManagerEmitterNames.DELETED, view.id)
+    }
   }
 
   async destroy(viewId: string) {
