@@ -20,6 +20,19 @@ export async function setupAdblocker() {
   // })
   // TODO: caching might be the cause
   blocker = await ElectronBlocker.fromPrebuiltAdsOnly(fetch)
+
+  // The DOM mutation observer sends an IPC round trip for every DOM change.
+  // Streaming pages (AI chats) change the DOM constantly, which made the whole
+  // browser sluggish. Network blocking and first-load cosmetics stay on.
+  blocker.onIsMutationObserverEnabled = async () => false
+
+  // Cosmetic filters and scriptlets are injected through a preload, outside
+  // webRequest, so the allowlist has to be applied here as well.
+  const injectCosmetics = blocker.onInjectCosmeticFilters
+  blocker.onInjectCosmeticFilters = async (event, url, msg) => {
+    if (isAdblockExempt(url)) return
+    return injectCosmetics(event, url, msg)
+  }
 }
 
 export function initAdblocker(partition: string) {
