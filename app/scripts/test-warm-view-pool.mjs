@@ -66,3 +66,44 @@ test('shared notebook consumers cannot take an unfinished or already claimed vie
   await pool.fill(() => ({ id: 'next' }), async () => {}, () => {})
   assert.deepEqual(pool.take(), { id: 'next' })
 })
+
+test('memory saver releases only the unclaimed spare and blocks refills', async () => {
+  const pool = new WarmViewPool()
+  const released = []
+  const destroy = (value) => released.push(value)
+  await pool.fill(() => 'active', async () => {}, destroy)
+  const active = pool.take()
+  await pool.fill(() => 'spare', async () => {}, destroy)
+  pool.setEnabled(false, destroy)
+  await pool.fill(() => assert.fail('disabled pool allocated'), async () => {}, destroy)
+  assert.equal(active, 'active')
+  assert.deepEqual(released, ['spare'])
+  assert.equal(pool.size, 0)
+  pool.setEnabled(true, destroy)
+  await pool.fill(() => 'next', async () => {}, destroy)
+  assert.equal(pool.take(), 'next')
+})
+
+test('disabling invalidates in-flight warm-up even after re-enabling', async () => {
+  const pool = new WarmViewPool()
+  const pending = deferred()
+  const released = []
+  const destroy = (value) => released.push(value)
+  const first = pool.fill(() => 'old', () => pending.promise, destroy)
+  pool.setEnabled(false, destroy)
+  pool.setEnabled(true, destroy)
+  pending.resolve()
+  await first
+  assert.deepEqual(released, ['old'])
+  assert.equal(pool.size, 0)
+  await pool.fill(() => 'new', async () => {}, destroy)
+  assert.equal(pool.take(), 'new')
+})
+
+test('disposed pools cannot be re-enabled', async () => {
+  const pool = new WarmViewPool()
+  pool.dispose(() => {})
+  pool.setEnabled(true, () => {})
+  await pool.fill(() => assert.fail('disposed pool allocated'), async () => {}, () => {})
+  assert.equal(pool.size, 0)
+})
