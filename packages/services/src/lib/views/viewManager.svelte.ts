@@ -22,6 +22,17 @@ import { ResourceManager, useResourceManager } from '../resources'
 import { useMessagePortPrimary } from '../messagePort/messagePortEvents'
 import { HistoryEntriesManager } from '../history'
 
+/*
+ * Background warm-up (view pool, prepared new-tab/homepage views) spawns whole renderer
+ * processes. Running it right at startup or right after a tab opens competed with the page
+ * the user is waiting for. Wait a few seconds, then for an idle moment.
+ */
+const whenIdle = (fn: () => void, delay = 4000) =>
+  setTimeout(() => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: 10000 })
+    else fn()
+  }, delay)
+
 export type OverlayState = {
   teletypeOpen: boolean
 }
@@ -101,8 +112,10 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
     })
 
     this.attachListeners()
-    this.prepareNewHomepage()
-    this.refillPool()
+    whenIdle(() => {
+      this.prepareNewHomepage()
+      this.refillPool()
+    })
 
     if (isDev) {
       // @ts-ignore
@@ -240,7 +253,7 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
     view.webContents?.loadURL(data.url)
 
     // Refill the pool asynchronously
-    setTimeout(() => this.refillPool(), 100)
+    whenIdle(() => this.refillPool())
 
     return view
   }
@@ -549,7 +562,7 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
       this.newHomepageView = null
 
       // prepare the next new homepage
-      setTimeout(() => this.prepareNewHomepage(), 300)
+      whenIdle(() => this.prepareNewHomepage())
 
       return view
     } catch (error) {

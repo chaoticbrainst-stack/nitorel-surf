@@ -24,6 +24,17 @@ import {
 import { ResourceManager, useResourceManager } from '../resources'
 import { tick } from 'svelte'
 
+/*
+ * Background warm-up (view pool, prepared new-tab/homepage views) spawns whole renderer
+ * processes. Running it right at startup or right after a tab opens competed with the page
+ * the user is waiting for. Wait a few seconds, then for an idle moment.
+ */
+const whenIdle = (fn: () => void, delay = 4000) =>
+  setTimeout(() => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: 10000 })
+    else fn()
+  }, delay)
+
 /**
  * Represents a single tab in the browser window. Each TabItem is associated with a WebContentsView
  * that displays the actual web content. TabItem manages the lifecycle and state of a browser tab,
@@ -257,7 +268,7 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
       this.activeTabId = null
     }
 
-    this.prepareNewTabPage()
+    whenIdle(() => this.prepareNewTabPage())
   }
 
   private async prepareNewTabPage() {
@@ -746,7 +757,7 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
       this.newTabView = null
 
       // prepare the next new tab page
-      setTimeout(() => this.prepareNewTabPage(), 100)
+      whenIdle(() => this.prepareNewTabPage())
 
       return tab
     } catch (error) {
