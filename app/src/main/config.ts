@@ -85,6 +85,7 @@ export const getUserConfig = (path?: string) => {
       save_to_user_downloads: true,
       automatic_chat_prompt_generation: true,
       adblockerEnabled: true,
+      memory_saver: false,
       historySwipeGesture: false,
       has_seen_hero_screen: false,
       skipped_hero_screen: false,
@@ -151,6 +152,11 @@ export const getUserConfig = (path?: string) => {
 
   if (storedConfig.settings.adblockerEnabled === undefined) {
     storedConfig.settings.adblockerEnabled = true
+    changedConfig = true
+  }
+
+  if (typeof storedConfig.settings.memory_saver !== 'boolean') {
+    storedConfig.settings.memory_saver = false
     changedConfig = true
   }
 
