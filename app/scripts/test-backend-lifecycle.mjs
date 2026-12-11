@@ -49,7 +49,7 @@ test('stop cancels a queued restart even after the child has exited', async () =
 })
 
 test('restart ignores the previous child close and clears the previous startup timer', async () => {
-  const server = manager('setTimeout(() => console.log("healthy"), 100); setInterval(() => {}, 1000)')
+  const server = manager('setTimeout(() => console.log("NITOREL_BACKEND_READY_V1"), 100); setInterval(() => {}, 1000)')
   try {
     server.startTimeout = 50
     server.start()
@@ -76,5 +76,34 @@ test('spawn failure clears the current child and permits a bounded retry', async
     server.start()
     await assert.rejects(server.waitForStart(), /ENOENT/)
     await Promise.race([retry, sleep(1000).then(() => { throw new Error('retry not observed') })])
+  } finally { server.stop() }
+})
+
+
+test('only the complete versioned readiness line marks the backend ready', async () => {
+  const server = manager(`
+    console.log('unhealthy')
+    console.log('log mentions NITOREL_BACKEND_READY_V1')
+    process.stdout.write('NITOREL_BACKEND_')
+    setTimeout(() => {
+      process.stdout.write('READY_V1\\nNITOREL_BACKEND_READY_V1\\n')
+    }, 50)
+    setInterval(() => {}, 1000)
+  `)
+  const states = []
+  let ready = 0
+  server.on('ready', () => ready++)
+  server.on('stdout', (line) => states.push([line, server.isHealthy]))
+  try {
+    server.start()
+    await server.waitForStart()
+    await sleep(50)
+    assert.deepEqual(states, [
+      ['unhealthy', false],
+      ['log mentions NITOREL_BACKEND_READY_V1', false],
+      ['NITOREL_BACKEND_READY_V1', true],
+      ['NITOREL_BACKEND_READY_V1', true]
+    ])
+    assert.equal(ready, 1)
   } finally { server.stop() }
 })
