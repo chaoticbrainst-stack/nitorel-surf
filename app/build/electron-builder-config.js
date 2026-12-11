@@ -1,4 +1,4 @@
-const productName = process.env.PRODUCT_NAME || 'Surf'
+const productName = process.env.PRODUCT_NAME || 'Nitorel Surf'
 
 const params = {
   buildName: process.env.BUILD_TAG ? `${productName}-${process.env.BUILD_TAG}` : productName,
@@ -8,7 +8,7 @@ const params = {
 
 function electronBuilderConfig() {
   return {
-    appId: 'surf.deta',
+    appId: 'com.nitorel.surf',
     productName: params.buildName,
     directories: {
       buildResources: params.buildResourcesDir || 'build/resources/prod'
@@ -73,9 +73,10 @@ function electronBuilderConfig() {
       artifactName: `${params.buildName}-${params.appVersion}.\${arch}.\${ext}`
     },
     linux: {
+      executableName: 'nitorel-surf',
       // LINUX_TARGETS=dir is what scripts/omarchy/install.sh uses (no FUSE needed)
       target: (process.env.LINUX_TARGETS || 'AppImage').split(',').map((t) => t.trim()),
-      maintainer: 'deta.surf',
+      maintainer: 'nitorel.com',
       artifactName: `${params.buildName}-${params.appVersion}.\${arch}.\${ext}`,
       category: 'WebBrowser'
     },

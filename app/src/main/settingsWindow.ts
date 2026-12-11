@@ -60,8 +60,7 @@ export function createSettingsWindow(tab?: SettingsWindowTab) {
 
   settingsWindow.webContents.setWindowOpenHandler((details) => {
     const ALLOWED_DOMAINS = [
-      'https://deta.surf',
-      'https://deta.notion.site',
+      'https://nitorel.com',
       'https://github.com',
       'https://ollama.com',
       'https://openrouter.ai',

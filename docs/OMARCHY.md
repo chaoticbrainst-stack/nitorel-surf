@@ -1,6 +1,6 @@
 # Nitorel Surf: Omarchy (Arch + Hyprland) kurulumu
 
-Nitorel Surf, Deta Surf'ün Nitorel ile entegre çatalıdır. Bu sayfa Omarchy'de
+Nitorel Surf, Nitorel ile entegre PKM tarayıcısıdır. Bu sayfa Omarchy'de
 kaynaktan derleyip kullanıcıya kurmayı anlatır.
 
 ## Kurulum

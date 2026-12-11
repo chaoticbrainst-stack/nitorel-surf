@@ -2,19 +2,19 @@
   
 ![splash](./docs/assets/repo-header.png)
 
-[**Website**](https://deta.surf) - [**Discord**](https://deta.surf/discord)
+[**Nitorel**](https://nitorel.com) · [**Omarchy kurulumu**](./docs/OMARCHY.md) · [**Nitorel entegrasyonu**](./docs/NITOREL.md)
 
 </div>
 
 <br>
 
-# Deta Surf: Your AI Notebook
+# Nitorel Surf: PKM destekli tarayıcı
 
-Deta Surf is an AI notebook that brings all your files and the web directly into your stream of thought.
+Nitorel Surf is an AI notebook that brings all your files and the web directly into your stream of thought.
 
 It’s meant for simultaneous research and thinking that minimizes the grunt work: manually searching, opening windows & tabs, scrolling, copying and pasting into a document editor.
 
-Surf is primarily built in Svelte, TypeScript and Rust, runs on MacOS, Windows & Linux, stores data locally in open formats, and is open source.
+Nitorel Surf is primarily built in Svelte, TypeScript and Rust, runs on MacOS, Windows & Linux, stores data locally in open formats, and is open source.
 
 ![split](./docs/assets/split-note.webp)
 
@@ -22,7 +22,7 @@ Surf is primarily built in Svelte, TypeScript and Rust, runs on MacOS, Windows &
 
 Most applications are focused on a single task, or a single media type: notes, websites, or PDFs. Real thinking requires juggling media across sources to make connections and synthesize ideas. We want to help people think better, across all their media.
 
-Surf is built to be personal and open, in service of the user. This means local first data, open data formats, open source, and openness with respect to AI models. [Read more](https://deta.surf/motivation).
+Nitorel Surf is built to be personal and open, in service of the user. This means local first data, open data formats, open source, and openness with respect to AI models.
 
 ## Installation
 
@@ -45,12 +45,12 @@ For building from source and local development, see [CONTRIBUTING.md](CONTRIBUTI
 
 Store almost any media in a private library on your computer, in an open and transparent format.
 
-- Support for local files, sites & links from the web (YouTube, Tweets & more), or create media directly in Surf.
+- Support for local files, sites & links from the web (YouTube, Tweets & more), or create media directly in Nitorel Surf.
 - Organize this library into Notebooks.
 - Open and use much of your library offline.
-- Use your library to power Surf’s AI features.
+- Use your library to power Nitorel Surf’s AI features.
 
-Surf's library is built on a local storage engine called SFFS (Surf Flat File System), which stores data in open and transparent formats.
+Nitorel Surf's library is built on a local storage engine called SFFS (Nitorel Surf Flat File System), which stores data in open and transparent formats.
 
 [Details on the library](/docs/LIBRARY.md).
 
@@ -64,7 +64,7 @@ Explore and think across your digital stuff without opening up a bunch of window
 - Trigger [web searches](./docs/SMART_NOTES.md#web-search) to do research, and bring the results back in your notes.
 - Integrated [citations](./docs/SMART_NOTES.md#citations) deeplinked to original sources, whether a section on a webpage, a timestamp in a video, or a page in a PDF.
 - Generate interactive applications without writing code using [Surflets](./docs/Surflets.md).
-- Paste in images, tables or data from other applications and have Surf understand and incorporate them.
+- Paste in images, tables or data from other applications and have Nitorel Surf understand and incorporate them.
 - Use rich formating, code blocks, to-do lists and more in your notes.
 
 [Read more](/docs/SMART_NOTES.md).
@@ -73,7 +73,7 @@ Explore and think across your digital stuff without opening up a bunch of window
 
 ![split](./docs/assets/another-split.webp)
 
-Surf is built around tabs, split view and a sidebar for easy navigation.
+Nitorel Surf is built around tabs, split view and a sidebar for easy navigation.
 
 - Open local notes, files or web pages in tabs.
 - Split view allows you to view and interact with multiple resources side by side.
@@ -83,7 +83,7 @@ Surf is built around tabs, split view and a sidebar for easy navigation.
 
 ![surflets](./docs/assets/readme/surflets.png)
 
-Surf can code interactive applets to help you visualize, understand or explore concepts or data that are aided with code.
+Nitorel Surf can code interactive applets to help you visualize, understand or explore concepts or data that are aided with code.
 
 [Read more](./docs/SURFLETS.md).
 
@@ -91,7 +91,7 @@ Surf can code interactive applets to help you visualize, understand or explore c
 
 ![models.png](./docs/assets/readme/models.png)
 
-[Surf’s notes](./docs/SMART_NOTES.md) and [Surflets](./docs/SURFLETS.md) are powered by large language models of your choice.
+[Nitorel Surf’s notes](./docs/SMART_NOTES.md) and [Surflets](./docs/SURFLETS.md) are powered by large language models of your choice.
 
 - Bring your own key for popular models
 - Add a cloud model
@@ -105,7 +105,7 @@ Find the most common shortcuts [here](./docs/SHORTCUTS.md).
 
 ## Security
 
-_To report a security concern, please see_ https://github.com/deta/surf/security/policy
+_To report a security concern, please see_ https://github.com/chaoticbrainst-stack/nitorel-surf/security/policy
 
 ## Contributing
 
@@ -126,7 +126,7 @@ Unless otherwise specified in the file or directory, all code defaults to the Ap
 
 See [LICENSE](LICENSE) for more details about the Apache 2.0 license.
 
-**Note:** The Deta name and logos are **not** covered by the Apache 2.0 license.
+**Note:** The Nitorel name and logos are **not** covered by the Apache 2.0 license.
 
 ## Acknowledgements
 

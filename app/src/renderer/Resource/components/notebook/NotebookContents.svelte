@@ -292,16 +292,16 @@
     {:else}
       <div class="px py">
         <section class="empty">
-          <h1>What are Surf Notes?</h1>
+          <h1>What are Nitorel Surf Notes?</h1>
 
           <p style="max-width: 50ch;">
-            Surf notes are rich text documents that you can create manually or generate using Surf's
-            AI from your personal media.<br />
+            Nitorel Surf notes are rich text documents that you can create manually or generate
+            using Nitorel Surf's AI from your personal media.<br />
           </p>
 
           <p style="max-width: 48ch;">
-            Jump start a new note by asking Surf's AI something in the input box above or create a
-            blank note using the button.
+            Jump start a new note by asking Nitorel Surf's AI something in the input box above or
+            create a blank note using the button.
           </p>
         </section>
       </div>
@@ -338,11 +338,11 @@
   {:else if resources.length === 0}
     <div class="px py">
       <div class="empty">
-        <h1>Surf Media</h1>
+        <h1>Nitorel Surf Media</h1>
 
         <p style="max-width: 55ch;">
           Add media from across the web or your system to your notebook and to use it together with
-          Surf Notes to turn them into something great.
+          Nitorel Surf Notes to turn them into something great.
         </p>
 
         <p style="max-width: 57ch;">

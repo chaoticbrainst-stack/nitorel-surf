@@ -145,7 +145,7 @@
     transition: opacity 0.2s ease-in-out;
   }
 
-  :global(.deta-component-wrapper:hover .footer) {
+  :global(.nitorel-component-wrapper:hover .footer) {
     opacity: 1;
   }
 

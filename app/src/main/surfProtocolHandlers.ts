@@ -301,12 +301,12 @@ export const handleSurfFileRequest = async (req: GlobalRequest) => {
 
     if (url.protocol !== 'surf-internal:' && url.protocol !== 'surf:') {
       log.error('Invalid protocol:', url.protocol)
-      return new Response('Invalid Surf protocol URL', { status: 400 })
+      return new Response('Invalid Nitorel Surf protocol URL', { status: 400 })
     }
 
     if (!ALLOWED_HOSTNAMES.includes(url.hostname.toLowerCase())) {
       log.error('Invalid hostname:', url.hostname)
-      return new Response('Invalid Surf internal protocol hostname', { status: 400 })
+      return new Response('Invalid Nitorel Surf internal protocol hostname', { status: 400 })
     }
 
     let targetPath = url.pathname
@@ -314,7 +314,7 @@ export const handleSurfFileRequest = async (req: GlobalRequest) => {
       const rootPath = HOSTNAME_TO_ROOT[url.hostname as keyof typeof HOSTNAME_TO_ROOT]
       if (!rootPath) {
         log.error('Invalid hostname for root path:', url.hostname)
-        return new Response('Invalid Surf internal protocol hostname', { status: 400 })
+        return new Response('Invalid Nitorel Surf internal protocol hostname', { status: 400 })
       }
 
       targetPath = rootPath
@@ -331,7 +331,9 @@ export const handleSurfFileRequest = async (req: GlobalRequest) => {
             const rootPath = HOSTNAME_TO_ROOT['surf']
             if (!rootPath) {
               log.error('Invalid hostname for root path:', url.hostname)
-              return new Response('Invalid Surf internal protocol hostname', { status: 400 })
+              return new Response('Invalid Nitorel Surf internal protocol hostname', {
+                status: 400
+              })
             }
 
             targetPath = rootPath
@@ -339,7 +341,9 @@ export const handleSurfFileRequest = async (req: GlobalRequest) => {
             const rootPath = HOSTNAME_TO_ROOT['surf']
             if (!rootPath) {
               log.error('Invalid hostname for root path:', url.hostname)
-              return new Response('Invalid Surf internal protocol hostname', { status: 400 })
+              return new Response('Invalid Nitorel Surf internal protocol hostname', {
+                status: 400
+              })
             }
 
             targetPath = rootPath
@@ -351,7 +355,7 @@ export const handleSurfFileRequest = async (req: GlobalRequest) => {
           const rootPath = HOSTNAME_TO_ROOT['surf']
           if (!rootPath) {
             log.error('Invalid hostname for root path:', url.hostname)
-            return new Response('Invalid Surf internal protocol hostname', { status: 400 })
+            return new Response('Invalid Nitorel Surf internal protocol hostname', { status: 400 })
           }
 
           targetPath = rootPath

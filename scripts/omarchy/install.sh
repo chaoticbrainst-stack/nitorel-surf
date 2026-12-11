@@ -82,7 +82,7 @@ find_unpacked() {
 
 find_binary() {
   local dir="$1" name
-  for name in desktop surf nitorel-surf; do
+  for name in nitorel-surf desktop surf; do
     [[ -x "$dir/$name" ]] && { echo "$name"; return; }
   done
   # fallback: the ELF next to chrome-sandbox that is not a helper

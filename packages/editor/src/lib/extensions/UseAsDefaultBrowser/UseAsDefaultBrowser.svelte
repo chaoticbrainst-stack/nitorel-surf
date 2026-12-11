@@ -40,15 +40,15 @@
     <div class="span flex flex-col">
       <span class="headline">
         {#if $isDefault}
-          Thanks for using Surf as your default browser!
+          Thanks for using Nitorel Surf as your default browser!
         {:else}
-          Surf gets even better the more you use it.
+          Nitorel Surf gets even better the more you use it.
         {/if}
       </span>
       <span class="message">
         {#if $isDefault}
-          Join our <a href="https://discord.com/invite/r85tk92YXZ">Discord Community</a> to get early
-          access to new features and to get help with any issues you may have.
+          Follow <a href="https://nitorel.com">nitorel.com</a> to get early access to new features and
+          to get help with any issues you may have.
         {:else}
           <div class="flex flex-row gap-2">
             <Icon name="face" />
