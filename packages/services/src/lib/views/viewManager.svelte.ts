@@ -21,6 +21,7 @@ import type { NewWindowRequest } from '../ipc/events'
 import { ResourceManager, useResourceManager } from '../resources'
 import { useMessagePortPrimary } from '../messagePort/messagePortEvents'
 import { HistoryEntriesManager } from '../history'
+import { WarmViewPool } from './warmViewPool'
 
 /*
  * Background warm-up (view pool, prepared new-tab/homepage views) spawns whole renderer
@@ -73,9 +74,8 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
 
   private unsubs: Fn[] = []
   private newHomepageView: WebContentsView | null = null
-  private viewPoolWebPages: WebContentsView[] = [] // Pool of pre-created views for http(s)://
-  private viewPoolSurfProtocol: WebContentsView[] = [] // Pool of pre-created views for surf://
-  private readonly poolSize = 1 // Number of views to pre-create
+  private viewPoolWebPages = new WarmViewPool<WebContentsView>()
+  private viewPoolSurfProtocol = new WarmViewPool<WebContentsView>()
 
   static self: ViewManager
 
@@ -159,9 +159,10 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
       })
     )
 
-    window.addEventListener('resize', () => this.handleWindowResize(), { passive: true })
+    const handleResize = () => this.handleWindowResize()
+    window.addEventListener('resize', handleResize, { passive: true })
     this.unsubs.push(() => {
-      window.removeEventListener('resize', () => this.handleWindowResize())
+      window.removeEventListener('resize', handleResize)
     })
 
     // @ts-ignore
@@ -194,35 +195,36 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
 
     this.log.debug('Refilling view pool', type)
     const viewPool = type === 'surf' ? this.viewPoolSurfProtocol : this.viewPoolWebPages
-    const needed = this.poolSize - viewPool.length
+    try {
+      await viewPool.fill(
+        () => {
+          const fullData = {
+            id: generateID(),
+            partition: 'persist:horizon',
+            url: type === 'surf' ? 'surf://surf/resource/blank' : 'about:blank',
+            title: 'New Tab',
+            faviconUrl: '',
+            navigationHistoryIndex: -1,
+            navigationHistory: [],
+            permanentlyActive: false,
+            extractedResourceId: null,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          } satisfies WebContentsViewData
 
-    if (needed <= 0) return
-
-    for (let i = 0; i < needed; i++) {
-      const fullData = {
-        id: generateID(),
-        partition: 'persist:horizon',
-        url: type === 'surf' ? 'surf://surf/resource/blank' : 'about:blank',
-        title: 'New Tab',
-        faviconUrl: '',
-        navigationHistoryIndex: -1,
-        navigationHistory: [],
-        permanentlyActive: false,
-        extractedResourceId: null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      } satisfies WebContentsViewData
-
-      this.log.debug('Creating WebContentsView with data:', fullData)
-      const view = new WebContentsView(fullData, this)
-
-      await view.preloadWebContents({ activate: false })
-      viewPool.push(view)
+          this.log.debug('Creating WebContentsView with data:', fullData)
+          return new WebContentsView(fullData, this)
+        },
+        (view) => view.preloadWebContents({ activate: false }),
+        (view) => view.onDestroy()
+      )
+    } catch (error) {
+      this.log.warn('View pool warm-up failed:', type, error)
     }
   }
 
   private reusePooledViewIfPossible(data: WebContentsViewData) {
-    if (this.viewPoolWebPages.length === 0 && this.viewPoolSurfProtocol.length === 0) {
+    if (this.viewPoolWebPages.size === 0 && this.viewPoolSurfProtocol.size === 0) {
       return null
     }
 
@@ -230,9 +232,9 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
 
     let view: WebContentsView | undefined
     if (url.protocol === 'http:' || url.protocol === 'https:') {
-      view = this.viewPoolWebPages.pop()
+      view = this.viewPoolWebPages.take()
     } else if (url.protocol === 'surf:') {
-      view = this.viewPoolSurfProtocol.pop()
+      view = this.viewPoolSurfProtocol.take()
     }
 
     // Use any available pooled view for web pages
@@ -574,11 +576,8 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
     this.unsubs.forEach((unsub) => unsub())
     this.newHomepageView?.onDestroy()
 
-    this.viewPoolSurfProtocol.forEach((view) => view.onDestroy())
-    this.viewPoolSurfProtocol = []
-
-    this.viewPoolWebPages.forEach((view) => view.onDestroy())
-    this.viewPoolWebPages = []
+    this.viewPoolSurfProtocol.dispose((view) => view.onDestroy())
+    this.viewPoolWebPages.dispose((view) => view.onDestroy())
   }
 
   static provide(resourceManager?: ResourceManager) {
