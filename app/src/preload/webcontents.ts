@@ -22,6 +22,7 @@ import { type ResourceArticle, type Resource } from '@deta/services/resources'
 import { isInternalViewerURL, normalizeURL } from '@deta/utils/formatting'
 import { htmlToMarkdown } from '@deta/utils/formatting'
 import { setupChromeWebStoreApi } from './helpers/chrome-web-store'
+import { indexCitationTexts } from './helpers/citationIndex'
 
 const PDFViewerEntryPoint =
   process.argv.find((arg) => arg.startsWith('--pdf-viewer-entry-point='))?.split('=')[1] || ''
@@ -154,6 +155,8 @@ function runServiceAction(id: string, inputs: WebServiceActionInputs) {
   }
 }
 
+let citationHighlightStyle: HTMLStyleElement | null = null
+
 function handleHighlightText(data: WebViewReceiveEvents[WebViewEventReceiveNames.HighlightText]) {
   console.debug('highlight webview text:', data)
   const texts = data.texts
@@ -161,14 +164,16 @@ function handleHighlightText(data: WebViewReceiveEvents[WebViewEventReceiveNames
     return
   }
 
-  const style = document.createElement('style')
-  style.innerHTML = `
-            .citation-highlight {
-              background-color: #E4D3FD;
-              color: #2F2F59;
-            }
-        `
-  document.head.appendChild(style)
+  if (!citationHighlightStyle?.isConnected) {
+    citationHighlightStyle = document.createElement('style')
+    citationHighlightStyle.textContent = `
+      .citation-highlight {
+        background-color: #E4D3FD;
+        color: #2F2F59;
+      }
+    `
+    document.head.appendChild(citationHighlightStyle)
+  }
 
   // reset highlights
   const highlights = document.querySelectorAll('.citation-highlight') as NodeListOf<HTMLElement>
@@ -179,24 +184,16 @@ function handleHighlightText(data: WebViewReceiveEvents[WebViewEventReceiveNames
     highlight.style.backgroundColor = 'initial'
   })
 
+  const citationIndex = indexCitationTexts(texts)
   const paragraphs = document.querySelectorAll('p')
-  for (const [i, text] of texts.entries()) {
-    paragraphs.forEach((p) => {
-      const content = p.textContent?.trim() ?? ''
-      if (text === content) {
-        // highlight the paragraph
-        p.classList.add('citation-highlight')
-        // the first paragraph is the most relevant
-        if (i == 0) {
-          p.classList.add('citation-to-scroll')
-        }
+  paragraphs.forEach((paragraph) => {
+    const match = citationIndex.get(paragraph.textContent?.trim() ?? '')
+    if (!match) return
 
-        // adjust the hightlight strength based on the position of the text in the array (first is strongest)
-        const strength = 1 - i / texts.length
-        p.style.backgroundColor = `rgba(228, 211, 253, ${strength})`
-      }
-    })
-  }
+    paragraph.classList.add('citation-highlight')
+    if (match.scroll) paragraph.classList.add('citation-to-scroll')
+    paragraph.style.backgroundColor = `rgba(228, 211, 253, ${match.strength})`
+  })
 
   const toScroll = document.querySelectorAll('.citation-to-scroll')
   if (!toScroll || toScroll.length === 0) {
