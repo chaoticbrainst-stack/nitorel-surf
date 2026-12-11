@@ -112,10 +112,25 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
     })
 
     this.attachListeners()
-    whenIdle(() => {
-      this.prepareNotebookView()
-      this.refillPool()
-    })
+    let previousMemorySaver: boolean | undefined
+    this.unsubs.push(
+      this.config.settings.subscribe((settings) => {
+        const memorySaver = settings.memory_saver === true
+        if (previousMemorySaver === memorySaver) return
+        previousMemorySaver = memorySaver
+
+        for (const pool of [this.notebookPool, this.viewPoolWebPages, this.viewPoolSurfProtocol]) {
+          pool.setEnabled(!memorySaver, (view) => view.onDestroy())
+        }
+
+        if (!memorySaver) {
+          whenIdle(() => {
+            this.prepareNotebookView()
+            this.refillPool()
+          })
+        }
+      })
+    )
 
     if (isDev) {
       // @ts-ignore
