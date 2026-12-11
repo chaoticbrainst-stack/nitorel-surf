@@ -135,6 +135,7 @@ export class WCView {
   }
 
   recreateWCVWithDifferentWebPreferences(webPreferences: Electron.WebPreferences) {
+    if (perfLog) console.log(`[perf] view ${this.id.slice(0, 6)} re-created for a preload change`)
     const currentBounds = this.wcv.getBounds()
     const currentNavigationHistory = this.wcv.webContents.navigationHistory.getAllEntries()
     const currentNavigationHistoryIndex = this.wcv.webContents.navigationHistory.getActiveIndex()
@@ -918,8 +919,24 @@ export class WCViewManager extends EventEmitterBase<WCViewManagerEvents> {
   attachViewIPCEvents(view: WCView) {
     // TODO: find way to automatically forward all events from WebContentsView to IPC without manually attaching each one
     let loadStartedAt = 0
+    const trace = (what: string, extra = '') => {
+      if (!perfLog) return
+      const since = loadStartedAt ? `${Date.now() - loadStartedAt} ms` : '-'
+      console.log(`[perf] view ${view.id.slice(0, 6)} ${what} +${since} ${extra}`)
+    }
+    if (perfLog) {
+      view.attachEventListener('did-navigate', (_e, url) => trace('did-navigate', url))
+      view.attachEventListener('dom-ready', () => trace('dom-ready', view.wcv.webContents.getURL()))
+      view.attachEventListener('did-stop-loading', () =>
+        trace('did-stop-loading', view.wcv.webContents.getURL())
+      )
+      view.attachEventListener('did-fail-load', (_e, code, desc, url, isMainFrame) =>
+        trace('did-fail-load', `${code} ${desc} main=${isMainFrame} ${url}`)
+      )
+    }
     view.attachEventListener('did-start-loading', () => {
       loadStartedAt = Date.now()
+      trace('did-start-loading')
       IPC_EVENTS_MAIN.webContentsViewEvent.sendToWebContents(this.window.webContents, {
         type: WebContentsViewEventType.DID_START_LOADING,
         viewId: view.id,
