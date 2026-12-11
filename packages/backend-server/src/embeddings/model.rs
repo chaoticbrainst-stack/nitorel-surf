@@ -1,10 +1,11 @@
+use super::lazy_model::LazyModel;
 use crate::embeddings::chunking::ContentChunker;
 use crate::{BackendError, BackendResult};
 use fastembed::{InitOptions, TextEmbedding};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::string::ToString;
 use strum_macros::{Display, EnumString};
-use tracing::{error, instrument, warn};
+use tracing::{error, info, instrument};
 
 #[derive(Display, Debug, EnumString)]
 #[strum(serialize_all = "snake_case")]
@@ -30,7 +31,8 @@ impl From<EmbeddingModelMode> for fastembed::EmbeddingModel {
 
 pub struct EmbeddingModel {
     model_name: fastembed::EmbeddingModel,
-    model: TextEmbedding,
+    model: LazyModel<TextEmbedding>,
+    cache_dir: PathBuf,
     chunker: ContentChunker,
 }
 
@@ -52,12 +54,12 @@ fn new_fastembed_model(
 impl EmbeddingModel {
     pub fn new_remote(cache_dir: &Path, mode: EmbeddingModelMode) -> BackendResult<Self> {
         let model_name: fastembed::EmbeddingModel = mode.into();
-        let model = new_fastembed_model(cache_dir, model_name.clone(), false)?;
         let chunker = ContentChunker::new(2000, 1);
 
         Ok(Self {
             model_name,
-            model,
+            model: LazyModel::new(),
+            cache_dir: cache_dir.to_path_buf(),
             chunker,
         })
     }
@@ -68,7 +70,13 @@ impl EmbeddingModel {
 
     #[instrument(level = "debug", skip(self, sentences), fields(count = sentences.len()))]
     pub fn encode(&self, sentences: &[String]) -> BackendResult<Vec<Vec<f32>>> {
-        self.model.embed(sentences.to_vec(), Some(1)).map_err(|e| {
+        let model = self.model.get_or_load(|| {
+            info!("loading embedding model on first use");
+            let model = new_fastembed_model(&self.cache_dir, self.model_name.clone(), false)?;
+            info!("embedding model loaded");
+            Ok::<TextEmbedding, BackendError>(model)
+        })?;
+        model.embed(sentences.to_vec(), Some(1)).map_err(|e| {
             error!("Failed to encode {} sentences: {}", sentences.len(), e);
             BackendError::GenericError(format!("Error encoding sentences: {}", e))
         })
