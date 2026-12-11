@@ -3,6 +3,7 @@ pub mod server;
 
 use crate::embeddings::model::EmbeddingModelMode;
 use crate::server::LocalAIServer;
+use std::io::Write;
 use std::path::Path;
 use std::str::FromStr;
 use tracing::info;
@@ -88,6 +89,8 @@ fn main() {
     )
     .expect("failed to create new server");
 
-    info!("healthy");
+    // Machine-readable readiness contract consumed by the Electron manager.
+    println!("NITOREL_BACKEND_READY_V1");
+    std::io::stdout().flush().expect("failed to flush backend readiness");
     server.listen();
 }
