@@ -73,7 +73,7 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
   views: Writable<WebContentsView[]>
 
   private unsubs: Fn[] = []
-  private newHomepageView: WebContentsView | null = null
+  private notebookPool = new WarmViewPool<WebContentsView>()
   private viewPoolWebPages = new WarmViewPool<WebContentsView>()
   private viewPoolSurfProtocol = new WarmViewPool<WebContentsView>()
 
@@ -113,7 +113,7 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
 
     this.attachListeners()
     whenIdle(() => {
-      this.prepareNewHomepage()
+      this.prepareNotebookView()
       this.refillPool()
     })
 
@@ -290,8 +290,8 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
     return view
   }
 
-  create(data: Partial<WebContentsViewData>, fresh = false) {
-    const fullData = {
+  private createViewData(data: Partial<WebContentsViewData>): WebContentsViewData {
+    return {
       id: data.id || generateID(),
       partition: data.partition || 'persist:horizon',
       url: data.url || 'about:blank',
@@ -304,6 +304,11 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
       createdAt: data.createdAt || new Date().toISOString(),
       updatedAt: data.updatedAt || new Date().toISOString()
     } satisfies WebContentsViewData
+
+  }
+
+  create(data: Partial<WebContentsViewData>, fresh = false) {
+    const fullData = this.createViewData(data)
 
     if (fullData.navigationHistory.length > 0) {
       fresh = true
@@ -542,30 +547,37 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
     return view
   }
 
-  private async prepareNewHomepage() {
+  private async prepareNotebookView() {
     try {
-      this.log.debug('Preparing new homepage')
-      this.newHomepageView = await this.create({ url: 'surf://surf/notebook' }, true)
-      await this.newHomepageView.preloadWebContents({ activate: false })
+      await this.notebookPool.fill(
+        () => new WebContentsView(this.createViewData({ url: 'surf://surf/notebook' }), this),
+        (view) => view.preloadWebContents({ activate: false }),
+        (view) => view.onDestroy()
+      )
     } catch (error) {
-      this.log.error('Error preparing new homepage:', error)
+      this.log.error('Error preparing notebook view:', error)
     }
+  }
+
+  takePreparedNotebook(): WebContentsView | undefined {
+    const view = this.notebookPool.take()
+    if (!view) return undefined
+
+    this.views.update((views) => [...views, view])
+    whenIdle(() => this.prepareNotebookView())
+    return view
   }
 
   async openNewHomepage() {
     try {
-      if (!this.newHomepageView) {
+      const prepared = this.takePreparedNotebook()
+      if (!prepared) {
         return this.openURLInSidebar('surf://surf/notebook')
       }
 
-      const view = await this.openViewInSidebar(this.newHomepageView)
+      const view = this.openViewInSidebar(prepared)
       view.changePermanentlyActive(true)
       view.webContents?.activate()
-      this.newHomepageView = null
-
-      // prepare the next new homepage
-      whenIdle(() => this.prepareNewHomepage())
-
       return view
     } catch (error) {
       this.log.error('Error opening new homepage:', error)
@@ -574,7 +586,7 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
 
   onDestroy() {
     this.unsubs.forEach((unsub) => unsub())
-    this.newHomepageView?.onDestroy()
+    this.notebookPool.dispose((view) => view.onDestroy())
 
     this.viewPoolSurfProtocol.dispose((view) => view.onDestroy())
     this.viewPoolWebPages.dispose((view) => view.onDestroy())
