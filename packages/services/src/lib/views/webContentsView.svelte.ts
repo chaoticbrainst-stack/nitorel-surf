@@ -60,6 +60,7 @@ import type { NewWindowRequest } from '../ipc/events'
 import type { ViewManager } from './viewManager.svelte'
 import { ViewLifetime } from './viewLifetime'
 import { PreviewCapture } from './previewCapture'
+import { BoundsDispatcher } from './boundsDispatcher'
 import {
   WebContentsViewEmitterNames,
   type WebContentsEmitterEvents,
@@ -97,6 +98,10 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
   private _lastReceivedFavicons: string[] = []
   private _programmaticNavigation = false
   private readonly previewCapture = new PreviewCapture()
+  private readonly boundsDispatcher = new BoundsDispatcher(
+    (bounds) => this.saveBounds(bounds),
+    (error) => this.log.warn('Failed to update view bounds:', error)
+  )
   private _updatingResourcePromises = new Map<string, Promise<Resource>>()
 
   constructor(
@@ -506,7 +511,7 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
     this._unsubs.push(
       this.bounds.subscribe((bounds) => {
         if (bounds) {
-          this.saveBounds(bounds)
+          this.boundsDispatcher.submit(bounds)
         }
       })
     )
@@ -650,12 +655,13 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
   }
 
   private async saveBounds(bounds: Electron.Rectangle) {
-    await this.action(WebContentsViewActionType.SET_BOUNDS, {
+    const result = await this.action(WebContentsViewActionType.SET_BOUNDS, {
       x: bounds.x,
       y: bounds.y,
       width: bounds.width,
       height: bounds.height
     })
+    if (result !== true) throw new Error('View bounds update was not acknowledged')
   }
 
   addHistoryEntry = useDebounce(async (newUrl: string) => {
@@ -1315,6 +1321,7 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
 
   cleanup() {
     this.previewCapture.dispose()
+    this.boundsDispatcher.dispose()
     // Clean up subscription handlers
     this._unsubs.forEach((unsub) => unsub())
 
