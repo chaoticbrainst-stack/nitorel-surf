@@ -3,6 +3,7 @@ import { derived, get, writable, type Readable, type Writable } from 'svelte/sto
 import {
   WebContentsViewActionType,
   type WebContentsViewData,
+  type WebContentsViewEvent,
   WebContentsViewManagerActionType,
   type Fn
 } from '@deta/types'
@@ -22,6 +23,7 @@ import { ResourceManager, useResourceManager } from '../resources'
 import { useMessagePortPrimary } from '../messagePort/messagePortEvents'
 import { HistoryEntriesManager } from '../history'
 import { WarmViewPool } from './warmViewPool'
+import { ViewEventRouter } from './viewEventRouter'
 
 /*
  * Background warm-up (view pool, prepared new-tab/homepage views) spawns whole renderer
@@ -73,6 +75,9 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
   views: Writable<WebContentsView[]>
 
   private unsubs: Fn[] = []
+  readonly viewEvents = new ViewEventRouter<WebContentsViewEvent>((error) => {
+    this.log.warn('View event handler failed:', error)
+  })
   private notebookPool = new WarmViewPool<WebContentsView>()
   private viewPoolWebPages = new WarmViewPool<WebContentsView>()
   private viewPoolSurfProtocol = new WarmViewPool<WebContentsView>()
@@ -163,6 +168,11 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
   }
 
   private attachListeners() {
+    // @ts-ignore
+    const unsubscribeViewEvents = window.preloadEvents.onWebContentsViewEvent(
+      (event: WebContentsViewEvent) => this.viewEvents.dispatch(event)
+    )
+    this.unsubs.push(unsubscribeViewEvents)
     this.unsubs.push(
       this.shouldHideViews.subscribe((shouldHide) => {
         this.log.debug('shouldHideViews changed:', shouldHide)
@@ -615,7 +625,9 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
   }
 
   onDestroy() {
+    this.viewEvents.dispose()
     this.unsubs.forEach((unsub) => unsub())
+    this.unsubs = []
     this.notebookPool.dispose((view) => view.onDestroy())
 
     this.viewPoolSurfProtocol.dispose((view) => view.onDestroy())
