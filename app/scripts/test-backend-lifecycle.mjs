@@ -2,7 +2,25 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { once } from 'node:events'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { SurfBackendServerManager } from '../src/main/surfBackend.ts'
+import { readFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import vm from 'node:vm'
+import ts from 'typescript'
+
+// Load the actual manager source without requiring the bundled workspace utilities.
+const source = await readFile(new URL('../src/main/surfBackend.ts', import.meta.url), 'utf8')
+const { outputText } = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true }
+})
+const require = createRequire(import.meta.url)
+const module = { exports: {} }
+const scopedRequire = (name) => name === '@deta/utils'
+  ? { isWindows: () => process.platform === 'win32' }
+  : require(name)
+vm.runInThisContext('(function(require, module, exports) {' + outputText + '\n})')(
+  scopedRequire, module, module.exports
+)
+const { SurfBackendServerManager } = module.exports
 
 function manager(source, binary = process.execPath) {
   const server = new SurfBackendServerManager(binary, ['-e', source])
@@ -31,7 +49,7 @@ test('stop cancels a queued restart even after the child has exited', async () =
 })
 
 test('restart ignores the previous child close and clears the previous startup timer', async () => {
-  const server = manager('setTimeout(() => console.log("healthy"), 100); setInterval(() => {}, 1000)')
+  const server = manager('setTimeout(() => console.log("NITOREL_BACKEND_READY_V1"), 100); setInterval(() => {}, 1000)')
   try {
     server.startTimeout = 50
     server.start()
@@ -58,5 +76,34 @@ test('spawn failure clears the current child and permits a bounded retry', async
     server.start()
     await assert.rejects(server.waitForStart(), /ENOENT/)
     await Promise.race([retry, sleep(1000).then(() => { throw new Error('retry not observed') })])
+  } finally { server.stop() }
+})
+
+
+test('only the complete versioned readiness line marks the backend ready', async () => {
+  const server = manager(`
+    console.log('unhealthy')
+    console.log('log mentions NITOREL_BACKEND_READY_V1')
+    process.stdout.write('NITOREL_BACKEND_')
+    setTimeout(() => {
+      process.stdout.write('READY_V1\\nNITOREL_BACKEND_READY_V1\\n')
+    }, 50)
+    setInterval(() => {}, 1000)
+  `)
+  const states = []
+  let ready = 0
+  server.on('ready', () => ready++)
+  server.on('stdout', (line) => states.push([line, server.isHealthy]))
+  try {
+    server.start()
+    await server.waitForStart()
+    await sleep(50)
+    assert.deepEqual(states, [
+      ['unhealthy', false],
+      ['log mentions NITOREL_BACKEND_READY_V1', false],
+      ['NITOREL_BACKEND_READY_V1', true],
+      ['NITOREL_BACKEND_READY_V1', true]
+    ])
+    assert.equal(ready, 1)
   } finally { server.stop() }
 })
