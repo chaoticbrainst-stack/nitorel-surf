@@ -1,4 +1,5 @@
 import { app, BrowserWindow, protocol } from 'electron'
+import { runBareModeIfRequested } from './bareMode'
 import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import { readdir, unlink, stat } from 'fs/promises'
 import { join, dirname } from 'path'
@@ -298,6 +299,7 @@ const setupApplication = () => {
   configureProxy()
   configureGpu()
   initializePaths()
+  if (runBareModeIfRequested()) return
   const gotTheLock = app.requestSingleInstanceLock()
 
   if (!gotTheLock) {
