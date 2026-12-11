@@ -49,6 +49,14 @@ function getBridge(): Promise<BrowserWindow> {
     }
   })
   const win = bridgeWindow
+
+  // This hidden window is a credentialed transport, not a browser tab.
+  // Only the explicit loadURL below may navigate it; deny renderer navigation,
+  // server redirects and popups before loading any remote content.
+  win.webContents.on('will-navigate', (event) => event.preventDefault())
+  win.webContents.on('will-redirect', (event) => event.preventDefault())
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+
   win.on('closed', () => {
     if (bridgeWindow === win) {
       bridgeWindow = null
@@ -58,10 +66,15 @@ function getBridge(): Promise<BrowserWindow> {
 
   bridgeReady = win
     .loadURL(BRIDGE_PAGE)
-    .then(() => win)
+    .then(() => {
+      if (win.webContents.getURL() !== BRIDGE_PAGE) {
+        throw new Error('Unexpected Nitorel bridge page')
+      }
+      return win
+    })
     .catch((err) => {
       log.error('bridge page failed to load', err)
-      win.destroy()
+      if (!win.isDestroyed()) win.destroy()
       throw err
     })
   return bridgeReady
@@ -73,6 +86,11 @@ async function bridgeFetch(
   init: { method: 'GET' | 'POST'; body?: unknown }
 ): Promise<FetchAnswer> {
   const win = await getBridge()
+  // Fail closed if the bridge no longer points to the expected document.
+  if (win.isDestroyed() || win.webContents.getURL() !== BRIDGE_PAGE) {
+    if (!win.isDestroyed()) win.destroy()
+    throw new Error('Unexpected Nitorel bridge page')
+  }
   const script = `(async () => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), ${REQUEST_TIMEOUT_MS});
