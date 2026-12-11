@@ -313,6 +313,13 @@
             />
           </div>
 
+          <SettingsOption
+            title="Memory Saver"
+            description="Reduce idle memory by preparing new tabs and notebook views only when needed. Open tabs stay loaded; new tabs may open slightly slower."
+            bind:value={userConfigSettings.memory_saver}
+            on:update={handleSettingsUpdate}
+          />
+
           <div class="search-wrapper">
             <DefaultSearchEnginePicker
               bind:value={userConfigSettings.search_engine}
