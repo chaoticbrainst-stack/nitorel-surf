@@ -1,6 +1,7 @@
 // XXX: https://source.chromium.org/chromium/chromium/src/+/main:third_party/blink/renderer/modules/permissions/permission_descriptor.idl
 
 import { dialog, OpenExternalPermissionRequest } from 'electron'
+import { checkPermission, getUrlOrigin, normalizePermissionType, shouldShortCircuit } from './permissionPolicy'
 import {
   getPermissionConfig,
   updatePermissionConfig,
@@ -86,32 +87,11 @@ const getHandler = (type: string): PermissionHandler => {
   return handlers[type] || defaultHandler
 }
 
-const getUrlOrigin = (url: string): string | null => {
-  try {
-    return new URL(url).origin
-  } catch (error) {
-    return null
-  }
-}
-
 const prettifyPermissionType = (type: string): string => {
   return type
     .split(/(?=[A-Z])|[-_]/)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(' ')
-}
-
-const normalizePermissionType = (req: PermissionRequest): string => {
-  switch (req.type) {
-    case 'media':
-      // TODO: this can be handled in a better way
-      const types = req.details.mediaTypes || []
-      if (types.includes('audio') && types.includes('video')) return 'media:audio:video'
-      if (types.includes('audio')) return 'media:audio'
-      if (types.includes('video')) return 'media:video'
-    default:
-      return req.type
-  }
 }
 
 const formatWebsiteInfo = (url: string): string => {
@@ -121,30 +101,6 @@ const formatWebsiteInfo = (url: string): string => {
   } catch (error) {
     return url
   }
-}
-
-const shouldShortCircuit = (permission: string): boolean | null => {
-  switch (permission) {
-    // these are not publicly documented permissions:
-    //  `sensors`, `screen-wake-lock`, `persistent-storage`
-    case 'sensors':
-    case 'screen-wake-lock':
-    case 'system-wake-lock':
-    case 'idle-detection':
-    case 'fullscreen':
-    case 'clipboard-sanitized-write':
-    case 'mediaKeySystem':
-    case 'pointerLock':
-    case 'keyboardLock':
-      return true
-    case 'storage-access':
-    case 'top-level-storage-access':
-    case 'display-capture':
-    case 'midi':
-      return false
-  }
-
-  return null
 }
 
 const allowedExternalProtocol = (
@@ -189,20 +145,9 @@ const allowedExternalProtocol = (
 export function setupPermissionHandlers(session: Electron.Session) {
   const sessionId = session.getStoragePath() || 'default'
 
-  session.setPermissionCheckHandler((_contents, _permission, requestingOrigin, details) => {
-    const origin = getUrlOrigin(requestingOrigin)
-    if (origin === null) return true
-
-    const request: PermissionRequest = { type: _permission, details }
-    const permission = normalizePermissionType(request)
-
-    if (permission === 'openExternal') {
-      return true
-    }
-    const config = getPermissionConfig()
-    const decision = config[sessionId]?.[requestingOrigin]?.[permission]
-    return decision !== undefined ? decision : true
-  })
+  session.setPermissionCheckHandler((_contents, permission, requestingOrigin, details) =>
+    checkPermission(permission, requestingOrigin, details, getPermissionConfig()[sessionId])
+  )
 
   session.setPermissionRequestHandler(async (_contents, originalPermission, callback, details) => {
     const origin = getUrlOrigin(details.requestingUrl)
@@ -212,8 +157,12 @@ export function setupPermissionHandlers(session: Electron.Session) {
     }
 
     const request: PermissionRequest = { type: originalPermission, details }
-    let permission = normalizePermissionType(request)
-    let shortCircuit = shouldShortCircuit(permission)
+    let permission = normalizePermissionType(request.type, request.details)
+    if (permission === 'media') {
+      callback(false)
+      return
+    }
+    const shortCircuit = shouldShortCircuit(permission)
     if (shortCircuit !== null) {
       callback(shortCircuit)
       return
