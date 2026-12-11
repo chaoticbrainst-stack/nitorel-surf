@@ -136,6 +136,9 @@ export function createWindow() {
     webviewSession.getUserAgent(),
     true
   )
+  // Pages read navigator.userAgent too: keep it identical to the request header, or bot
+  // protection (ChatGPT, Cloudflare) sees two different browsers and refuses the session.
+  webviewSession.setUserAgent(webviewSessionUserAgent)
   const webRequestManager = getWebRequestManager()
 
   const requestHeaderMap = (() => {

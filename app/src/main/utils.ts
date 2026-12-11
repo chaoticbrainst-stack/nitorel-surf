@@ -76,36 +76,7 @@ export const isPathSafe = (basePath: string, filePath: string): boolean => {
   return path.resolve(basePath, filePath).startsWith(path.resolve(basePath))
 }
 
-export const normalizeElectronUserAgent = (current: string, isGoogleAccounts: boolean): string => {
-  // For Google sign-in pages, we keep the Nitorel Surf version at the end of the User-Agent
-  // to avoid "secure browser" warnings. For everything else, we strip out both
-  // Electron and Nitorel Surf versions.
-  const surfVersion =
-    current
-      .split(' ')
-      .find((part) => part.startsWith('NitorelSurf/'))
-      ?.replace('NitorelSurf/', '') || ''
-
-  let result = current
-    .split(' ')
-    .filter((part) => !part.startsWith('Electron/') && !part.startsWith('NitorelSurf/'))
-    .join(' ')
-    .replace(
-      process.versions.chrome || '',
-      process.versions?.chrome
-        ? process.versions.chrome
-            .split('.')
-            .map((v, idx) => (idx === 0 ? v : '0'))
-            .join('.')
-        : ''
-    )
-
-  if (isGoogleAccounts && surfVersion) {
-    result += ` NitorelSurf/${surfVersion}`
-  }
-
-  return result
-}
+export { normalizeElectronUserAgent } from './userAgent'
 
 export const firefoxUA = (() => {
   const platformMap = {
