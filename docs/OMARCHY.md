@@ -39,6 +39,27 @@ Kaldırma: `./scripts/omarchy/uninstall.sh` (tarama verisi `~/.config/` altında
 
 Sorun olursa satırı `#` ile kapat ve uygulamayı yeniden aç.
 
+## Alt süreç hatalarını inceleme
+
+Kullanım sırasında `Network Service` veya `Audio Service` için `killed` / `15`
+görülmesi, sürecin sonlandırıldığını bildirir; tek başına sinyali kimin gönderdiğini
+göstermez. Bu olaylar normal kullanımda hata olarak görünür kalır. Aynı anda gelen
+hatalar tek açık pencereyle bildirilir; uygulama kapanırken yeni pencere açılmaz.
+
+Her anormal alt süreç çıkışı, Electron'un uygulama günlükleri dizinindeki
+`child-process-exits.jsonl` dosyasına kaydedilir. Tam yol hata penceresinde görünür.
+Dosya 512 KiB sınırında döndürülür; bir önceki dosya `.1` olarak tutulur. Kayıtlar
+zaman, uygulama/Electron/Chromium sürümü, servis adı, çıkış nedeni ve kodunu içerir;
+sayfa adresleri ve kullanıcı içeriği kaydedilmez. Disk yazılamıyorsa kayıt hatası
+konsola bildirilir; hata penceresinin gösterilmesi engellenmez.
+
+Tekrarlayan bir hatada bu dosyadaki olay zamanını sistem günlüğüyle karşılaştırın.
+Bu kayıtlar kök neden teşhisi içindir; süreçleri sonlandıran etkenin düzeldiğini
+göstermez. Uygulama açıkken ağ veya ses çalışmıyorsa çalışmanızı kaydedip uygulamayı
+yeniden başlatın.
+
+Regresyon kontrolü: `node --test app/scripts/test-child-process-errors.mjs`.
+
 ## Nitorel entegrasyonu
 
 Bkz. [NITOREL.md](NITOREL.md).
