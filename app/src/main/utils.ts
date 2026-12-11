@@ -22,7 +22,7 @@ const isDefaultBrowserWindows = async () => {
       { encoding: 'utf-8' }
     ).toString()
 
-    const appProgId = 'ea.browser.deta.surf'
+    const appProgId = 'com.nitorel.surf'
 
     const isHttpDefault = httpProgId.includes(appProgId)
     const isHttpsDefault = httpsProgId.includes(appProgId)
@@ -77,18 +77,18 @@ export const isPathSafe = (basePath: string, filePath: string): boolean => {
 }
 
 export const normalizeElectronUserAgent = (current: string, isGoogleAccounts: boolean): string => {
-  // For Google sign-in pages, we keep the Surf version at the end of the User-Agent
+  // For Google sign-in pages, we keep the Nitorel Surf version at the end of the User-Agent
   // to avoid "secure browser" warnings. For everything else, we strip out both
-  // Electron and Surf versions.
+  // Electron and Nitorel Surf versions.
   const surfVersion =
     current
       .split(' ')
-      .find((part) => part.startsWith('Surf/'))
-      ?.replace('Surf/', '') || ''
+      .find((part) => part.startsWith('NitorelSurf/'))
+      ?.replace('NitorelSurf/', '') || ''
 
   let result = current
     .split(' ')
-    .filter((part) => !part.startsWith('Electron/') && !part.startsWith('Surf/'))
+    .filter((part) => !part.startsWith('Electron/') && !part.startsWith('NitorelSurf/'))
     .join(' ')
     .replace(
       process.versions.chrome || '',
@@ -101,7 +101,7 @@ export const normalizeElectronUserAgent = (current: string, isGoogleAccounts: bo
     )
 
   if (isGoogleAccounts && surfVersion) {
-    result += ` Surf/${surfVersion}`
+    result += ` NitorelSurf/${surfVersion}`
   }
 
   return result

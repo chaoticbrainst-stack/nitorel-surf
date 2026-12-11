@@ -253,7 +253,7 @@ export const getResourceCtxItems = ({
               {
                 type: 'action',
                 icon: 'trash',
-                text: 'Delete from Surf',
+                text: 'Delete from Nitorel Surf',
                 kind: 'danger',
                 action: () => onDeleteResource(resource.id)
               }

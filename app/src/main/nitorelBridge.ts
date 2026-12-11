@@ -3,13 +3,13 @@ import { randomUUID } from 'crypto'
 import { useLogScope } from '@deta/utils'
 
 /*
- * Nitorel bridge: sends what the user picks in Surf to their Nitorel account.
+ * Nitorel bridge: sends what the user picks in Nitorel Surf to their Nitorel account.
  *
  * Nitorel's capture APIs (Dump, Marks) are origin-locked to https://nitorel.com and
- * authenticate with the shared .nitorel.com session cookie. Surf's web tabs use the
+ * authenticate with the shared .nitorel.com session cookie. Nitorel Surf's web tabs use the
  * `persist:horizon` session, so signing in at nitorel.com/profil in a normal tab is
  * enough. The requests run inside a hidden window on a static nitorel.com page in that
- * same session: real origin, real cookies, no token stored by Surf.
+ * same session: real origin, real cookies, no token stored by Nitorel Surf.
  */
 
 const log = useLogScope('Nitorel Bridge')

@@ -1,10 +1,10 @@
 {
   "name": "desktop",
-  "productName": "Surf",
+  "productName": "NitorelSurf",
   "version": "0.0.1",
   "main": "./out/main/index.js",
   "desktopName": "nitorel-surf.desktop",
-  "author": "Negative Entropy LLC",
+  "author": "Nitorel",
   "scripts": {
     "lint": "eslint . --ext .js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",

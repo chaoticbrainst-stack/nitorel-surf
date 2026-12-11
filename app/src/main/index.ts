@@ -2,7 +2,7 @@ import { app, BrowserWindow, protocol } from 'electron'
 import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import { readdir, unlink, stat } from 'fs/promises'
 import { join, dirname } from 'path'
-import { mkdirSync } from 'fs'
+import { existsSync, mkdirSync, renameSync } from 'fs'
 import { isDev, isLinux, isMac, isWindows } from '@deta/utils/system'
 import { IPC_EVENTS_MAIN } from '@deta/services/ipc'
 
@@ -22,7 +22,7 @@ import { initializeSFFSMain } from './sffs'
 const log = useLogScope('Main')
 
 const CONFIG = {
-  appName: import.meta.env.M_VITE_PRODUCT_NAME || 'Surf',
+  appName: import.meta.env.M_VITE_PRODUCT_NAME || 'Nitorel Surf',
   appVersion: import.meta.env.M_VITE_APP_VERSION,
   useTmpDataDir: import.meta.env.M_VITE_USE_TMP_DATA_DIR === 'true',
   disableAutoUpdate: import.meta.env.M_VITE_DISABLE_AUTO_UPDATE === 'true',
@@ -61,6 +61,15 @@ const initializePaths = () => {
   const userDataPath = CONFIG.useTmpDataDir
     ? join(app.getPath('temp'), CONFIG.appVersion || '', CONFIG.appName)
     : join(dirname(app.getPath('userData')), CONFIG.appName)
+  // Data from builds made before the rename lived in a sibling "Surf" folder: move it once.
+  const legacyPath = join(dirname(userDataPath), 'Surf')
+  if (!CONFIG.useTmpDataDir && !existsSync(userDataPath) && existsSync(legacyPath)) {
+    try {
+      renameSync(legacyPath, userDataPath)
+    } catch (err) {
+      console.error('Could not move legacy Surf data folder', err)
+    }
+  }
   mkdirSync(userDataPath, { recursive: true })
   app.setPath('userData', userDataPath)
   return userDataPath
@@ -190,7 +199,7 @@ const initializeApp = async () => {
 
   isAppLaunched = true
   setInterval(cleanupTempFiles, 60 * 60 * 1000)
-  electronApp.setAppUserModelId('ea.browser.deta.surf')
+  electronApp.setAppUserModelId('com.nitorel.surf')
 
   const appPath = app.getAppPath() + (isDev ? '' : '.unpacked')
   const userDataPath = app.getPath('userData')

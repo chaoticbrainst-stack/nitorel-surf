@@ -635,7 +635,7 @@
               disabled={$inputValueWithoutMentions.length === 0}
             >
               {#if ttyActions.secondary === 'ask'}
-                Ask Surf
+                Ask Nitorel Surf
               {:else if ttyActions.secondary === 'create-note'}
                 Create Note
               {:else if ttyActions.secondary === 'search-web'}
@@ -659,7 +659,7 @@
             disabled={$inputValueWithoutMentions.length === 0}
           >
             {#if ttyActions.primary === 'ask'}
-              Ask Surf
+              Ask Nitorel Surf
             {:else if ttyActions.primary === 'create-note'}
               Create Note
             {:else if ttyActions.primary === 'search-web'}

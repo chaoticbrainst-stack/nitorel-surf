@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Removes the user install made by install.sh. Browsing data (~/.config/Surf*) stays.
+# Removes the user install made by install.sh. Browsing data (~/.config/Nitorel Surf) stays.
 set -euo pipefail
 APP_ID="nitorel-surf"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"

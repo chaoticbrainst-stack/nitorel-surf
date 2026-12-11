@@ -46,9 +46,9 @@ export async function constructBreadcrumbs(
       log.debug('Final breadcrumbs:', breadcrumbs)
       return breadcrumbs
     } else {
-      // Always start with Surf root
+      // Always start with Nitorel Surf root
       breadcrumbs.push({
-        title: 'Surf',
+        title: 'Nitorel Surf',
         url: new URL('surf://surf/notebook').toString(),
         navigationIdx: currentHistory.findIndex(
           (entry) => getViewType(entry.url) === ViewType.NotebookHome
