@@ -47,3 +47,19 @@ times and compare medians. Measure first-new-tab latency as well. Test toggling
 while warm-up is pending and while audio, a form and a download are active.
 This mode does not suspend inactive loaded tabs; no measured savings are
 claimed until runtime results are collected.
+
+
+### Overlay previews
+
+Memory Saver also skips the second, high-resolution UI preview capture when
+opening the overlay. Normal mode retains the low preview and optional high
+upgrade. Late results from an older preview or disposed WebContents wrapper
+are ignored; a pending high-resolution result is not stored if Memory Saver
+is enabled before it returns. This does not change explicit screenshots,
+PDF capture, or AI vision capture through the underlying capturePage API.
+
+For runtime comparison, repeatedly open and close the overlay on the same
+loaded page, with the same display scale and window size. Record capture
+latency, UI responsiveness and PSS/RSS; repeat with Memory Saver off and on.
+Check the preview after rapid toggling and closing or moving a tab. No
+automatic tab suspension or measured memory reduction is implied.
