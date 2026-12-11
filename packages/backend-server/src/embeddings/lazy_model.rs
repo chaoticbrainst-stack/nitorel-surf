@@ -15,10 +15,7 @@ impl<T> LazyModel<T> {
         }
     }
 
-    pub(super) fn get_or_load<E>(
-        &self,
-        load: impl FnOnce() -> Result<T, E>,
-    ) -> Result<&T, E> {
+    pub(super) fn get_or_load<E>(&self, load: impl FnOnce() -> Result<T, E>) -> Result<&T, E> {
         if let Some(value) = self.value.get() {
             return Ok(value);
         }
@@ -80,7 +77,7 @@ mod tests {
         assert!(model.value.get().is_none());
         assert_eq!(model.get_or_load(|| Ok::<_, &str>(42)), Ok(&42));
         assert_eq!(
-            model.get_or_load(|| panic!("already initialized")) as Result<&usize, &str>,
+            model.get_or_load::<&str>(|| panic!("already initialized")),
             Ok(&42)
         );
     }
