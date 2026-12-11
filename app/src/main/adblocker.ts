@@ -5,6 +5,7 @@ import { changeMenuItemLabel } from './appMenu'
 import { getUserConfig, updateUserConfigSettings } from './config'
 import { ipcSenders } from './ipcHandlers'
 import { getWebRequestManager } from './webRequestManager'
+import { isAdblockExempt } from './adblockAllowlist'
 
 let blocker: ElectronBlocker | null = null
 
@@ -40,13 +41,27 @@ export function setAdblockerState(partition: string, state: boolean): void {
   if (state) {
     if (!blocker.isBlockingEnabled(targetSession)) {
       blocker.enableBlockingInSession(targetSession, false)
+      const active = blocker
+      const exempt = (
+        details: Electron.OnBeforeRequestListenerDetails | Electron.OnHeadersReceivedListenerDetails
+      ) => {
+        let pageUrl: string | undefined
+        try {
+          pageUrl = details.webContents?.getURL()
+        } catch {
+          pageUrl = undefined
+        }
+        return isAdblockExempt(details.url, pageUrl)
+      }
       removeBeforeRequest = webRequestManager.addBeforeRequest(
         targetSession,
-        blocker.onBeforeRequest
+        (details, callback) =>
+          exempt(details) ? callback({}) : active.onBeforeRequest(details, callback)
       )
       removeHeadersReceived = webRequestManager.addHeadersReceived(
         targetSession,
-        blocker.onHeadersReceived
+        (details, callback) =>
+          exempt(details) ? callback({}) : active.onHeadersReceived(details, callback)
       )
     }
   } else {
