@@ -3,6 +3,7 @@ import { spawn, type ChildProcess, execSync } from 'child_process'
 
 import EventEmitter from 'events'
 import { basename } from 'path'
+import { createInterface } from 'node:readline'
 
 export class SurfBackendServerManager extends EventEmitter {
   private process: ChildProcess | null = null
@@ -101,12 +102,11 @@ export class SurfBackendServerManager extends EventEmitter {
     const child = spawn(this.serverPath, this.args, { ...this.options })
     this.process = child
 
-    child.stdout?.on('data', (data: string) => {
-      if (this.process !== child) return
-      const lines = data.toString().trimEnd().split('\n')
-
-      lines.forEach((line) => {
-        if (line.includes('healthy')) {
+    if (child.stdout) {
+      const stdout = createInterface({ input: child.stdout, crlfDelay: Infinity })
+      stdout.on('line', (line) => {
+        if (this.process !== child) return
+        if (line === 'NITOREL_BACKEND_READY_V1' && !this.lastKnownHealth) {
           this.restartAttempts = 0
           this.lastKnownHealth = true
           this.emit('ready')
@@ -114,7 +114,7 @@ export class SurfBackendServerManager extends EventEmitter {
         }
         this.emit('stdout', line)
       })
-    })
+    }
 
     child.stderr?.on('data', (data: string) => {
       if (this.process !== child) return
