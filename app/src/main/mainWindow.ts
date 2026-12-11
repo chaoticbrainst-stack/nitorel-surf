@@ -11,6 +11,7 @@ import { PDFViewerParams, parseURL } from '@deta/utils/formatting'
 
 import { IPC_EVENTS_MAIN } from '@deta/services/ipc'
 import { setupPermissionHandlers } from './permissionHandler'
+import { isBlockedGuestPopup } from './guestPopupPolicy'
 import { applyCSPToSession } from './csp'
 import {
   isAppSetup,
@@ -479,6 +480,9 @@ function setupMainWindowWebContentsHandlers(
   // 3. Allow opening new windows but deny other requests, and handle them within the renderer.
   contents.on('did-attach-webview', (_, contents) => {
     contents.setWindowOpenHandler((details: Electron.HandlerDetails) => {
+      // Validate before the authentication-window exception can allow the popup.
+      if (isBlockedGuestPopup(details.url)) return { action: 'deny' }
+
       // If there is a frame name or features provided we assume the request
       // is part of a auth flow and we create a new isolated window for it
       const shouldCreateWindow =
@@ -504,15 +508,6 @@ function setupMainWindowWebContentsHandlers(
             }
           }
         }
-      }
-
-      const url = new URL(details.url)
-      if (
-        url.protocol === 'surf:' ||
-        url.protocol === 'surflet:' ||
-        url.protocol === 'surf-internal:'
-      ) {
-        return { action: 'deny' }
       }
 
       const mainWindow = getMainWindow()
@@ -535,6 +530,9 @@ function setupWebContentsViewWebContentsHandlers(contents: Electron.WebContents)
   contents.setWindowOpenHandler((details: Electron.HandlerDetails) => {
     try {
       log.log('WebContentsView Window open handler called with details:', details)
+      // Validate before the authentication-window exception can allow the popup.
+      if (isBlockedGuestPopup(details.url)) return { action: 'deny' }
+
       // If there is a frame name or features provided we assume the request
       // is part of a auth flow and we create a new isolated window for it
       const shouldCreateWindow =
@@ -560,16 +558,6 @@ function setupWebContentsViewWebContentsHandlers(contents: Electron.WebContents)
             }
           }
         }
-      }
-
-      const url = new URL(details.url)
-      if (
-        url.protocol === 'surf:' ||
-        url.protocol === 'surflet:' ||
-        url.protocol === 'surf-internal:'
-      ) {
-        log.warn('[main] Denied new window request:', details)
-        return { action: 'deny' }
       }
 
       const mainWindow = getMainWindow()
