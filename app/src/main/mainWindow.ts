@@ -161,6 +161,37 @@ export function createWindow() {
     }
   })()
 
+  if (process.env.NITOREL_SURF_PERF_LOG === '1') {
+    // Print requests that take long or fail, to find what holds a page back.
+    const startedAt = new Map<number, { at: number; url: string }>()
+    webRequestManager.addBeforeRequest(webviewSession, (details, callback) => {
+      startedAt.set(details.id, { at: Date.now(), url: details.url })
+      callback({})
+    })
+    const report = (id: number, url: string, outcome: string) => {
+      const started = startedAt.get(id)
+      startedAt.delete(id)
+      if (started === undefined) return
+      const took = Date.now() - started.at
+      if (took > 1500 || outcome !== 'ok') {
+        console.log(`[perf] request ${took} ms ${outcome}: ${url.slice(0, 160)}`)
+      }
+    }
+    webviewSession.webRequest.onCompleted((d) => report(d.id, d.url, 'ok'))
+    webviewSession.webRequest.onErrorOccurred((d) => report(d.id, d.url, d.error))
+    setInterval(() => {
+      const now = Date.now()
+      for (const [id, started] of startedAt) {
+        if (now - started.at > 10000) {
+          console.log(
+            `[perf] request still pending after ${now - started.at} ms: ${started.url.slice(0, 160)}`
+          )
+          startedAt.delete(id)
+        }
+      }
+    }, 5000).unref?.()
+  }
+
   webRequestManager.addBeforeRequest(webviewSession, (details, callback) => {
     // Fast path: regular web traffic never needs the internal-protocol checks below.
     if (details.url.startsWith('http')) {
