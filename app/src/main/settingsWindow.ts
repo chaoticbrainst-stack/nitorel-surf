@@ -1,4 +1,5 @@
 import { app, BrowserWindow, session, shell } from 'electron'
+import { appIcon } from './appIcon'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import { applyCSPToSession } from './csp'
@@ -27,7 +28,7 @@ export function createSettingsWindow(tab?: SettingsWindowTab) {
     frame: !isMac(),
     trafficLightPosition: { x: 24, y: 24 },
     titleBarStyle: isMac() ? 'hidden' : 'default',
-    // ...(isLinux() ? { icon } : {}),
+    ...(process.platform === 'linux' ? { icon: appIcon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/core.js'),
       additionalArguments: [

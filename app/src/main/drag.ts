@@ -1,3 +1,4 @@
+import { appIcon } from './appIcon'
 import { app, nativeImage } from 'electron'
 import fs from 'fs/promises'
 import path from 'path'
@@ -15,7 +16,7 @@ const getPreviewImage = (filePath: string, fileType: string) => {
   }
 
   // get our own app icon
-  const iconPath = path.join(app.getAppPath(), 'build/resources/prod/icon.png')
+  const iconPath = appIcon
 
   const image = nativeImage.createFromPath(iconPath)
   return image.resize({ width: 50, height: 50 })

@@ -1,4 +1,5 @@
 import { app, BrowserWindow, session, screen } from 'electron'
+import { appIcon } from './appIcon'
 import path, { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import { attachContextMenu } from './contextMenu'
@@ -103,7 +104,7 @@ export function createWindow() {
     autoHideMenuBar: true,
     frame: isMac() ? false : true,
     titleBarStyle: 'hidden',
-    // ...(isLinux() ? { icon } : {}),
+    ...(process.platform === 'linux' ? { icon: appIcon } : {}),
     trafficLightPosition: { x: 15, y: 13.5 },
     webPreferences: {
       preload: join(__dirname, '../preload/core.js'),
