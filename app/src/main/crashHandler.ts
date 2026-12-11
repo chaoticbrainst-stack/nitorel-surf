@@ -1,5 +1,7 @@
 import { app, BrowserWindow, dialog, WebContents } from 'electron'
 import { useLogScope } from '@deta/utils'
+import { appendFile, mkdir, rename, stat } from 'fs/promises'
+import { join } from 'path'
 
 // TODO: better config
 interface CrashHandlerConfig {}
@@ -10,6 +12,51 @@ export class CrashHandler {
   private mainWindow: BrowserWindow | null = null
   private config: Required<CrashHandlerConfig>
   private mainContentsId: number | null = null
+  private isQuitting = false
+  private childErrorDialogOpen = false
+  private childLogWrites: Promise<void> = Promise.resolve()
+
+  private recordChildProcessExit(details: Electron.Details): string {
+    const directory = app.getPath('logs')
+    const logPath = join(directory, 'child-process-exits.jsonl')
+    // Keep process metadata only: page URLs and user content do not belong in this log.
+    const record =
+      JSON.stringify({
+        timestamp: new Date().toISOString(),
+        appVersion: app.getVersion(),
+        electronVersion: process.versions.electron,
+        chromiumVersion: process.versions.chrome,
+        platform: process.platform,
+        pid: process.pid,
+        quitting: this.isQuitting,
+        type: details.type,
+        reason: details.reason,
+        exitCode: details.exitCode,
+        serviceName: details.serviceName,
+        name: details.name
+      }) + '\n'
+
+    // Serialize writes so simultaneous service exits cannot race log rotation.
+    this.childLogWrites = this.childLogWrites
+      .then(async () => {
+        await mkdir(directory, { recursive: true })
+        const size = await stat(logPath)
+          .then((entry) => entry.size)
+          .catch((error) => {
+            if (error.code === 'ENOENT') return 0
+            throw error
+          })
+        if (size + Buffer.byteLength(record) > 512 * 1024) {
+          await rename(logPath, `${logPath}.1`)
+        }
+        await appendFile(logPath, record, { mode: 0o600 })
+      })
+      .catch((error) => {
+        this.log.warn('Could not write child process diagnostic log:', error)
+      })
+
+    return logPath
+  }
 
   private constructor() {
     this.config = {}
@@ -147,6 +194,10 @@ export class CrashHandler {
 
     this.config = { ...this.config, ...config }
 
+    app.once('before-quit', () => {
+      this.isQuitting = true
+    })
+
     // uncaught exceptions in the main process
     process.on('uncaughtException', (error: Error) => {
       this.log.error('Uncaught Exception:', {
@@ -195,8 +246,19 @@ export class CrashHandler {
 
     // child process crashes
     app.on('child-process-gone', (_event, details) => {
-      this.log.error('Child process crashed:', details)
-      if (this.mainWindow) {
+      if (details.reason === 'clean-exit') return
+
+      this.log.error('Child process exited unexpectedly:', details)
+      const logPath = this.recordChildProcessExit(details)
+      // A runtime SIGTERM is still an error. Only expected shutdown and overlapping
+      // dialogs are suppressed; all abnormal exits remain in the diagnostic log.
+      if (
+        !this.isQuitting &&
+        this.mainWindow &&
+        !this.mainWindow.isDestroyed() &&
+        !this.childErrorDialogOpen
+      ) {
+        this.childErrorDialogOpen = true
         let msgDetail = `Child process error\nType: ${details.type}\nReason: ${details.reason}\nExit Code: ${details.exitCode}`
         if (details.serviceName) {
           msgDetail += `\nService Name: ${details.serviceName}`
@@ -204,7 +266,14 @@ export class CrashHandler {
         if (details.name) {
           msgDetail += `\nName: ${details.name}`
         }
-        this.showErrorMessage(this.mainWindow, 'Child Process Error', msgDetail)
+        msgDetail += `\n\nIf browsing or audio is affected, save your work and restart Nitorelsurf.\nDiagnostic log: ${logPath}`
+        void this.showErrorMessage(this.mainWindow, 'Background Service Interrupted', msgDetail)
+          .catch((error) => {
+            this.log.warn('Could not show child process error:', error)
+          })
+          .finally(() => {
+            this.childErrorDialogOpen = false
+          })
       }
     })
 
