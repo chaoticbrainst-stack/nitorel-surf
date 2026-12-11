@@ -42,3 +42,14 @@ Sorun olursa satırı `#` ile kapat ve uygulamayı yeniden aç.
 ## Nitorel entegrasyonu
 
 Bkz. [NITOREL.md](NITOREL.md).
+
+## Proxy
+
+Linux'ta Chromium sistem proxy'sini (`http_proxy`, `all_proxy`, gsettings) kullanır; ölü bir
+proxy her sayfada `PROXY_CONNECTION_FAILED (-130)` verir. Nitorel Surf bu yüzden varsayılan
+olarak **doğrudan** bağlanır.
+
+| İstiyorsan               | Yap                                                              |
+| ------------------------ | ---------------------------------------------------------------- |
+| Sistem proxy'sini kullan | `--use-system-proxy` bayrağı ya da `NITOREL_SURF_SYSTEM_PROXY=1` |
+| Belirli proxy            | flags dosyasına `--proxy-server=host:port`                       |
