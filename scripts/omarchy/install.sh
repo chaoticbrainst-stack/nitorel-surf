@@ -131,6 +131,10 @@ EOF
   chmod +x "$BIN_DIR/$APP_ID"
 
   cp "$REPO_DIR/app/build/resources/prod/icon.png" "$ICON_DIR/$APP_ID.png"
+  # Scalable copy: sharp at the small sizes Waybar and the launcher use
+  local svg_dir="${ICON_DIR%/512x512/apps}/scalable/apps"
+  mkdir -p "$svg_dir"
+  cp "$REPO_DIR/app/build/brand/nitorel-surf.svg" "$svg_dir/$APP_ID.svg"
 
   cat >"$APPS_DIR/$APP_ID.desktop" <<EOF
 [Desktop Entry]
