@@ -16,6 +16,8 @@ APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/512x512/apps"
 FLAGS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/$APP_ID-flags.conf"
 
+source "$REPO_DIR/scripts/omarchy/replace-install.sh"
+
 DO_BUILD=1
 MAKE_DEFAULT=0
 for arg in "$@"; do
@@ -35,7 +37,7 @@ check_deps() {
   say "Bağımlılıklar kontrol ediliyor"
   local need=()
   command -v pacman >/dev/null || die "pacman yok: bu script Arch/Omarchy içindir."
-  for pkg in base-devel git pkgconf openssl clang libnotify desktop-file-utils; do
+  for pkg in base-devel git pkgconf openssl clang libnotify desktop-file-utils util-linux; do
     pacman -Qq "$pkg" >/dev/null 2>&1 || need+=("$pkg")
   done
   command -v yarn >/dev/null || need+=(yarn)
@@ -98,9 +100,9 @@ install_app() {
   [[ -n "$bin" ]] || die "Çalıştırılabilir dosya bulunamadı: $src"
 
   say "Kopyalanıyor → $INSTALL_DIR"
-  mkdir -p "$INSTALL_DIR" "$BIN_DIR" "$APPS_DIR" "$ICON_DIR"
-  rsync -a --delete "$src"/ "$INSTALL_DIR"/ 2>/dev/null || {
-    rm -rf "$INSTALL_DIR"; cp -a "$src" "$INSTALL_DIR"; }
+  command -v flock >/dev/null || die "flock gerekli (util-linux)."
+  mkdir -p "$BIN_DIR" "$APPS_DIR" "$ICON_DIR"
+  replace_install "$src" "$INSTALL_DIR" || die "Kurulum değiştirilemedi; önceki sürüm korunduysa yeniden kullanılabilir."
 
   # Default Chromium/Wayland flags. Edit this file to change them; it is never overwritten.
   if [[ ! -f "$FLAGS_FILE" ]]; then
