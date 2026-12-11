@@ -24,17 +24,6 @@ import {
 import { ResourceManager, useResourceManager } from '../resources'
 import { tick } from 'svelte'
 
-/*
- * Background warm-up (view pool, prepared new-tab/homepage views) spawns whole renderer
- * processes. Running it right at startup or right after a tab opens competed with the page
- * the user is waiting for. Wait a few seconds, then for an idle moment.
- */
-const whenIdle = (fn: () => void, delay = 4000) =>
-  setTimeout(() => {
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: 10000 })
-    else fn()
-  }, delay)
-
 /**
  * Represents a single tab in the browser window. Each TabItem is associated with a WebContentsView
  * that displays the actual web content. TabItem manages the lifecycle and state of a browser tab,
@@ -178,7 +167,6 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
 
   private _lastTabIndex = -1
   private unsubs: Fn[] = []
-  private newTabView: WebContentsView | null = null
 
   ready: Promise<void>
 
@@ -268,17 +256,6 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
       this.activeTabId = null
     }
 
-    whenIdle(() => this.prepareNewTabPage())
-  }
-
-  private async prepareNewTabPage() {
-    try {
-      this.log.debug('Preparing new tab page')
-      this.newTabView = await this.viewManager.create({ url: 'surf://surf/notebook' }, true)
-      await this.newTabView.preloadWebContents({ activate: false })
-    } catch (error) {
-      this.log.error('Error preparing new tab page:', error)
-    }
   }
 
   private async getLastTabIndex(): Promise<number> {
@@ -749,17 +726,12 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
 
   async openNewTabPage() {
     try {
-      if (!this.newTabView) {
+      const prepared = this.viewManager.takePreparedNotebook()
+      if (!prepared) {
         return this.create('surf://surf/notebook')
       }
 
-      const tab = await this.createWithView(this.newTabView, { activate: true })
-      this.newTabView = null
-
-      // prepare the next new tab page
-      whenIdle(() => this.prepareNewTabPage())
-
-      return tab
+      return await this.createWithView(prepared, { activate: true })
     } catch (error) {
       this.log.error('Error opening new tab page:', error)
     }
@@ -837,11 +809,6 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
   onDestroy() {
     this.log.debug('Destroying TabsService')
     this.unsubs.forEach((unsub) => unsub())
-
-    if (this.newTabView) {
-      this.newTabView.destroy()
-      this.newTabView = null
-    }
   }
 
   static provide(viewManager?: ViewManager): TabsService {
