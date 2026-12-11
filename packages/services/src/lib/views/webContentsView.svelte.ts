@@ -58,6 +58,7 @@ import { ConfigService } from '../config'
 import { KeyboardManager, useKeyboardManager } from '../shortcuts/index'
 import type { NewWindowRequest } from '../ipc/events'
 import type { ViewManager } from './viewManager.svelte'
+import { ViewLifetime } from './viewLifetime'
 import {
   WebContentsViewEmitterNames,
   type WebContentsEmitterEvents,
@@ -1329,7 +1330,9 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
   onDestroy() {
     this.log.debug('Destroying web contents view')
     // Clean up any resources or listeners associated with this view
-    this.action(WebContentsViewActionType.DESTROY)
+    void this.action(WebContentsViewActionType.DESTROY).catch((error) => {
+      this.log.warn('Failed to destroy web contents:', error)
+    })
 
     this.cleanup()
   }
@@ -1361,6 +1364,11 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
   private bookmarkingPromises = new Map<string, Promise<Resource>>()
   private updatingResourcePromises = new Map<string, Promise<Resource>>()
   private preventUnmounting: boolean = false
+  private readonly lifetime = new ViewLifetime()
+
+  get isPermanentlyClosed(): boolean {
+    return this.lifetime.isClosed
+  }
 
   data: Readable<WebContentsViewData>
 
@@ -1611,6 +1619,7 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
     opts: Partial<WebContentsViewCreateOptions> = {},
     location: ViewLocation = ViewLocation.Tab
   ) {
+    if (this.isPermanentlyClosed) throw new Error('Cannot mount a closed view')
     this.log.debug('Mounting view with options:', opts, domElement)
 
     const options = {
@@ -1644,7 +1653,13 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
         options
       )
 
-      webContentsId = result.webContentsId
+      webContentsId = this.lifetime.acceptCreated(result?.webContentsId, (id) => {
+        if (!id) return
+        // @ts-ignore
+        void window.api.webContentsViewAction(this.id, WebContentsViewActionType.DESTROY).catch(
+          (error: unknown) => this.log.warn('Failed to release late renderer:', error)
+        )
+      })
     } else {
       this.log.debug('View is already mounted, skipping creating view')
       this.webContents.cleanup()
@@ -2188,6 +2203,7 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
   }
 
   unmount() {
+    if (this.isPermanentlyClosed) return
     if (this.preventUnmounting) {
       this.log.debug('Preventing unmounting of view:', this.id)
       return
@@ -2197,7 +2213,15 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
     this.destroy()
   }
 
+  closePermanently() {
+    if (!this.lifetime.close()) return
+    this.onDestroy()
+    this.screenshot.set(null)
+    this.emit(WebContentsViewEmitterNames.DESTROYED)
+  }
+
   destroy() {
+    if (this.isPermanentlyClosed) return
     this.log.debug('Destroying view:', this.id)
 
     this.onDestroy()
