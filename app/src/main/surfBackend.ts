@@ -11,8 +11,10 @@ export class SurfBackendServerManager extends EventEmitter {
   private restartAttempts = 0
   private readonly maxRestartAttempts = 5
   private readonly restartDelay = 1000
+  private restartTimer: ReturnType<typeof setTimeout> | null = null
 
   private readonly startTimeout = 5000
+  private startTimer: ReturnType<typeof setTimeout> | null = null
   private startPromise: Promise<void> | null = null
   private startResolve: (() => void) | null = null
   private startReject: ((reason: Error) => void) | null = null
@@ -35,10 +37,11 @@ export class SurfBackendServerManager extends EventEmitter {
       return
     }
 
+    this.cancelRestart()
+    this.isShuttingDown = false
     this.killExistingProcess()
     this.initializeStartPromise()
     this.spawnProcess()
-    this.isShuttingDown = false
   }
 
   waitForStart(): Promise<void> {
@@ -46,46 +49,60 @@ export class SurfBackendServerManager extends EventEmitter {
     return this.startPromise
   }
 
+  private settleStart(error?: Error): void {
+    if (this.startTimer !== null) clearTimeout(this.startTimer)
+    this.startTimer = null
+    const resolve = this.startResolve
+    const reject = this.startReject
+    this.startResolve = null
+    this.startReject = null
+    if (error) reject?.(error)
+    else resolve?.()
+  }
+
   private initializeStartPromise(): void {
     this.startPromise = new Promise((resolve, reject) => {
       this.startResolve = resolve
       this.startReject = reject
-
-      setTimeout(() => {
-        if (this.startReject) {
-          this.startReject(new Error('server startup timed out'))
-          this.startResolve = null
-          this.startReject = null
-        }
+      this.startTimer = setTimeout(() => {
+        this.settleStart(new Error('server startup timed out'))
       }, this.startTimeout)
     })
+    // Automatic restart has no external waiter; avoid an unhandled rejection.
+    // waitForStart still returns the original promise, including its rejection.
+    void this.startPromise.catch(() => {})
+  }
+
+  private cancelRestart(): void {
+    if (this.restartTimer !== null) clearTimeout(this.restartTimer)
+    this.restartTimer = null
   }
 
   stop(): void {
-    if (!this.process) {
-      this.emit('warn', 'surf backend server is not running')
-      return
-    }
-
     this.isShuttingDown = true
-    this.process.kill()
+    this.cancelRestart()
+    this.settleStart(new Error('server stopped before becoming ready'))
+    const child = this.process
     this.process = null
     this.startPromise = null
-    this.startResolve = null
-    this.startReject = null
+    const wasHealthy = this.lastKnownHealth
+    this.lastKnownHealth = false
+    child?.kill()
+    if (child || wasHealthy) this.emit('close', null)
   }
 
   restart(): void {
     this.stop()
+    this.restartAttempts = 0
     this.start()
   }
 
   private spawnProcess(): void {
-    this.process = spawn(this.serverPath, this.args, {
-      ...this.options
-    })
+    const child = spawn(this.serverPath, this.args, { ...this.options })
+    this.process = child
 
-    this.process.stdout?.on('data', (data: string) => {
+    child.stdout?.on('data', (data: string) => {
+      if (this.process !== child) return
       const lines = data.toString().trimEnd().split('\n')
 
       lines.forEach((line) => {
@@ -93,17 +110,14 @@ export class SurfBackendServerManager extends EventEmitter {
           this.restartAttempts = 0
           this.lastKnownHealth = true
           this.emit('ready')
-          if (this.startResolve) {
-            this.startResolve()
-            this.startResolve = null
-            this.startReject = null
-          }
+          this.settleStart()
         }
         this.emit('stdout', line)
       })
     })
 
-    this.process.stderr?.on('data', (data: string) => {
+    child.stderr?.on('data', (data: string) => {
+      if (this.process !== child) return
       data
         .toString()
         .trimEnd()
@@ -111,30 +125,23 @@ export class SurfBackendServerManager extends EventEmitter {
         .forEach((line) => this.emit('stderr', line))
     })
 
-    this.process.on('exit', (exit, signal) => {
+    // close also fires when spawn fails, unlike exit.
+    child.on('close', (exit, signal) => {
+      if (this.process !== child) return
       this.process = null
       this.lastKnownHealth = false
+      this.settleStart(new Error('server process exited before becoming ready'))
 
       this.emit('close', exit)
       if (exit) this.emit('exit', exit)
       if (signal) this.emit('signal', signal)
 
-      if (!this.isShuttingDown) {
-        if (this.startReject) {
-          this.startReject(new Error('server process exited before becoming ready'))
-          this.startResolve = null
-          this.startReject = null
-        }
-        this.handleUnexpectedExit()
-      }
+      if (!this.isShuttingDown && !this.process) this.handleUnexpectedExit()
     })
 
-    this.process.on('error', (error) => {
-      if (this.startReject) {
-        this.startReject(error)
-        this.startResolve = null
-        this.startReject = null
-      }
+    child.on('error', (error) => {
+      if (this.process !== child) return
+      this.settleStart(error)
       this.emit('error', error)
     })
 
@@ -142,13 +149,18 @@ export class SurfBackendServerManager extends EventEmitter {
   }
 
   private handleUnexpectedExit(): void {
+    if (this.isShuttingDown || this.restartTimer !== null) return
     if (this.restartAttempts < this.maxRestartAttempts) {
       this.restartAttempts++
       this.emit(
         'warn',
         `surf backend server exited. restarting in ${this.restartDelay / 1000} seconds`
       )
-      setTimeout(() => this.start(), this.restartDelay)
+      if (this.isShuttingDown || this.process) return
+      this.restartTimer = setTimeout(() => {
+        this.restartTimer = null
+        if (!this.isShuttingDown && !this.process) this.start()
+      }, this.restartDelay)
     } else {
       this.emit(
         'error',
