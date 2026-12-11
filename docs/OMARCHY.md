@@ -74,3 +74,12 @@ olarak **doğrudan** bağlanır.
 | ------------------------ | ---------------------------------------------------------------- |
 | Sistem proxy'sini kullan | `--use-system-proxy` bayrağı ya da `NITOREL_SURF_SYSTEM_PROXY=1` |
 | Belirli proxy            | flags dosyasına `--proxy-server=host:port`                       |
+
+## Sorun giderme: çubukta eski ikon
+
+Omarchy'nin alt çubuğu Waybar değil, `quickshell` kabuğudur (`/usr/share/omarchy/shell`) ve
+uygulama ikonlarını bellekte tutar. İkon güncellendikten sonra kabuğu yeniden başlat:
+
+```bash
+pkill -x quickshell; sleep 1; pgrep -x quickshell >/dev/null || (setsid /usr/share/omarchy/bin/omarchy-launch-shell >/dev/null 2>&1 &)
+```
