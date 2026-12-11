@@ -3,7 +3,7 @@ import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import { readdir, unlink, stat } from 'fs/promises'
 import { join, dirname } from 'path'
 import { mkdirSync } from 'fs'
-import { isDev, isMac, isWindows } from '@deta/utils/system'
+import { isDev, isLinux, isMac, isWindows } from '@deta/utils/system'
 import { IPC_EVENTS_MAIN } from '@deta/services/ipc'
 
 import { createWindow, getMainWindow } from './mainWindow'
@@ -244,7 +244,34 @@ const initializeApp = async () => {
   }
 }
 
+/*
+ * Linux: Chromium picks up a system proxy from http_proxy/https_proxy/all_proxy or
+ * gsettings. A stale or unreachable one (common on tiling setups like Omarchy) makes
+ * every page fail with PROXY_CONNECTION_FAILED. Nitorel Surf connects directly unless
+ * the user opts in with --use-system-proxy or NITOREL_SURF_SYSTEM_PROXY=1; an explicit
+ * --proxy-server / --proxy-pac-url still wins.
+ */
+const configureProxy = () => {
+  if (!isLinux()) return
+  const cl = app.commandLine
+  const optIn =
+    process.argv.includes('--use-system-proxy') || process.env.NITOREL_SURF_SYSTEM_PROXY === '1'
+  if (optIn || cl.hasSwitch('proxy-server') || cl.hasSwitch('proxy-pac-url')) return
+  cl.appendSwitch('no-proxy-server')
+  // The Rust backend (reqwest) and the backend server read the same variables.
+  for (const key of [
+    'http_proxy',
+    'https_proxy',
+    'all_proxy',
+    'HTTP_PROXY',
+    'HTTPS_PROXY',
+    'ALL_PROXY'
+  ])
+    delete process.env[key]
+}
+
 const setupApplication = () => {
+  configureProxy()
   initializePaths()
   const gotTheLock = app.requestSingleInstanceLock()
 
