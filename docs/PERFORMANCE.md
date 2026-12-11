@@ -29,3 +29,21 @@ Use a dedicated synthetic test profile, identical machine/build/Wayland settings
 6. Restart and verify that session restoration, permission prompts, Marks/Dump capture and normal authentication popups still work.
 
 No performance improvement is claimed until real browser measurements are collected. Full Electron build, Omarchy/Hyprland smoke testing, tab attribution and backend functional health verification are separate acceptance gates.
+
+
+## Memory Saver (opt-in)
+
+Settings → General → Memory Saver disables speculative WebContentsView warm-up
+for the web, Surf resource and shared notebook pools. Ready unclaimed views are
+released immediately; an in-flight preparation is released when it completes.
+Already claimed views and active tabs are not discarded. No reload or restart
+is required to change the preference. Turning the option off resumes idle
+warm-up. New tabs may take longer to open when Memory Saver is enabled.
+
+Compare both modes using the same machine, build, test profile and workload.
+After startup has settled, record PSS, RSS, CPU and process count with
+`scripts/omarchy/measure.mjs` at idle and with 5/10 loaded tabs. Repeat three
+times and compare medians. Measure first-new-tab latency as well. Test toggling
+while warm-up is pending and while audio, a form and a download are active.
+This mode does not suspend inactive loaded tabs; no measured savings are
+claimed until runtime results are collected.

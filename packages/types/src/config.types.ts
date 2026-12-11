@@ -15,6 +15,7 @@ export type UserSettings = {
   save_to_user_downloads: boolean
   automatic_chat_prompt_generation: boolean
   adblockerEnabled: boolean
+  memory_saver?: boolean
   historySwipeGesture: boolean
   has_seen_hero_screen: boolean
   skipped_hero_screen: boolean
