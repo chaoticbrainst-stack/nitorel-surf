@@ -16,6 +16,17 @@ import { checkIfSurfProtocolUrl, PDFViewerEntryPoint } from './utils'
 import { MessageChannelMain } from 'electron/main'
 import { getUserConfig } from './config'
 
+/*
+ * Diagnostics (Linux perf hunt):
+ * - NITOREL_SURF_NO_PRELOAD=1 loads web pages without the page preload script.
+ * - NITOREL_SURF_PERF_LOG=1 prints how long each page takes to finish loading.
+ */
+const webPagePreload = (): string | undefined =>
+  process.env.NITOREL_SURF_NO_PRELOAD === '1'
+    ? undefined
+    : path.resolve(__dirname, '../preload/webcontents.js')
+const perfLog = process.env.NITOREL_SURF_PERF_LOG === '1'
+
 const log = useLogScope('ViewManager')
 
 type ContentData = {
@@ -62,7 +73,7 @@ export class WCView {
         defaultFontSize: 16,
         spellcheck: false,
         autoplayPolicy: 'document-user-activation-required',
-        preload: opts.preload || path.resolve(__dirname, '../preload/webcontents.js'),
+        preload: opts.preload || webPagePreload(),
         additionalArguments: opts.additionalArguments || [],
         transparent: opts.transparent,
         webviewTag: true,
@@ -151,7 +162,7 @@ export class WCView {
         scrollBounce: true,
         defaultFontSize: 16,
         autoplayPolicy: 'document-user-activation-required',
-        preload: this.opts.preload || path.resolve(__dirname, '../preload/webcontents.js'),
+        preload: this.opts.preload || webPagePreload(),
         additionalArguments: this.opts.additionalArguments || [],
         transparent: this.opts.transparent,
         backgroundColor,
@@ -198,7 +209,7 @@ export class WCView {
         '[main] webcontentsview: loading non-surf:// URL, re-creating WCV with webcontents preload'
       )
       this.recreateWCVWithDifferentWebPreferences({
-        preload: path.resolve(__dirname, '../preload/webcontents.js')
+        preload: webPagePreload()
       })
     }
   }
@@ -535,7 +546,7 @@ export class WCViewManager extends EventEmitterBase<WCViewManagerEvents> {
           sandbox: false,
           preload: newIsSurfUrl
             ? path.resolve(__dirname, '../preload/resource.js')
-            : path.resolve(__dirname, '../preload/webcontents.js')
+            : webPagePreload()
         },
         this
       )
@@ -906,7 +917,9 @@ export class WCViewManager extends EventEmitterBase<WCViewManagerEvents> {
 
   attachViewIPCEvents(view: WCView) {
     // TODO: find way to automatically forward all events from WebContentsView to IPC without manually attaching each one
+    let loadStartedAt = 0
     view.attachEventListener('did-start-loading', () => {
+      loadStartedAt = Date.now()
       IPC_EVENTS_MAIN.webContentsViewEvent.sendToWebContents(this.window.webContents, {
         type: WebContentsViewEventType.DID_START_LOADING,
         viewId: view.id,
@@ -923,6 +936,11 @@ export class WCViewManager extends EventEmitterBase<WCViewManagerEvents> {
     })
 
     view.attachEventListener('did-finish-load', () => {
+      if (perfLog && loadStartedAt) {
+        console.log(
+          `[perf] did-finish-load after ${Date.now() - loadStartedAt} ms: ${view.wcv.webContents.getURL()}`
+        )
+      }
       IPC_EVENTS_MAIN.webContentsViewEvent.sendToWebContents(this.window.webContents, {
         type: WebContentsViewEventType.DID_FINISH_LOAD,
         viewId: view.id,
