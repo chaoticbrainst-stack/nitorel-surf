@@ -280,24 +280,8 @@ const configureProxy = () => {
     delete process.env[key]
 }
 
-/*
- * Linux: Chromium keeps GPU rasterization and zero-copy off by default, so scrolling
- * and painting run on the CPU. Turn them on; NITOREL_SURF_SAFE_GPU=1 skips this if a
- * driver misbehaves.
- */
-const configureGpu = () => {
-  if (!isLinux() || process.env.NITOREL_SURF_SAFE_GPU === '1') return
-  const cl = app.commandLine
-  cl.appendSwitch('enable-gpu-rasterization')
-  cl.appendSwitch('enable-zero-copy')
-  cl.appendSwitch('ignore-gpu-blocklist')
-  // Vulkan does not work with the Wayland backend and only logs errors there.
-  cl.appendSwitch('disable-features', 'Vulkan')
-}
-
 const setupApplication = () => {
   configureProxy()
-  configureGpu()
   initializePaths()
   if (runBareModeIfRequested()) return
   const gotTheLock = app.requestSingleInstanceLock()
