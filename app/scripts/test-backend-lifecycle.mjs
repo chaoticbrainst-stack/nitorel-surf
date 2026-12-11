@@ -2,7 +2,25 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { once } from 'node:events'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { SurfBackendServerManager } from '../src/main/surfBackend.ts'
+import { readFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import vm from 'node:vm'
+import ts from 'typescript'
+
+// Load the actual manager source without requiring the bundled workspace utilities.
+const source = await readFile(new URL('../src/main/surfBackend.ts', import.meta.url), 'utf8')
+const { outputText } = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true }
+})
+const require = createRequire(import.meta.url)
+const module = { exports: {} }
+const scopedRequire = (name) => name === '@deta/utils'
+  ? { isWindows: () => process.platform === 'win32' }
+  : require(name)
+vm.runInThisContext('(function(require, module, exports) {' + outputText + '\n})')(
+  scopedRequire, module, module.exports
+)
+const { SurfBackendServerManager } = module.exports
 
 function manager(source, binary = process.execPath) {
   const server = new SurfBackendServerManager(binary, ['-e', source])
