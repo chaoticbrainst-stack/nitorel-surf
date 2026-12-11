@@ -535,6 +535,7 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
       if (tab) {
         this.tabs = this.tabs.filter((t) => t.id !== id)
         this.closedTabs.push(tab.dataValue)
+        this.activatedTabs = this.activatedTabs.filter((tabId) => tabId !== id)
 
         if (this.activeTabId === id) {
           // Set first tab as active if available
@@ -548,6 +549,7 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
         }
 
         tab.onDestroy()
+        this.viewManager.releaseClosedTabView(tab.view)
       } else {
         this.log.warn(`Tab with id "${id}" not found`)
       }
