@@ -73,7 +73,8 @@ function electronBuilderConfig() {
       artifactName: `${params.buildName}-${params.appVersion}.\${arch}.\${ext}`
     },
     linux: {
-      target: ['AppImage'],
+      // LINUX_TARGETS=dir is what scripts/omarchy/install.sh uses (no FUSE needed)
+      target: (process.env.LINUX_TARGETS || 'AppImage').split(',').map((t) => t.trim()),
       maintainer: 'deta.surf',
       artifactName: `${params.buildName}-${params.appVersion}.\${arch}.\${ext}`,
       category: 'WebBrowser'

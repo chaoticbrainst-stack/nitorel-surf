@@ -9,6 +9,16 @@ import { execFile } from 'child_process'
 import { promisify } from 'util'
 import { importFiles } from './importer'
 import { useLogScope } from '@deta/utils'
+import { getActiveViewWebContents } from './mainWindow'
+import {
+  NITOREL_PROFILE,
+  getNitorelAccount,
+  notifyResult,
+  saveToMarks,
+  selectionNote,
+  sendToDump
+} from './nitorelBridge'
+import { Notification } from 'electron'
 
 const log = useLogScope('Main App Menu')
 const execFileAsync = promisify(execFile)
@@ -42,7 +52,8 @@ class AppMenu {
       this.getViewMenu(),
       this.getNavigateMenu(),
       this.getWindowMenu(),
-      this.getToolsMenu()
+      this.getToolsMenu(),
+      this.getNitorelMenu()
       // this.getHelpMenu()
     ]
   }
@@ -262,6 +273,72 @@ class AppMenu {
           label: 'Force Reload Tab',
           accelerator: 'CmdOrCtrl+Shift+R',
           click: () => ipcSenders.reloadActiveTab(true)
+        }
+      ]
+    }
+  }
+
+  private getNitorelMenu(): MenuConfig {
+    const openProfile = () => ipcSenders.openURL(NITOREL_PROFILE, true)
+    return {
+      label: 'Nitorel',
+      submenu: [
+        {
+          label: "Sayfayı Marks'a kaydet",
+          accelerator: 'CmdOrCtrl+Shift+M',
+          click: async () => {
+            const contents = getActiveViewWebContents()
+            if (!contents) return
+            notifyResult(
+              'Marks',
+              await saveToMarks(contents.getURL(), contents.getTitle()),
+              openProfile
+            )
+          }
+        },
+        {
+          label: "Seçimi Dump'a gönder",
+          accelerator: 'CmdOrCtrl+Shift+D',
+          click: async () => {
+            const contents = getActiveViewWebContents()
+            if (!contents) return
+            const selection: string = await contents
+              .executeJavaScript('String(window.getSelection() ?? "")', true)
+              .catch(() => '')
+            if (!selection.trim()) {
+              new Notification({
+                title: 'Nitorel Dump',
+                body: 'Önce metin seç.',
+                silent: true
+              }).show()
+              return
+            }
+            notifyResult(
+              'Dump',
+              await sendToDump(selectionNote(selection, contents.getTitle(), contents.getURL())),
+              openProfile
+            )
+          }
+        },
+        { type: 'separator' },
+        {
+          label: "Nitorel Profil'i aç",
+          accelerator: 'CmdOrCtrl+Shift+N',
+          click: openProfile
+        },
+        {
+          label: 'Oturumu kontrol et',
+          click: async () => {
+            const account = await getNitorelAccount().catch(() => null)
+            new Notification({
+              title: 'Nitorel',
+              body: account
+                ? `Bağlı: ${account.email || account.id}`
+                : "Oturum yok: Profil'den giriş yap.",
+              silent: true
+            }).show()
+            if (!account) openProfile()
+          }
         }
       ]
     }

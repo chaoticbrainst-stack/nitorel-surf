@@ -394,6 +394,15 @@ export function getMainWindow(): BrowserWindow | undefined {
   return mainWindow
 }
 
+/** WebContents of the tab the user is looking at, if it is a web page view. */
+export function getActiveViewWebContents(): Electron.WebContents | undefined {
+  const id = viewManager?.activeViewId
+  if (!id) return undefined
+  const view = viewManager?.views.get(id)
+  if (!view || view.wcv.webContents.isDestroyed()) return undefined
+  return view.wcv.webContents
+}
+
 export function getWebContentsViews() {
   return viewManager?.getWebContentsViews() ?? []
 }

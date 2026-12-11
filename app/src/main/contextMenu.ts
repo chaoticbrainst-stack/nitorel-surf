@@ -4,6 +4,15 @@ import { getCachedSpaces } from './spaces'
 import { type MenuItemConstructorOptions } from 'electron'
 import { SpaceBasicData } from '@deta/services/ipc'
 import { conditionalArrayItem } from '@deta/utils/data'
+import {
+  NITOREL_PROFILE,
+  notifyResult,
+  saveToMarks,
+  selectionNote,
+  sendToDump
+} from './nitorelBridge'
+
+const openNitorelProfile = () => ipcSenders.openURL(NITOREL_PROFILE, true)
 
 const createSpaceAction = (space: SpaceBasicData, handler: () => void) => {
   return {
@@ -59,7 +68,39 @@ export function setupContextMenu(window: Electron.WebContents, options: contextM
         )
       }
 
+      const pageURL = window.getURL()
+      const isWebPage = /^https?:\/\//i.test(pageURL)
+      const selection = parameters.selectionText.trim()
+
+      const nitorelItems: MenuItemConstructorOptions[] = [
+        {
+          label: "Seçimi Nitorel Dump'a gönder",
+          visible: selection.length > 0,
+          click: async () => {
+            const note = selectionNote(selection, window.getTitle(), pageURL)
+            notifyResult('Dump', await sendToDump(note), openNitorelProfile)
+          }
+        },
+        {
+          label: "Bağlantıyı Nitorel Marks'a kaydet",
+          visible: /^https?:\/\//i.test(parameters.linkURL),
+          click: async () => {
+            const text = parameters.linkText?.trim() ?? ''
+            notifyResult('Marks', await saveToMarks(parameters.linkURL, text), openNitorelProfile)
+          }
+        },
+        {
+          label: "Sayfayı Nitorel Marks'a kaydet",
+          visible: isWebPage && parameters.linkURL.length === 0,
+          click: async () => {
+            notifyResult('Marks', await saveToMarks(pageURL, window.getTitle()), openNitorelProfile)
+          }
+        }
+      ]
+
       return [
+        ...nitorelItems,
+        defaultActions.separator(),
         {
           label: 'Open in New Tab',
           visible: parameters.linkURL.length > 0,
