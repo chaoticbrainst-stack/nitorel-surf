@@ -50,3 +50,19 @@ test('failed preparation releases the view and permits retry', async () => {
   pool.dispose(destroy)
   assert.deepEqual(destroyed, ['failed', 'next'])
 })
+
+test('shared notebook consumers cannot take an unfinished or already claimed view', async () => {
+  const pool = new WarmViewPool()
+  const pending = deferred()
+  const notebook = { id: 'notebook' }
+  const fill = pool.fill(() => notebook, () => pending.promise, () => {})
+  assert.equal(pool.take(), undefined)
+  pending.resolve()
+  await fill
+  const sidebar = pool.take()
+  const tab = pool.take()
+  assert.equal(sidebar, notebook)
+  assert.equal(tab, undefined)
+  await pool.fill(() => ({ id: 'next' }), async () => {}, () => {})
+  assert.deepEqual(pool.take(), { id: 'next' })
+})
