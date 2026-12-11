@@ -30,6 +30,7 @@
 
   let webContentsWrapper: HTMLDivElement | null = null
   let unsubs: Fn[] = []
+  let componentDestroyed = false
 
   // Compute fallback color immediately to prevent white flash
   const fallbackColor = $derived(config.settingsValue?.app_style === 'dark' ? '#1a1a1a' : 'white')
@@ -44,7 +45,18 @@
 
     await wait(200)
 
-    await view.mount(webContentsWrapper, { activate: active }, location)
+    if (componentDestroyed || view.isPermanentlyClosed || !webContentsWrapper) return
+
+    try {
+      await view.mount(webContentsWrapper, { activate: active }, location)
+    } catch (error) {
+      if (!componentDestroyed && !view.isPermanentlyClosed) {
+        log.error('Failed to mount web contents view:', error)
+      }
+      return
+    }
+
+    if (componentDestroyed || view.isPermanentlyClosed) return
 
     unsubs.push(
       view.screenshot.subscribe((screenshot) => {
@@ -60,6 +72,7 @@
   })
 
   onDestroy(() => {
+    componentDestroyed = true
     log.debug('Destroying web contents view', view.id)
 
     view.unmount()

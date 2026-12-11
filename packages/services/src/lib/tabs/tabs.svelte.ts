@@ -273,8 +273,10 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
     return this._lastTabIndex
   }
 
-  private itemToTabItem(item: KVTabItem): TabItem | null {
-    const view = this.viewManager.create(item.view)
+  private itemToTabItem(item: KVTabItem, freshView = false): TabItem | null {
+    const view = freshView
+      ? this.viewManager.create({ ...item.view, id: undefined }, true)
+      : this.viewManager.create(item.view)
     if (!view) {
       this.log.warn(`View for tab with id "${item.id}" not found`)
       return null
@@ -535,6 +537,7 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
       if (tab) {
         this.tabs = this.tabs.filter((t) => t.id !== id)
         this.closedTabs.push(tab.dataValue)
+        this.activatedTabs = this.activatedTabs.filter((tabId) => tabId !== id)
 
         if (this.activeTabId === id) {
           // Set first tab as active if available
@@ -548,6 +551,7 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
         }
 
         tab.onDestroy()
+        this.viewManager.releaseClosedTabView(tab.view)
       } else {
         this.log.warn(`Tab with id "${id}" not found`)
       }
@@ -782,7 +786,7 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
       if (tabData) {
         this.log.debug('Opening previously closed tab')
 
-        const tab = this.itemToTabItem(tabData)
+        const tab = this.itemToTabItem(tabData, true)
         if (!tab) {
           this.log.error('Failed to convert closed tab data to tab item:', tabData)
           return
