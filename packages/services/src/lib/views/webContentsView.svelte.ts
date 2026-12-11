@@ -59,6 +59,7 @@ import { KeyboardManager, useKeyboardManager } from '../shortcuts/index'
 import type { NewWindowRequest } from '../ipc/events'
 import type { ViewManager } from './viewManager.svelte'
 import { ViewLifetime } from './viewLifetime'
+import { PreviewCapture } from './previewCapture'
 import {
   WebContentsViewEmitterNames,
   type WebContentsEmitterEvents,
@@ -95,6 +96,7 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
   private _newWindowHandlerRegistered = false
   private _lastReceivedFavicons: string[] = []
   private _programmaticNavigation = false
+  private readonly previewCapture = new PreviewCapture()
   private _updatingResourcePromises = new Map<string, Promise<Resource>>()
 
   constructor(
@@ -950,23 +952,22 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
 
   async takeViewScreenshot(quality: 'low' | 'medium' | 'high' = 'low') {
     this.log.debug('Refreshing screenshot with quality:', quality)
-    const dataURL = await this.capturePage(quality)
-    if (dataURL) {
-      this.view.screenshot.set({ image: dataURL, quality })
-    } else {
-      this.log.warn('Failed to capture screenshot for view:', this.view.id)
-      this.view.screenshot.set(null)
-    }
+    return this.previewCapture.take(
+      quality,
+      (requestedQuality) => this.capturePage(requestedQuality),
+      (preview) => {
+        if (preview?.quality === 'high' && this.config.settingsValue.memory_saver === true) return
+        this.view.screenshot.set(preview)
+      }
+    )
   }
 
   async refreshScreenshot() {
-    await this.takeViewScreenshot('low')
-
-    // if (this.manager.tabsManager.showNewTabOverlayValue === 1) {
-    this.takeViewScreenshot('high').then(() => {
-      // no-op
-    })
-    //}
+    await this.previewCapture.refresh(
+      (quality) => this.takeViewScreenshot(quality),
+      () => this.config.settingsValue.memory_saver !== true,
+      (error) => this.log.warn('Failed to refresh view preview:', error)
+    )
   }
 
   runAppDetection = useDebounce(async () => {
@@ -1313,6 +1314,7 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
   }
 
   cleanup() {
+    this.previewCapture.dispose()
     // Clean up subscription handlers
     this._unsubs.forEach((unsub) => unsub())
 
