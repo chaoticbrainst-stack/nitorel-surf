@@ -483,38 +483,22 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
     }
   }
 
+  forgetMountedRenderer(viewId: string, renderer: WebContents): boolean {
+    if (this.webContentsViews.get(viewId) !== renderer) return false
+    this.webContentsViews.delete(viewId)
+    if (this.activeViewIdValue === viewId) this.activeViewId.set(null)
+    this.emit(ViewManagerEmitterNames.DELETED, viewId)
+    return true
+  }
+
   async destroy(viewId: string) {
-    const view = this.webContentsViews.get(viewId)
-    if (!view) {
+    const renderer = this.webContentsViews.get(viewId)
+    if (!renderer) {
       this.log.warn(`WebContentsView with ID ${viewId} does not exist.`)
       return false
     }
 
-    this.log.debug(`Destroying WebContentsView with ID: ${viewId}`, view)
-
-    view.onDestroy()
-    this.webContentsViews.delete(viewId)
-    this.emit(ViewManagerEmitterNames.DELETED, viewId)
-
-    // if (viewId === this.activeViewIdValue && (!view.isOverlay || !this.shouldHideViewsValue)) {
-    //   const activeTab = this.tabsManager.activeTabValue
-    //   this.log.debug(`Active view with ID ${viewId} destroyed. Checking for new active view.`)
-    //   if (activeTab?.type === 'page' && activeTab.id !== viewId) {
-    //     const activeView = this.views.get(activeTab.id)
-    //     if (activeView) {
-    //       await this.activate(activeView.id)
-    //     } else {
-    //       // If no active view is found, reset the active view ID
-    //       this.activeViewId.set(null)
-    //     }
-    //   }
-    // }
-
-    // if (!!view.parentViewID) {
-    //   this.log.debug(`Removing overlay view for parentViewID: ${view.parentViewID}`, view.id)
-    //   this.viewOverlays.delete(view.parentViewID)
-    // }
-
+    renderer.view.destroy()
     return true
   }
 

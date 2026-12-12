@@ -55,3 +55,54 @@ test('synchronous re-entry sees the current flight', async () => {
   assert.equal(await outer, 42)
   assert.equal(nested, outer)
 })
+
+test('invalidated creation releases its result before starting the replacement', async () => {
+  const flight = new NativeCreation()
+  const created = deferred()
+  const released = deferred()
+  const steps = []
+  const old = flight.run(async isCurrent => {
+    await created.promise
+    assert.equal(isCurrent(), false)
+    steps.push('release-start')
+    await released.promise
+    steps.push('release-end')
+    throw new Error('superseded')
+  })
+  await Promise.resolve()
+  flight.invalidate()
+  const next = flight.run(async () => { steps.push('create-new'); return 43 })
+  const oldFailure = assert.rejects(old, /superseded/)
+  created.resolve(42)
+  await Promise.resolve()
+  assert.deepEqual(steps, ['release-start'])
+  released.resolve()
+  await oldFailure
+  assert.equal(await next, 43)
+  assert.deepEqual(steps, ['release-start', 'release-end', 'create-new'])
+})
+
+test('invalidation before producer starts avoids allocating stale native content', async () => {
+  const flight = new NativeCreation()
+  const stale = flight.run(async () => assert.fail('stale producer'))
+  flight.invalidate()
+  const rejection = assert.rejects(stale, /superseded/)
+  assert.equal(await flight.run(async () => 42), 42)
+  await rejection
+})
+
+test('a replacement invalidated while waiting cannot allocate a renderer', async () => {
+  const flight = new NativeCreation()
+  const pending = deferred()
+  const first = flight.run(() => pending.promise)
+  await Promise.resolve()
+  flight.invalidate()
+  const stale = flight.run(async () => assert.fail('superseded waiter'))
+  const rejection = assert.rejects(stale, /superseded/)
+  flight.invalidate()
+  const newest = flight.run(async () => 44)
+  pending.resolve(42)
+  await first
+  await rejection
+  assert.equal(await newest, 44)
+})

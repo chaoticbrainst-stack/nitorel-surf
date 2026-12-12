@@ -1,14 +1,32 @@
-/** Coalesce overlapping native creation requests for a single logical view. */
+/** Serialize native creation across logical renderer generations. */
 export class NativeCreation<T> {
-  private pending: Promise<T> | undefined
+  private generation = 0
+  private pending: { generation: number; promise: Promise<T> } | undefined
 
-  run(create: () => Promise<T>): Promise<T> {
-    if (this.pending) return this.pending
-    // Publish the flight before invoking the producer, including synchronous re-entry.
-    const flight = Promise.resolve().then(create).finally(() => {
-      if (this.pending === flight) this.pending = undefined
+  invalidate(): void {
+    this.generation++
+  }
+
+  run(create: (isCurrent: () => boolean) => Promise<T>): Promise<T> {
+    const generation = this.generation
+    const isCurrent = () => generation === this.generation
+    if (this.pending) {
+      if (this.pending.generation === generation) return this.pending.promise
+      // The old producer must finish releasing its stale native result first.
+      const resume = () => {
+        if (!isCurrent()) throw new Error('Native creation superseded')
+        return this.run(create)
+      }
+      return this.pending.promise.then(resume, resume)
+    }
+
+    const promise = Promise.resolve().then(() => {
+      if (!isCurrent()) throw new Error('Native creation superseded')
+      return create(isCurrent)
+    }).finally(() => {
+      if (this.pending?.promise === promise) this.pending = undefined
     })
-    this.pending = flight
-    return flight
+    this.pending = { generation, promise }
+    return promise
   }
 }
