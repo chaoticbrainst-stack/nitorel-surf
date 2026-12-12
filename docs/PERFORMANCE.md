@@ -236,3 +236,29 @@ and completed downloads in a disposable Omarchy profile. Confirm the observed
 blockers in the trusted core lifecycle snapshot. No tab is suspended; the
 discardAllowed flag remains false. No performance gain is claimed from
 these protection diagnostics.
+
+
+### AI work protection evidence
+
+A renderer-local reference counter tracks pending chat and note message
+requests, app creation, chat completion, AI resource queries and chat
+resource searches at the SFFS promise boundary. It also protects chat
+context preparation and source-tab preparation. Overlapping work retains
+independent leases; success, rejection and synchronous exceptions release
+only their own lease. UI cancellation alone cannot release a still-pending
+tracked backend promise. The existing generation-state indicator is
+additional positive evidence, not the sole source of truth.
+
+The lifecycle snapshot reports pending-ai-work for every tab when local
+work is observed because complete tab attribution is not available.
+The counter is per JavaScript renderer/module instance, not a centralized
+cross-process task registry. Other renderer instances, untracked backend
+operations, work that outlives its frontend promise, and native indexing
+remain unknown. No polling, new IPC channel, prompt/content storage,
+cancellation or suspension is introduced. discardAllowed remains false.
+
+Validate concurrent chat, cancellation while the backend is still
+responding, failure, source preparation, note chat, app streaming, and
+resource search with a disposable profile. Confirm blockers persist until
+all observed work settles. Test separate notebook/overlay renderers before
+any future discard policy. This diagnostic does not establish RAM savings.
