@@ -288,3 +288,22 @@ behavior, sidebar/overlay ordering, and normal close. Compare actual
 renderer count, listener retention and PSS over at least 30 cycles.
 The isolated listener tests use Node EventEmitter; they do not establish
 native Electron teardown, renderer identity rebinding or measured savings.
+
+
+### Single-flight native renderer creation
+
+Mount and preload now share one in-flight CREATE operation per logical
+view. The native wrapper is assigned before resolving the shared promise;
+a subsequent DOM host binds to the existing renderer rather than allocating
+another one. Failed creation can retry after settlement. The existing
+permanent-close gate rejects and releases a late native creation result.
+The main process additionally rejects duplicate logical IDs in the ordinary
+createView path before allocating a WebContentsView.
+
+The isolated test exercises 100 overlapping requests, rejection/retry,
+subsequent generations, synchronous failure and re-entry. This is not an
+actual Electron process-count or memory benchmark. Check rapid mounting,
+preload handoff, close while creation is pending, moving views between
+hosts, duplicate IPC requests and retries on a disposable Omarchy profile.
+Temporary unmount and attachMounted paths still need separate lifecycle
+verification. No suspension or automatic discard is enabled.
