@@ -135,11 +135,10 @@
   {#snippet trigger()}
     <div class="wrapper">
       <Button size="fill" square>
-        {#if $isSaved}
-          <Icon name="notebook.saved" size="22px" />
-        {:else}
-          <Icon name="notebook.unsaved" size="22px" />
-        {/if}
+        <!-- Nitorel look: peach "+" until saved, ink check once saved (styles in nitorel-theme.css) -->
+        <span class="nitorel-save" class:saved={$isSaved} aria-label={$isSaved ? 'Kaydedildi' : 'Kaydet'}>
+          <Icon name={$isSaved ? 'check' : 'add'} size="13px" />
+        </span>
       </Button>
     </div>
   {/snippet}

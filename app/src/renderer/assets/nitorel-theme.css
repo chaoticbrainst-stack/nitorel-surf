@@ -1,0 +1,131 @@
+/*
+ * Nitorel look for Nitorel Surf: paper, ink, peach. Loaded last by the Core and Resource
+ * renderers, which set <html data-nitorel>; every rule is under that attribute so it wins over
+ * the components' scoped styles without !important, and removing the attribute restores Surf's
+ * original look. Behaviour is untouched: only colours, borders, background and the cursor.
+ * Palette mirrors nitorel.com (public/favicon.svg): paper #fbf6ec, ink #1b1712.
+ */
+
+html[data-nitorel] {
+  --nt-paper: light-dark(#fbf6ec, #1c1915);
+  --nt-paper-2: light-dark(#efe4cf, #24201a);
+  --nt-card: light-dark(#ffffff, #26221c);
+  --nt-ink: light-dark(#1b1712, #efe4cf);
+  --nt-ink-soft: light-dark(#5b544a, #b9ae9c);
+  --nt-dot: light-dark(#d9cfbd, #3a342b);
+  --nt-line: light-dark(#1b1712, #4a4236);
+  --nt-peach: #f2c48d;
+  --nt-pink: #f0a9b0;
+  --nt-shadow: light-dark(#1b1712, #000000);
+
+  /* Surf's own tokens, re-pointed so untouched components follow along. */
+  --app-background: #fbf6ec;
+  --app-background-dark: #1c1915;
+  --accent: #c9853e;
+  --accent-dark: #f2c48d;
+  --accent-background: #fbf1df;
+  --accent-background-dark: #2b241b;
+  --primary: #c9853e;
+  --page-background: #fbf6ec;
+
+  /* Paper arrow with ink outline and a peach dot: the app's own chrome only (web pages keep
+     theirs). Links and buttons keep the pointer they ask for. */
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5 3l14 8-6 1.5L10 19z' fill='%23fbf6ec' stroke='%231b1712' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='17.5' cy='17.5' r='2.6' fill='%23f2c48d' stroke='%231b1712' stroke-width='1.1'/%3E%3C/svg%3E")
+      5 3,
+    default;
+}
+
+/* ---------- Core window: frame, tab strip, navigation bar ---------- */
+
+html[data-nitorel] .main,
+html[data-nitorel] .main.vertical-layout {
+  background-color: var(--nt-paper-2);
+  background-image: radial-gradient(var(--nt-dot) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+}
+
+html[data-nitorel] .tab-view > nav,
+html[data-nitorel] .tab-view > nav.grey {
+  background: var(--nt-paper);
+  color: var(--nt-ink);
+  border: 1.5px solid var(--nt-line);
+  border-bottom-width: 1.5px;
+  box-shadow: none;
+}
+
+html[data-nitorel] .tab-view > nav .nitorel-ask {
+  background: var(--nt-ink);
+  color: var(--nt-paper);
+  border-radius: 10px;
+  font-weight: 600;
+  gap: 4px;
+}
+html[data-nitorel] .tab-view > nav .nitorel-ask:hover {
+  background: light-dark(#3a332a, #ffffff);
+}
+
+html[data-nitorel] .nitorel-save {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--nt-ink);
+  background: var(--nt-peach);
+  border: 1.5px solid #1b1712;
+  box-shadow: 0 1.5px 0 #1b1712;
+}
+html[data-nitorel] .nitorel-save.saved {
+  background: #1b1712;
+  color: #fbf6ec;
+}
+
+/* "+" new-tab buttons (horizontal strip and the vertical list's bottom button). */
+html[data-nitorel] .main .add-tab-btn-container button {
+  background: var(--nt-paper);
+  color: var(--nt-ink);
+  border: 1.5px solid var(--nt-line);
+  border-radius: 10px;
+  box-shadow: 0 2px 0 var(--nt-shadow);
+}
+html[data-nitorel] .main .add-tab-btn-container button:hover {
+  background: var(--nt-peach);
+  color: #1b1712;
+}
+
+/* ---------- Resource pages (new tab, notebooks, notes) ---------- */
+
+html[data-nitorel] body {
+  background: var(--nt-paper);
+}
+
+html[data-nitorel] .notebook > .bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--nt-dot) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+}
+
+html[data-nitorel] .notebook .tty-core .box {
+  background: var(--nt-card);
+  border: 2px solid var(--nt-line);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 var(--nt-shadow);
+}
+
+html[data-nitorel] .library-container .library-title {
+  font-family: 'Fraunces', 'Gambarino', Georgia, serif;
+  font-weight: 700;
+  color: var(--nt-ink);
+}
+
+html[data-nitorel] .library-container .category-tab {
+  color: var(--nt-ink);
+}
+
+/* Library opacity trick (dim until hover) hides the Nitorel strip's contrast: keep it readable. */
+html[data-nitorel] .contents-wrapper {
+  opacity: 0.85;
+}

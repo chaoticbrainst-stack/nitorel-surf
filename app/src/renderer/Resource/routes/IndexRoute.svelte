@@ -20,6 +20,7 @@
   import PromptPills from '../components/PromptPills.svelte'
   import { MentionItemType } from '@deta/editor'
   import NotebookSidecarExample from '../components/notebook/NotebookSidecarExample.svelte'
+  import NitorelStrip from '../components/NitorelStrip.svelte'
 
   let {
     onopensidebar,
@@ -244,6 +245,9 @@
           hide={$ttyQuery.slice(11).trim().length > 0}
         />
       </div>
+    {/if}
+    {#if viewLocation !== ViewLocation.Sidebar && $ttyQuery.length <= 0}
+      <NitorelStrip />
     {/if}
     <div class="tty-wrapper">
       <!--<h1>

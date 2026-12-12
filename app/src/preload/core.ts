@@ -36,6 +36,7 @@ import {
   OpenURL,
   setupMessagePortPrimary,
   type ShowOpenDialog,
+  type NitorelSyncRequestPayload,
   SpaceBasicData
 } from '@deta/services/ipc'
 
@@ -701,6 +702,11 @@ const api = {
   isDefaultBrowser: () => {
     return IPC_EVENTS_RENDERER.isDefaultBrowser.invoke()
   },
+
+  nitorelAccount: () => IPC_EVENTS_RENDERER.nitorelAccountGet.invoke(),
+  nitorelSignIn: () => IPC_EVENTS_RENDERER.nitorelSignIn.invoke(),
+  nitorelSignOut: () => IPC_EVENTS_RENDERER.nitorelSignOut.invoke(),
+  nitorelSync: (req: NitorelSyncRequestPayload) => IPC_EVENTS_RENDERER.nitorelSync.invoke(req),
 
   // Used by the Settings page
   getPrompts: () => {

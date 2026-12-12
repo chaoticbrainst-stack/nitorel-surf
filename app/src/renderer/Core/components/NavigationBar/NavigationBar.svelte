@@ -245,11 +245,12 @@
     {#if !viewManager.sidebarViewOpen && ($activeViewType === ViewType.Page || ($activeViewType === ViewType.Resource && $activeViewTypeData.raw))}
       <Button
         size="md"
+        class="nitorel-ask"
         onclick={handleAskInSidebar}
         style="padding-block: 6px;padding-inline: 8px;"
       >
-        <Icon name="note" size="1.3rem" />
-        <span>Ask</span>
+        <Icon name="sparkles" size="1.1rem" />
+        <span>Sor</span>
       </Button>
     {/if}
   </NavigationBarGroup>

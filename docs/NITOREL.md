@@ -2,11 +2,55 @@
 
 Surf'te okuduğunu tek tuşla Nitorel hesabına gönderir.
 
-## Bağlanma
+## Ortak giriş
 
-1. Surf'te `Ctrl+Shift+N` → nitorel.com/profil açılır.
-2. Normal şekilde giriş yap. Surf token saklamaz; tarayıcı oturumu (`.nitorel.com` çerezi) kullanılır.
-3. `Nitorel` menüsü → "Oturumu kontrol et" bağlı hesabı bildirir.
+Sağ üstteki **Nitorel ile giriş** düğmesi (ya da `Nitorel` menüsü → "Nitorel ile giriş yap").
+
+1. Surf içinde küçük bir pencerede auth.nitorel.com açılır. nitorel.com'da zaten oturum varsa
+   yalnız onay ekranı gelir; yoksa Google ya da e-posta koduyla giriş yapılır.
+2. Onaydan sonra sağ üstte avatar (baş harfler) ve senkron rozeti görünür.
+3. Aynı pencere `.nitorel.com` çerezini de yazar: Dump/Marks gönderimi ayrı giriş istemez.
+4. Avatar menüsü: şimdi senkronla, Profil, Pro'ya geç (Pro yoksa), çıkış.
+
+| Parça | Nerede | Not |
+| --- | --- | --- |
+| OAuth istemcisi | `app/src/main/nitorelAccount.ts` | Better Auth `mcp` eklentisi, PKCE, `prompt=consent`, kapsam `openid profile email offline_access sync:vault` |
+| Yönlendirme | `http://127.0.0.1:47824/surf-callback` | Port açılmaz: giriş penceresi yönlendirmeyi yakalar. Sunucu tam eşleşme ister, değiştirme |
+| Token | `userData/nitorel-account.bin` | `safeStorage` ile şifreli (yoksa 0600 dosya). Erişim 1 sa, yenileme 30 gün. Arayüze hiç gitmez |
+
+## Not senkronu (Nitorel Pro)
+
+Surf notları Nitorel kasasına Markdown olarak gider: `Surf/<defter>/<not>.md`, defteri olmayan
+notlar `Surf/Taslaklar/`. Nitorel web ve Linux uygulamasında `Surf` klasörü olarak görünür.
+
+- Açılıştan 15 sn sonra, sonra 5 dakikada bir; rozet ya da menüden elle.
+- Yazmalar ETag'li (`If-Match` / `If-None-Match: *`): başka cihazdaki değişiklik ezilmez.
+- Kasa vekili (`nitorelSync` IPC) yalnız ana pencereden ve yalnız `Surf/` altındaki `.md` dosyalarına izin verir.
+- Motor: `app/src/renderer/Core/nitorel/nitorelSync.svelte.ts`. Durum `localStorage` `nitorel-sync-v1`, hesaba bağlı.
+
+| Durum | Ne olur |
+| --- | --- |
+| Yalnız Surf'te değişti | Kasaya yazılır |
+| Yalnız kasada değişti | Surf notuna alınır |
+| İkisinde de değişti | Surf metni `… (çakışma Surf <tarih>).md` olarak kasaya, kasa metni Surf'e. Kayıp yok |
+| Kasada silindi, Surf'te değişmedi | Not Surf'te kalır, bağı kopar, tekrar yüklenmez |
+| Surf'te silindi, kasada değişmedi | Kasadan silinir |
+| Kasada yeni dosya (`Surf/` altında) | Surf'te not olur, klasör adındaki deftere girer |
+| Pro yok | Rozet "Senkron Pro ile", tıklayınca fiyatlandırma |
+
+Sınırlar: not başına 2 MB; resim/PDF gömmeleri Markdown'a çevrilen kadarıyla gider; sekme,
+geçmiş, yer imi ve şifre senkronu yok.
+
+## Görünüm
+
+`app/src/renderer/assets/nitorel-theme.css`: kâğıt zemin, mürekkep çerçeve, şeftali vurgu,
+Nitorel imleci (yalnız Surf arayüzünde, web sayfalarında değil). Core ve Resource renderer'ları
+`<html data-nitorel>` koyar; öznitelik kaldırılırsa Surf'ün eski görünümü döner. Yeni sekmede
+selamlama ve Dump / Marks / Day kısa yolları (`Resource/components/NitorelStrip.svelte`).
+
+Testler: `node --test app/scripts/test-nitorel-sync.mjs`.
+
+## Dump / Marks köprüsü (çerez)
 
 ## Komutlar
 

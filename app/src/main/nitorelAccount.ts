@@ -1,0 +1,355 @@
+import { BrowserWindow, app, safeStorage, session, shell } from 'electron'
+import { createHash, randomBytes } from 'crypto'
+import { promises as fs } from 'fs'
+import path from 'path'
+import { useLogScope } from '@deta/utils'
+import { isSurfVaultPath } from './nitorelVaultPath'
+
+/*
+ * Nitorel account in Nitorel Surf: one sign-in for the browser and for Surf's own features.
+ *
+ * Same OAuth server as the Nitorel Linux app and MCP clients (auth.nitorel.com, Better Auth
+ * `mcp` plugin, PKCE required, consent screen always shown). The authorize page opens in a Surf
+ * window on the `persist:horizon` session, so:
+ *   - a user already signed in at nitorel.com only approves the consent screen, and
+ *   - signing in there also sets the .nitorel.com cookie the Dump/Marks bridge uses.
+ * The redirect to the loopback URI is caught in that window before any request leaves it, so
+ * no local port is opened. Tokens stay in this process, encrypted with safeStorage when the OS
+ * offers it (else a 0600 file, like the Linux app). Renderers only get the account summary and
+ * a narrow sync proxy limited to the vault's `Surf/` folder.
+ */
+
+const log = useLogScope('Nitorel Account')
+
+const AUTH_BASE = 'https://auth.nitorel.com'
+const SYNC_BASE = 'https://sync.nitorel.com'
+export const NITOREL_PRICING = 'https://nitorel.com/fiyatlandirma'
+// Matched exactly by the server; never served, the sign-in window stops before loading it.
+const REDIRECT_URI = 'http://127.0.0.1:47824/surf-callback'
+const SCOPE = 'openid profile email offline_access sync:vault'
+const CLIENT_NAME = 'Nitorel Surf'
+const CREDS_FILE = 'nitorel-account.bin'
+const REQUEST_TIMEOUT_MS = 20_000
+const MAX_FILE_BYTES = 2 * 1024 * 1024
+
+type Credentials = {
+  client_id: string
+  user_id: string
+  email: string
+  name: string
+  access_token: string
+  refresh_token: string | null
+  /** Unix seconds. */
+  expires_at: number
+}
+
+export type NitorelAccount = { signedIn: false } | { signedIn: true; email: string; name: string }
+
+export type SyncRequest = {
+  method: 'GET' | 'PUT' | 'DELETE'
+  /** `files` lists the vault; `file` reads/writes one Markdown file under `Surf/`. */
+  endpoint: 'files' | 'file'
+  path?: string
+  cursor?: string
+  body?: string
+  ifMatch?: string
+  ifNoneMatch?: '*'
+}
+
+export type SyncResponse = { status: number; etag: string | null; body: string }
+
+let cached: Credentials | null | undefined
+let signInWindow: BrowserWindow | null = null
+
+const now = () => Math.floor(Date.now() / 1000)
+const b64url = (buf: Buffer) => buf.toString('base64url')
+const credsPath = () => path.join(app.getPath('userData'), CREDS_FILE)
+
+async function load(): Promise<Credentials | null> {
+  if (cached !== undefined) return cached
+  try {
+    const raw = await fs.readFile(credsPath())
+    const text =
+      raw[0] === 0x7b /* '{' plain */ ? raw.toString('utf8') : safeStorage.decryptString(raw)
+    cached = JSON.parse(text) as Credentials
+  } catch {
+    cached = null
+  }
+  return cached
+}
+
+async function save(creds: Credentials | null) {
+  cached = creds
+  const file = credsPath()
+  if (!creds) {
+    await fs.rm(file, { force: true })
+    return
+  }
+  const json = JSON.stringify(creds)
+  const data = safeStorage.isEncryptionAvailable()
+    ? safeStorage.encryptString(json)
+    : Buffer.from(json, 'utf8')
+  const tmp = `${file}.${process.pid}.tmp`
+  await fs.writeFile(tmp, data, { mode: 0o600 })
+  await fs.rename(tmp, file)
+}
+
+async function request(url: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+  try {
+    return await fetch(url, { ...init, signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+function claims(idToken: string | undefined): Record<string, unknown> {
+  try {
+    const payload = idToken?.split('.')[1]
+    return payload ? JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) : {}
+  } catch {
+    return {}
+  }
+}
+
+class AuthError extends Error {}
+
+async function tokenCall(clientId: string, form: Record<string, string>, prev?: Credentials) {
+  const res = await request(`${AUTH_BASE}/api/auth/mcp/token`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(form).toString()
+  })
+  const text = await res.text()
+  if (!res.ok) {
+    if ((res.status === 400 || res.status === 401) && /invalid_(grant|client)/.test(text)) {
+      throw new AuthError(text)
+    }
+    throw new Error(`token ${res.status}`)
+  }
+  const t = JSON.parse(text) as {
+    access_token: string
+    refresh_token?: string
+    expires_in?: number
+    id_token?: string
+  }
+  const c = claims(t.id_token)
+  const str = (v: unknown) => (typeof v === 'string' ? v : '')
+  const creds: Credentials = {
+    client_id: clientId,
+    user_id: str(c.sub) || prev?.user_id || '',
+    email: str(c.email) || prev?.email || '',
+    name: str(c.name) || prev?.name || '',
+    access_token: t.access_token,
+    refresh_token: t.refresh_token ?? prev?.refresh_token ?? null,
+    expires_at: now() + (t.expires_in ?? 3600)
+  }
+  if (!creds.user_id) throw new Error('Hesap kimliği alınamadı')
+  return creds
+}
+
+async function register(): Promise<string> {
+  const res = await request(`${AUTH_BASE}/api/auth/mcp/register`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      client_name: CLIENT_NAME,
+      redirect_uris: [REDIRECT_URI],
+      token_endpoint_auth_method: 'none',
+      grant_types: ['authorization_code', 'refresh_token'],
+      response_types: ['code']
+    })
+  })
+  if (!res.ok) throw new Error(`register ${res.status}`)
+  const { client_id } = (await res.json()) as { client_id?: string }
+  if (!client_id) throw new Error('register: no client id')
+  return client_id
+}
+
+/** Opens the consent flow in a Surf window; resolves with the code once the server redirects. */
+function authorizeInWindow(url: string, state: string, parent?: BrowserWindow): Promise<string> {
+  signInWindow?.destroy()
+  const win = new BrowserWindow({
+    width: 520,
+    height: 760,
+    parent,
+    title: 'Nitorel ile giriş',
+    autoHideMenuBar: true,
+    backgroundColor: '#fbf6ec',
+    webPreferences: {
+      session: session.fromPartition('persist:horizon'),
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  })
+  signInWindow = win
+
+  return new Promise((resolve, reject) => {
+    let done = false
+    const finish = (err: Error | null, code?: string) => {
+      if (done) return
+      done = true
+      if (!win.isDestroyed()) win.destroy()
+      if (signInWindow === win) signInWindow = null
+      err ? reject(err) : resolve(code!)
+    }
+
+    const catchRedirect = (event: Electron.Event, target: string) => {
+      if (!target.startsWith(REDIRECT_URI)) return
+      event.preventDefault()
+      const params = new URL(target).searchParams
+      if (params.get('state') !== state) return finish(new Error('state mismatch'))
+      const code = params.get('code')
+      if (!code) return finish(new Error(params.get('error') || 'denied'))
+      finish(null, code)
+    }
+    win.webContents.on('will-redirect', catchRedirect)
+    win.webContents.on('will-navigate', catchRedirect)
+    win.webContents.on('will-frame-navigate', (e) => catchRedirect(e as any, e.url))
+    // Google's account chooser may open a popup; anything else goes to a real Surf tab.
+    win.webContents.setWindowOpenHandler(({ url: target }) => {
+      if (/^https:\/\/(accounts\.google\.com|auth\.nitorel\.com|nitorel\.com)\//.test(target)) {
+        return { action: 'allow' }
+      }
+      if (/^https?:\/\//.test(target)) shell.openExternal(target)
+      return { action: 'deny' }
+    })
+    win.on('closed', () => finish(new Error('cancelled')))
+    win.loadURL(url).catch((err) => {
+      if (!done && !String(err).includes(REDIRECT_URI)) finish(err)
+    })
+  })
+}
+
+export async function getAccount(): Promise<NitorelAccount> {
+  const creds = await load()
+  if (!creds || !creds.user_id || !creds.refresh_token) return { signedIn: false }
+  return { signedIn: true, email: creds.email, name: creds.name }
+}
+
+export async function signIn(parent?: BrowserWindow): Promise<NitorelAccount> {
+  const prev = await load()
+  let clientId = prev?.client_id || (await register())
+  const verifier = b64url(randomBytes(48))
+  const challenge = b64url(createHash('sha256').update(verifier).digest())
+  const state = b64url(randomBytes(24))
+  const authorize = new URL(`${AUTH_BASE}/api/auth/mcp/authorize`)
+  const params: Record<string, string> = {
+    response_type: 'code',
+    client_id: clientId,
+    redirect_uri: REDIRECT_URI,
+    scope: SCOPE,
+    state,
+    code_challenge: challenge,
+    code_challenge_method: 'S256',
+    prompt: 'consent'
+  }
+  for (const [k, v] of Object.entries(params)) authorize.searchParams.set(k, v)
+
+  const code = await authorizeInWindow(authorize.toString(), state, parent)
+  const creds = await tokenCall(clientId, {
+    grant_type: 'authorization_code',
+    code,
+    redirect_uri: REDIRECT_URI,
+    client_id: clientId,
+    code_verifier: verifier
+  }).catch(async (err) => {
+    // A client the server forgot: register again on the next try.
+    if (err instanceof AuthError) await save(prev ? { ...prev, client_id: '' } : null)
+    throw err
+  })
+  await save(creds)
+  log.log('signed in')
+  return getAccount()
+}
+
+/** Forgets the tokens; keeps the client id so the next sign-in skips registration. */
+export async function signOut(): Promise<NitorelAccount> {
+  const prev = await load()
+  await save(
+    prev?.client_id
+      ? {
+          ...prev,
+          user_id: '',
+          email: '',
+          name: '',
+          access_token: '',
+          refresh_token: null,
+          expires_at: 0
+        }
+      : null
+  )
+  return { signedIn: false }
+}
+
+async function accessToken(force = false): Promise<string | null> {
+  const creds = await load()
+  if (!creds?.refresh_token || !creds.user_id) return null
+  if (!force && creds.access_token && creds.expires_at > now() + 60) return creds.access_token
+  try {
+    const next = await tokenCall(
+      creds.client_id,
+      {
+        grant_type: 'refresh_token',
+        refresh_token: creds.refresh_token,
+        client_id: creds.client_id
+      },
+      creds
+    )
+    await save(next)
+    return next.access_token
+  } catch (err) {
+    if (err instanceof AuthError) {
+      log.warn('refresh token rejected, signing out')
+      await signOut()
+      return null
+    }
+    throw err
+  }
+}
+
+export async function syncRequest(req: SyncRequest): Promise<SyncResponse> {
+  const url = new URL(`${SYNC_BASE}/api/sync/${req.endpoint === 'files' ? 'files' : 'file'}`)
+  const headers: Record<string, string> = {}
+  if (req.endpoint === 'files') {
+    if (req.method !== 'GET') throw new Error('bad sync request')
+    if (req.cursor) url.searchParams.set('cursor', String(req.cursor))
+  } else {
+    if (!['GET', 'PUT', 'DELETE'].includes(req.method) || !isSurfVaultPath(req.path)) {
+      throw new Error('bad sync request')
+    }
+    url.searchParams.set('path', req.path)
+    if (req.method === 'PUT') {
+      if (typeof req.body !== 'string' || Buffer.byteLength(req.body) > MAX_FILE_BYTES) {
+        throw new Error('bad sync body')
+      }
+      headers['content-type'] = 'text/markdown; charset=utf-8'
+    }
+    if (req.ifMatch) headers['if-match'] = String(req.ifMatch)
+    if (req.ifNoneMatch === '*') headers['if-none-match'] = '*'
+  }
+
+  for (const force of [false, true]) {
+    const token = await accessToken(force)
+    if (!token) return { status: 401, etag: null, body: '' }
+    const res = await request(url.toString(), {
+      method: req.method,
+      headers: { ...headers, authorization: `Bearer ${token}` },
+      body: req.method === 'PUT' ? req.body : undefined
+    })
+    if (res.status === 401 && !force) continue
+    let body = await res.text()
+    if (req.endpoint === 'files' && res.ok) {
+      // Renderers only learn about the Surf folder, not the rest of the vault.
+      const page = JSON.parse(body) as { files?: { path?: unknown }[]; cursor?: unknown }
+      body = JSON.stringify({
+        files: (page.files ?? []).filter((f) => isSurfVaultPath(f.path)),
+        cursor: typeof page.cursor === 'string' ? page.cursor : null
+      })
+    }
+    return { status: res.status, etag: res.headers.get('etag'), body }
+  }
+  return { status: 401, etag: null, body: '' }
+}

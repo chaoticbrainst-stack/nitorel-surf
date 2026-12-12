@@ -118,6 +118,8 @@ const api = {
     IPC_EVENTS_RENDERER.openURL.send({ url, active, scopeId })
   },
 
+  nitorelAccount: () => IPC_EVENTS_RENDERER.nitorelAccountGet.invoke(),
+
   openSettings: (tab?: SettingsWindowTab) => {
     IPC_EVENTS_RENDERER.openSettings.send(tab)
   },
