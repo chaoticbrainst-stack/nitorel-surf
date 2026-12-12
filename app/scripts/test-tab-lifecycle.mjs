@@ -42,13 +42,13 @@ test('closed tab identities are forgotten and reopening starts fresh', () => {
   assert.equal(tracker.activity('a', 130).state, 'unobserved')
 })
 
-const ordinary = { pinned: false, mounted: true, externalPage: true, protectedView: false, loading: false, mediaReported: false, formActivityObserved: false }
+const ordinary = { pinned: false, mounted: true, externalPage: true, protectedView: false, loading: false, mediaReported: false, formActivityObserved: false, mediaActivityObserved: false, pendingDownload: false }
 
 test('all observed protection conditions are represented', () => {
   const report = inspectTabLifecycle({ state: 'selected', idleMs: 0 }, {
-    pinned: true, mounted: false, externalPage: false, protectedView: true, loading: true, mediaReported: true, formActivityObserved: true
+    pinned: true, mounted: false, externalPage: false, protectedView: true, loading: true, mediaReported: true, formActivityObserved: true, mediaActivityObserved: true, pendingDownload: true
   })
-  assert.deepEqual(report.observedBlockers, ['selected', 'pinned', 'not-mounted', 'not-external-page', 'protected-view', 'loading', 'media-reported', 'form-activity'])
+  assert.deepEqual(report.observedBlockers, ['selected', 'pinned', 'not-mounted', 'not-external-page', 'protected-view', 'loading', 'media-reported', 'form-activity', 'media-activity', 'pending-download'])
   assert.equal(report.discardAllowed, false)
 })
 
@@ -67,4 +67,23 @@ test('observed form activity blocks even a long-idle background tab', () => {
   assert.deepEqual(report.observedBlockers, ['form-activity'])
   assert.ok(report.unknownProtection.includes('unsaved-form'))
   assert.equal(report.discardAllowed, false)
+})
+
+test('native playback evidence protects even when audible indicator is false', () => {
+  const report = inspectTabLifecycle({ state: 'background', idleMs: 3600000 }, {
+    ...ordinary, mediaActivityObserved: true
+  })
+  assert.deepEqual(report.observedBlockers, ['media-activity'])
+  assert.ok(report.unknownProtection.includes('silent-media'))
+  assert.equal(report.discardAllowed, false)
+})
+
+test('pending download protects an otherwise idle tab and terminal state remains unknown', () => {
+  const activity = { state: 'background', idleMs: 3600000 }
+  const pending = inspectTabLifecycle(activity, { ...ordinary, pendingDownload: true })
+  assert.deepEqual(pending.observedBlockers, ['pending-download'])
+  const ended = inspectTabLifecycle(activity, ordinary)
+  assert.deepEqual(ended.observedBlockers, [])
+  assert.ok(ended.unknownProtection.includes('download'))
+  assert.equal(ended.discardAllowed, false)
 })
