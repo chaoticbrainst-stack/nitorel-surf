@@ -195,16 +195,16 @@
       border: 0.5px solid color(display-p3 1 1 1);
       background: radial-gradient(
         290.88% 100% at 50% 0%,
-        rgba(237, 246, 255, 0.96) 0%,
-        rgba(246, 251, 255, 0.93) 100%
+        rgba(251, 250, 246, 0.96) 0%,
+        rgba(251, 250, 246, 0.93) 100%
       );
       background: radial-gradient(
         290.88% 100% at 50% 0%,
-        color(display-p3 0.9365 0.9644 0.9997 / 0.96) 0%,
-        color(display-p3 0.9686 0.9843 1 / 0.93) 100%
+        rgba(251, 250, 246, 0.96) 0%,
+        rgba(251, 250, 246, 0.93) 100%
       );
       box-shadow:
-        0 -0.5px 1px 0 rgba(119, 189, 255, 0.15) inset,
+        0 -0.5px 1px 0 rgba(72, 86, 166, 0.15) inset,
         0 1px 1px 0 #fff inset,
         0 2px 8px 0 rgba(62, 71, 80, 0.1),
         0 1px 3px 0 rgba(62, 71, 80, 0.1);

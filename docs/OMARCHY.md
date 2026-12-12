@@ -44,7 +44,7 @@ Başlat: `Super + Space` → "Nitorel Surf".
 | `--default`     | Varsayılan tarayıcı yapar (`xdg-settings`)      |
 | `--no-prefetch` | Oturum açılışındaki ön-yükleme servisini kurmaz |
 
-İlk açılış hızı: kurulum `nitorel-surf-prefetch.service` (systemd kullanıcı servisi) ekler. Oturum açıldıktan 10 sn sonra, en düşük disk/CPU önceliğiyle uygulama dosyalarını ve profili belleğe okur. Böylece yeniden başlatma sonrası ilk açılış diskten okumayı beklemez. Durum: `systemctl --user status nitorel-surf-prefetch`.
+İlk açılış hızı: kurulum `nitorel-surf-prefetch.service` (systemd kullanıcı servisi) ekler. Oturum açıldıktan 10 sn sonra, en düşük disk/CPU önceliğiyle uygulama dosyalarını ve profili belleğe okur. Böylece yeniden başlatma sonrası ilk açılış diskten okumayı beklemez. Başlatıcı, uygulama açıldıktan 20 sn sonra yüklediği sistem dosyalarını (ekran kartı sürücüsü, GTK, fontlar) `~/.cache/nitorel-surf/prefetch.list` dosyasına kaydeder; servis sonraki oturumlarda bunları da okur. Durum: `systemctl --user status nitorel-surf-prefetch`.
 
 Güncelleme: `git pull && ./scripts/omarchy/install.sh`.
 Kaldırma: `./scripts/omarchy/uninstall.sh` (tarama verisi `~/.config/` altında kalır).

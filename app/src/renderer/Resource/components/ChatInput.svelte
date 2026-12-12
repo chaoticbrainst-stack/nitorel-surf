@@ -349,7 +349,7 @@
     font-size: 0.95rem;
     animation: slideIn 234ms ease-out;
 
-    --background: light-dark(rgba(255, 255, 255), rgba(15, 23, 42));
+    --background: light-dark(rgba(255, 255, 255), rgb(7, 11, 20));
     background: var(--background);
     color: light-dark(rgb(37, 99, 235), rgb(147, 197, 253));
     backdrop-filter: blur(12px);
@@ -379,7 +379,7 @@
       font-size: 0.9rem;
 
       --status-shimmer: light-dark(#aae5ff, rgba(147, 197, 253, 0.65));
-      --status-base: light-dark(#399bf1, var(--accent-dark, #8192ff));
+      --status-base: light-dark(#399bf1, var(--accent-dark, #8ea2ff));
 
       background: linear-gradient(
           90deg,
@@ -636,7 +636,7 @@
       cursor: pointer;
       border-radius: 9px;
       background: transparent;
-      color: light-dark(#6d82ff, var(--accent-dark, #8192ff));
+      color: light-dark(#4856a6, var(--accent-dark, #8ea2ff));
       font-size: 13px;
       cursor: pointer;
       border: none;
@@ -647,7 +647,7 @@
         opacity 150ms ease-out;
 
       &:hover:not(:disabled) {
-        background: light-dark(#f3f5ff, var(--accent-background-dark, #1e2639));
+        background: light-dark(#e1e0f0, var(--accent-background-dark, #172038));
       }
 
       &:disabled {

@@ -681,7 +681,7 @@
     &.open {
       bottom: 0;
       width: var(--sidebar-width);
-      background: rgba(250, 250, 250, 1);
+      background: rgba(235, 231, 221, 1);
       border-left: 1px solid rgba(0, 0, 0, 0.05);
       box-shadow: rgba(99, 99, 99, 0.1) 0px 2px 8px 0px;
     }

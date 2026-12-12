@@ -225,7 +225,7 @@
   .pill {
     margin-top: -2px;
     margin-left: 2px;
-    color: light-dark(#ffffff, var(--on-app-background-dark, #e5edff));
+    color: light-dark(#ffffff, var(--on-app-background-dark, #e9ecf3));
     border-radius: 12px;
     padding: 2px 8px;
     font-size: 11px;

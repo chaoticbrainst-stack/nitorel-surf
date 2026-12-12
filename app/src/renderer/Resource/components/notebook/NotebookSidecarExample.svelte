@@ -64,7 +64,7 @@
           <li>
             <button onclick={() => handleToggleTried(item.id)} class="item-icon">
               {#if completedExamples.includes(item.id)}
-                <Icon name="check" color="#1d8aff" />
+                <Icon name="check" color="#5a68bd" />
               {:else}
                 <Icon name={item.icon} />
               {/if}
@@ -169,7 +169,7 @@
         opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
       margin-top: 0.5rem;
       will-change: transform, opacity;
-      background: light-dark(#8c9dff, #6075f1);
+      background: light-dark(#4856a6, #5a68bd);
       color: #fff;
       border-radius: 10px;
       padding: 0.2rem 0.5rem;
@@ -188,7 +188,7 @@
         transition:
           transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
           opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        background: light-dark(#7d8ff3, #7d8ff3);
+        background: light-dark(#3d4a93, #3d4a93);
         color: #fff;
       }
 

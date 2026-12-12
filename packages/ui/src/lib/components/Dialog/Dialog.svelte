@@ -175,10 +175,10 @@ again, as always and this doesnt actually happen. -->
   dialog {
     font-size: 0.9rem;
 
-    --dialog-background: light-dark(#ffffff, #1b2435);
+    --dialog-background: light-dark(#ffffff, #0d1422);
     --dialog-border: light-dark(rgba(72, 86, 103, 0.15), rgba(71, 85, 105, 0.4));
-    --dialog-shadow-primary: light-dark(rgba(50, 50, 93, 0.1), rgba(15, 23, 42, 0.35));
-    --dialog-shadow-secondary: light-dark(rgba(0, 0, 0, 0.1), rgba(15, 23, 42, 0.55));
+    --dialog-shadow-primary: light-dark(rgba(50, 50, 93, 0.1), rgba(7, 11, 20, 0.35));
+    --dialog-shadow-secondary: light-dark(rgba(0, 0, 0, 0.1), rgba(7, 11, 20, 0.55));
 
     width: 32ch;
     margin: auto auto;
@@ -205,7 +205,7 @@ again, as always and this doesnt actually happen. -->
     gap: 1.25ch;
 
     &::backdrop {
-      background: light-dark(rgba(80, 80, 80, 0.5), var(--overlay-modal-dark, rgba(15, 23, 42, 0.7)));
+      background: light-dark(rgba(80, 80, 80, 0.5), var(--overlay-modal-dark, rgba(7, 11, 20, 0.7)));
       transition:
         background 415ms,
         ease-out;
@@ -284,12 +284,12 @@ again, as always and this doesnt actually happen. -->
       }
 
       .submit {
-        --background: light-dark(#2497e9, var(--accent-dark, #8192ff));
-        color: light-dark(#ffffff, var(--on-app-background-dark, #e5edff));
+        --background: light-dark(#2497e9, var(--accent-dark, #8ea2ff));
+        color: light-dark(#ffffff, var(--on-app-background-dark, #e9ecf3));
       }
       .danger {
         --background: light-dark(#ff4d4f, var(--danger-dark, #f87171));
-        color: light-dark(#ffffff, var(--on-app-background-dark, #e5edff));
+        color: light-dark(#ffffff, var(--on-app-background-dark, #e9ecf3));
       }
       .muted {
         color: light-dark(rgba(0, 0, 0, 0.6), rgba(255, 255, 255, 0.6));

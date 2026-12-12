@@ -47,7 +47,7 @@
     transition: all 0.2s ease;
 
     &:hover {
-      background: light-dark(rgba(109, 130, 255, 0.2), rgba(109, 130, 255, 0.3));
+      background: light-dark(rgba(72, 86, 166, 0.2), rgba(72, 86, 166, 0.3));
     }
   }
   .citation-content {
@@ -85,6 +85,6 @@
   }
 
   :global(.dark) .headless-citation:hover {
-    background: rgba(109, 130, 255, 0.3);
+    background: rgba(72, 86, 166, 0.3);
   }
 </style>

@@ -82,8 +82,8 @@
       inset 0px 30px 20px -20px color(display-p3 1 1 1 / 0.15),
       0px 0px 40px 0px color(display-p3 0 0 0 / 0.08),
       0px 2px 8px 0px color(display-p3 0 0 0 / 0.08),
-      0px 1px 1px 0px color(display-p3 0.5294 0.6549 0.9176 / 0.2),
-      0px 2px 2px 0px color(display-p3 0.5294 0.6549 0.9176 / 0.1);
+      0px 1px 1px 0px rgba(72, 86, 166, 0.2),
+      0px 2px 2px 0px rgba(72, 86, 166, 0.1);
   }
 
   .title {

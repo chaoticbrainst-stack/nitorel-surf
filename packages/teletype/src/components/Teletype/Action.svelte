@@ -628,8 +628,8 @@
     text-align: center;
     padding: 6px 6px 7px 6px;
     border-radius: 5px;
-    color: rgba(88, 104, 132, 1);
-    background: rgba(88, 104, 132, 0.2);
+    color: rgba(85, 87, 92, 1);
+    background: rgba(85, 87, 92, 0.2);
     align-items: center;
     justify-content: center;
   }

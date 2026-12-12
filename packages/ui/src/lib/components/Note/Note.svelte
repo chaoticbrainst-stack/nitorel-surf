@@ -2070,7 +2070,7 @@
 
   :global(body .text-resource-wrapper .tiptap ::selection) {
     color: light-dark(#222, var(--mixed-bg-dark));
-    background: light-dark(rgba(204, 229, 255, 1), var(--contrast-color));
+    background: light-dark(rgba(233, 229, 219, 1), var(--contrast-color));
   }
 
   :global(.tiptap) {

@@ -76,7 +76,7 @@
     }
 
     a {
-      color: light-dark(rgb(66, 93, 243), rgb(129, 146, 255));
+      color: light-dark(rgb(66, 93, 243), rgb(142, 162, 255));
       text-decoration: none;
       transition: color 0.2s;
 

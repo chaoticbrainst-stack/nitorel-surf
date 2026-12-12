@@ -58,7 +58,7 @@
     border-radius: 9px;
 
     &:hover:not(&:disabled) {
-      background: #f3f5ff;
+      background: #e1e0f0;
     }
 
     &:disabled {
@@ -86,7 +86,7 @@
   }
 
   :global([data-button-root].active) {
-    background: #f3f5ff !important;
-    color: #6d82ff !important;
+    background: #e1e0f0 !important;
+    color: #4856a6 !important;
   }
 </style>

@@ -592,7 +592,7 @@
     gap: 0.5rem;
 
     h2 {
-      color: light-dark(#1f2937, #cbd5f5);
+      color: light-dark(#1f2937, #c3c9d8);
     }
 
     p {
@@ -615,15 +615,15 @@
     width: 100%;
     background: radial-gradient(
       290.88% 100% at 50% 0%,
-      rgba(237, 246, 255, 0.96) 0%,
-      rgba(246, 251, 255, 0.93) 100%
+      rgba(251, 250, 246, 0.96) 0%,
+      rgba(251, 250, 246, 0.93) 100%
     );
     border: 0.5px solid rgba(255, 255, 255, 0.8);
     border-radius: 11px;
     padding: 1.25rem;
     margin: 1rem 0;
     box-shadow:
-      0 -0.5px 1px 0 rgba(119, 189, 255, 0.15) inset,
+      0 -0.5px 1px 0 rgba(72, 86, 166, 0.15) inset,
       0 1px 1px 0 #fff inset,
       0 3px 3px 0 rgba(62, 71, 80, 0.02),
       0 1px 2px 0 rgba(62, 71, 80, 0.02),
@@ -639,12 +639,12 @@
     @media (prefers-color-scheme: dark) {
       background: radial-gradient(
         290.88% 100% at 50% 0%,
-        rgba(30, 41, 59, 0.96) 0%,
-        rgba(15, 23, 42, 0.93) 100%
+        rgba(13, 20, 34, 0.96) 0%,
+        rgba(7, 11, 20, 0.93) 100%
       );
       border: 0.5px solid rgba(71, 85, 105, 0.6);
       box-shadow:
-        0 -0.5px 1px 0 rgba(129, 146, 255, 0.15) inset,
+        0 -0.5px 1px 0 rgba(142, 162, 255, 0.15) inset,
         0 1px 1px 0 rgba(71, 85, 105, 0.3) inset,
         0 3px 3px 0 rgba(0, 0, 0, 0.3),
         0 1px 2px 0 rgba(0, 0, 0, 0.2),
@@ -730,7 +730,7 @@
     padding: 0.375rem 0.75rem;
     border-radius: 0.5rem;
     font-size: 0.875rem;
-    color: light-dark(#374151, #cbd5f5);
+    color: light-dark(#374151, #c3c9d8);
   }
 
   .custom-model-list {

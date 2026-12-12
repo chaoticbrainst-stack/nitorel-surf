@@ -93,7 +93,7 @@
 
     label {
       font-size: 1rem;
-      color: light-dark(var(--color-text), var(--on-surface-dark, #cbd5f5));
+      color: light-dark(var(--color-text), var(--on-surface-dark, #c3c9d8));
       white-space: nowrap;
     }
 
@@ -102,15 +102,15 @@
       padding: 0.5rem;
       border: 1px solid light-dark(var(--color-border), rgba(71, 85, 105, 0.4));
       border-radius: 8px;
-      background: light-dark(var(--color-background-light), var(--surface-elevated-dark, #1b2435));
-      color: light-dark(var(--color-text), var(--on-surface-dark, #cbd5f5));
+      background: light-dark(var(--color-background-light), var(--surface-elevated-dark, #0d1422));
+      color: light-dark(var(--color-text), var(--on-surface-dark, #c3c9d8));
       outline: none;
       font-size: 1rem;
       font-family: inherit;
       resize: vertical;
 
       &:focus {
-        border-color: light-dark(var(--color-brand-light), var(--accent-dark, #8192ff));
+        border-color: light-dark(var(--color-brand-light), var(--accent-dark, #8ea2ff));
       }
 
       &::placeholder {

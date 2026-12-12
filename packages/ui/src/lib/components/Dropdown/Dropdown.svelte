@@ -159,8 +159,8 @@
     transition: background-color 150ms ease-out, opacity 150ms ease-out;
 
     &:hover:not(:disabled) {
-      background: light-dark(#f3f5ff, var(--accent-background-dark, #1e2639));
-      color: light-dark(#6d82ff, var(--accent-dark, #8192ff));
+      background: light-dark(#e1e0f0, var(--accent-background-dark, #172038));
+      color: light-dark(#4856a6, var(--accent-dark, #8ea2ff));
       opacity: 1;
     }
 
@@ -172,13 +172,13 @@
 
   :global(.tools-dropdown) {
     min-width: 220px;
-    background: light-dark(#fff, var(--surface-elevated-dark, #1b2435));
+    background: light-dark(#fff, var(--surface-elevated-dark, #0d1422));
     border-radius: 12px;
     border: 1px solid
       light-dark(#e4e7ec, var(--border-subtle-dark, rgba(71, 85, 105, 0.4)));
     padding: 0.3rem;
     box-shadow: 0 2px 10px
-      light-dark(var(--shadow-soft, rgba(0, 0, 0, 0.1)), var(--shadow-soft-dark, rgba(15, 23, 42, 0.45)));
+      light-dark(var(--shadow-soft, rgba(0, 0, 0, 0.1)), var(--shadow-soft-dark, rgba(7, 11, 20, 0.45)));
     max-width: 300px;
     outline: none;
     z-index: 1000;
@@ -196,7 +196,7 @@
     border-radius: 6px;
     cursor: default;
     outline: none;
-    color: light-dark(var(--on-surface, #374151), var(--on-surface-dark, #cbd5f5));
+    color: light-dark(var(--on-surface, #374151), var(--on-surface-dark, #c3c9d8));
 
     &:focus {
       outline: none;
@@ -211,7 +211,7 @@
     }
 
     &:hover {
-      background: light-dark(#f3f5ff, var(--accent-background-dark, #1e2639));
+      background: light-dark(#e1e0f0, var(--accent-background-dark, #172038));
     }
   }
 
@@ -254,7 +254,7 @@
     gap: 0.4rem;
     font-size: 14px;
     overflow: hidden;
-    color: light-dark(var(--on-surface, #374151), var(--on-surface-dark, #cbd5f5));
+    color: light-dark(var(--on-surface, #374151), var(--on-surface-dark, #c3c9d8));
 
     span {
       white-space: nowrap;
@@ -310,7 +310,7 @@
     .toggle-thumb {
       width: 14px;
       height: 14px;
-      background: light-dark(#fff, var(--on-app-background-dark, #e5edff));
+      background: light-dark(#fff, var(--on-app-background-dark, #e9ecf3));
       border-radius: 50%;
       transition: transform 0.2s;
     }
@@ -318,7 +318,7 @@
 
   .tool-toggle.active {
     .toggle-track {
-      background: light-dark(#6d82ff, var(--accent-dark, #8192ff));
+      background: light-dark(#4856a6, var(--accent-dark, #8ea2ff));
 
       .toggle-thumb {
         transform: translateX(14px);

@@ -341,35 +341,13 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: radial-gradient(
-      300% 7% at 50.04% 0%,
-      light-dark(#deedfe, #1a2438) 0%,
-      light-dark(#b3d4fe, #0f141f) 69.23%,
-      light-dark(#c9dcfd, #0f141f) 93.37%
-    );
-    background: radial-gradient(
-      300% 7% at 50.04% 0%,
-      light-dark(color(display-p3 0.8807 0.9291 0.9921), color(display-p3 0.102 0.1412 0.2196)) 0%,
-      light-dark(color(display-p3 0.7031 0.8325 0.9963), color(display-p3 0.06 0.08 0.12)) 69.23%,
-      light-dark(color(display-p3 0.7938 0.8654 0.9912), color(display-p3 0.06 0.08 0.12)) 93.37%
-    );
+    background: light-dark(var(--app-background), var(--app-background-dark));
     display: flex;
     flex-direction: column;
 
     &.vertical-layout {
       flex-direction: column;
-      background: radial-gradient(
-        50% 300% at 0% 50%,
-        light-dark(#deedfe, #1a2438) 0%,
-        light-dark(#b3d4fe, #0f141f) 69.23%,
-        light-dark(#c9dcfd, #0f141f) 93.37%
-      );
-      background: radial-gradient(
-        50% 300% at 0% 50%,
-        light-dark(color(display-p3 0.8807 0.9291 0.9921), color(display-p3 0.102 0.1412 0.2196)) 0%,
-        light-dark(color(display-p3 0.7031 0.8325 0.9963), color(display-p3 0.06 0.08 0.12)) 69.23%,
-        light-dark(color(display-p3 0.7938 0.8654 0.9912), color(display-p3 0.06 0.08 0.12)) 93.37%
-      );
+      background: light-dark(var(--app-background), var(--app-background-dark));
     }
   }
 
@@ -443,26 +421,26 @@
   }
 
   :global(:root) {
-    --text: #586884;
-    --text-p3: color(display-p3 0.3571 0.406 0.5088);
+    --text: #55575c;
+    --text-p3: rgb(85, 87, 92);
     --text-light: #666666;
     --background-dark: radial-gradient(
       143.56% 143.56% at 50% -43.39%,
-      #eef4ff 0%,
-      #ecf3ff 50%,
-      #d2e2ff 100%
+      #f4f1ea 0%,
+      #f4f1ea 50%,
+      #e9e5db 100%
     );
     --background-dark-p3: radial-gradient(
       143.56% 143.56% at 50% -43.39%,
-      color(display-p3 0.9373 0.9569 1) 0%,
-      color(display-p3 0.9321 0.9531 1) 50%,
-      color(display-p3 0.8349 0.8849 0.9974) 100%
+      rgb(244, 241, 234) 0%,
+      rgb(244, 241, 234) 50%,
+      rgb(233, 229, 219) 100%
     );
     --background-accent: #ffffff;
     --background-accent-p3: color(display-p3 1 1 1);
     --border-color: #e0e0e088;
     --outline-color: #e0e0e080;
-    --primary: #2a62f1;
+    --primary: #4856a6;
     --primary-dark: #a48e8e;
     --green: #0ec463;
     --red: #f24441;
@@ -540,7 +518,7 @@
   }
 
   :global(.dragcula-drop-indicator) {
-    --color: #3765ee;
+    --color: #4856a6;
     --dotColor: white;
     --inset: 3%;
     background: var(--color);

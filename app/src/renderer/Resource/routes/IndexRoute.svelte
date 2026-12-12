@@ -301,7 +301,7 @@
       margin-bottom: 0.75rem;
       font-family: 'Gambarino';
       text-align: center;
-      color: light-dark(var(--on-surface, #374151), var(--on-surface-dark, #cbd5f5));
+      color: light-dark(var(--on-surface, #374151), var(--on-surface-dark, #c3c9d8));
     }
 
     .empty {
