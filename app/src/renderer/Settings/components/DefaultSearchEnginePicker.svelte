@@ -12,7 +12,7 @@
 </script>
 
 <div class="wrapper">
-  <h3>Varsayılan Arama Motoru</h3>
+  <h3>Varsayılan arama motoru</h3>
   <select bind:value on:change={(e) => dispatch('update', e.target.value)}>
     {#each AVAILABLE_ENGINES as engine}
       <option value={engine.key}>{engine.key.charAt(0).toUpperCase() + engine.key.slice(1)}</option>

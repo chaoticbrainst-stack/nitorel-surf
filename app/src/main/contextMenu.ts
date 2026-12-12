@@ -11,6 +11,7 @@ import {
   selectionNote,
   sendToDump
 } from './nitorelBridge'
+import { clipToMarks, notifyClip } from './nitorelClipper'
 
 const openNitorelProfile = () => ipcSenders.openURL(NITOREL_PROFILE, true)
 
@@ -110,10 +111,10 @@ export function setupContextMenu(window: Electron.WebContents, options: contextM
           }
         },
         {
-          label: "Sayfayı Nitorel Marks'a kaydet",
+          label: "Sayfayı Marks'a ekle (.md)",
           visible: isWebPage && parameters.linkURL.length === 0,
           click: async () => {
-            notifyResult('Marks', await saveToMarks(pageURL, window.getTitle()), openNitorelProfile)
+            notifyClip(await clipToMarks(window))
           }
         }
       ]

@@ -1,0 +1,98 @@
+/** Pure helpers for the Marks web clipper (no Electron imports; tested by scripts/test-nitorel-clip.mjs). */
+
+export type ClipData = {
+  url: string
+  title: string
+  author: string
+  published: string
+  description: string
+  site: string
+  image: string
+  wordCount: number
+  /** Main content as Markdown (Defuddle). */
+  content: string
+}
+
+export type ClipFormatOptions = {
+  frontmatter: boolean
+  /** Comma separated, e.g. "clippings, okunacak". */
+  tags: string
+  /** Clip day, YYYY-MM-DD. */
+  created: string
+}
+
+const yaml = (value: string) => JSON.stringify(value)
+
+export function parseTags(tags: string): string[] {
+  const seen = new Set<string>()
+  for (const raw of tags.split(',')) {
+    const tag = raw.trim().replace(/^#/, '').replace(/\s+/g, '-')
+    if (tag) seen.add(tag)
+  }
+  return [...seen]
+}
+
+/** `2024-03-05T10:00:00Z` or `March 5, 2024` -> `2024-03-05`; unknown formats stay as they are. */
+export function isoDay(value: string): string {
+  const v = (value || '').trim()
+  if (!v) return ''
+  if (/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10)
+  const t = Date.parse(v)
+  if (Number.isNaN(t)) return v
+  // Formats without a time parse as local midnight: read the day back in local time too.
+  const d = new Date(t)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+/** The .md file: YAML frontmatter (Obsidian Web Clipper style), title, then the page content. */
+export function buildClipMarkdown(clip: ClipData, opts: ClipFormatOptions): string {
+  const title = clip.title.trim() || clip.url
+  const parts: string[] = []
+  if (opts.frontmatter) {
+    const lines = ['---', `title: ${yaml(title)}`, `source: ${yaml(clip.url)}`]
+    if (clip.author.trim()) lines.push(`author: ${yaml(clip.author.trim())}`)
+    const published = isoDay(clip.published)
+    if (published) lines.push(`published: ${yaml(published)}`)
+    lines.push(`created: ${yaml(opts.created)}`)
+    if (clip.description.trim()) lines.push(`description: ${yaml(clip.description.trim())}`)
+    if (clip.site.trim()) lines.push(`site: ${yaml(clip.site.trim())}`)
+    if (clip.image.trim()) lines.push(`image: ${yaml(clip.image.trim())}`)
+    const tags = parseTags(opts.tags)
+    if (tags.length) lines.push('tags:', ...tags.map((t) => `  - ${yaml(t)}`))
+    lines.push('---', '')
+    parts.push(lines.join('\n'))
+  }
+  parts.push(`# ${title.replace(/\s+/g, ' ')}\n`)
+  const body = clip.content.trim()
+  parts.push(body ? `${body}\n` : `[${clip.url}](${clip.url})\n`)
+  return parts.join('\n')
+}
+
+/** A file name that works on every OS and in the vault: no separators, no control characters. */
+export function clipFileName(title: string, fallback = 'Web kırpıntısı'): string {
+  const clean = (title || '')
+    .replace(/[\u0000-\u001f\\/:*?"<>|#^[\]]/g, '-')
+    .replace(/\s+/g, ' ')
+    .replace(/^[.\s-]+|[.\s-]+$/g, '')
+    .slice(0, 100)
+    .trim()
+  return clean || fallback
+}
+
+/** `Ad.md`, then `Ad (2).md`, `Ad (3).md`... */
+export function numberedName(base: string, n: number): string {
+  return n <= 1 ? `${base}.md` : `${base} (${n}).md`
+}
+
+/** The short note that goes with the Marks bookmark (the Marks API takes up to 2000 chars). */
+export function marksNote(clip: ClipData, savedAs: string[]): string {
+  const summary = (clip.description || clip.content.replace(/[#>*_`[\]()!-]+/g, ' '))
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 400)
+  const lines = [clip.title.trim() || clip.url]
+  if (summary) lines.push(summary)
+  if (savedAs.length) lines.push(`Markdown: ${savedAs.join(' · ')}`)
+  return lines.join('\n\n').slice(0, 2000)
+}

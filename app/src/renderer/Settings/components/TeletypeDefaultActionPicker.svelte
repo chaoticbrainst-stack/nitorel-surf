@@ -5,24 +5,24 @@
   const dispatch = createEventDispatcher<{ update: string }>()
 
   const AVAILABLE_OPTIONS = [
-    { key: 'auto', label: 'Otomatik (Akıllı)', description: 'Sorgu türüne göre otomatik seç' },
+    { key: 'auto', label: 'Otomatik (akıllı)', description: 'Sorgunun türüne göre seçer' },
     {
       key: 'always_ask',
-      label: 'Her Zaman Nitorel Surf’e Sor',
-      description: 'Varsayılan olarak her zaman Nitorel Surf’e Sor eylemini kullan'
+      label: 'Her zaman Nitorel Surf’e sor',
+      description: 'Varsayılan eylem: Nitorel Surf’e sor'
     },
     {
       key: 'always_search',
-      label: 'Her Zaman Web’de Ara',
-      description: 'Varsayılan olarak her zaman Web’de Ara eylemini kullan'
+      label: 'Her zaman web’de ara',
+      description: 'Varsayılan eylem: web araması'
     }
   ]
 </script>
 
 <div class="wrapper">
   <div class="header">
-    <h3>Komut Çubuğu Varsayılan Eylemi</h3>
-    <p class="description">Komut çubuğunun varsayılan olarak eylemi nasıl seçeceğini belirle</p>
+    <h3>Komut çubuğu varsayılan eylemi</h3>
+    <p class="description">Komut çubuğunun eylemi varsayılan olarak nasıl seçeceği</p>
   </div>
   <select bind:value on:change={(e) => dispatch('update', e.target.value)}>
     {#each AVAILABLE_OPTIONS as option}

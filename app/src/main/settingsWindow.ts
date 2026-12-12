@@ -11,6 +11,7 @@ let settingsWindow: BrowserWindow | undefined
 
 export function createSettingsWindow(tab?: SettingsWindowTab) {
   if (settingsWindow && !settingsWindow.isDestroyed()) {
+    if (tab) loadSettingsPage(settingsWindow, tab)
     settingsWindow.show()
     return
   }
@@ -78,14 +79,18 @@ export function createSettingsWindow(tab?: SettingsWindowTab) {
     return { action: 'deny' }
   })
 
-  const tabParam = tab ? `?tab=${tab}` : ''
+  loadSettingsPage(settingsWindow, tab)
+}
 
+function loadSettingsPage(win: BrowserWindow, tab?: SettingsWindowTab) {
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-    settingsWindow.loadURL(
-      `${process.env['ELECTRON_RENDERER_URL']}/Settings/settings.html${tabParam}`
-    )
+    const tabParam = tab ? `?tab=${tab}` : ''
+    win.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/Settings/settings.html${tabParam}`)
   } else {
-    settingsWindow.loadFile(join(__dirname, '../renderer', 'Settings', 'settings.html') + tabParam)
+    // loadFile takes the query separately; appended to the path it becomes part of the file name.
+    win.loadFile(join(__dirname, '../renderer', 'Settings', 'settings.html'), {
+      query: tab ? { tab } : {}
+    })
   }
 }
 

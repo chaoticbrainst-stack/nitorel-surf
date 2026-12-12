@@ -50,13 +50,50 @@ selamlama ve Dump / Marks / Day kısa yolları (`Resource/components/NitorelStri
 
 Testler: `node --test app/scripts/test-nitorel-sync.mjs`.
 
+## Marks'a ekle (web kırpıcı, .md)
+
+defuddle.md mantığı: sayfanın ana içeriği bulunur, menü/reklam/yorum atılır, Markdown'a çevrilir.
+Eklenti gibi çalışır: Defuddle sayfanın içinde, **izole dünyada** koşar (sayfanın kendi
+betikleri onu görmez), ağa hiçbir şey göndermez.
+
+Nereden: üst çubuktaki **Marks'a ekle** düğmesi · avatar menüsü · sağ tık "Sayfayı Marks'a ekle
+(.md)" · `Ctrl+Shift+M`. Sonuç düğmede (✓/✗, üzerine gelince ayrıntı) ve masaüstü bildiriminde.
+
+| Hedef (Ayarlar → Nitorel'den aç/kapat) | Nereye | Koşul |
+| --- | --- | --- |
+| Nitorel kasası | `Marks/<başlık>.md` | Surf'te Nitorel girişi + Pro. Ana süreç yazar; renderer'lar bu yolu göremez |
+| Bilgisayar | `Belgeler/Nitorel Surf/Marks/<başlık>.md` (değiştirilebilir) | Yok |
+| Marks gelen kutusu | yer imi: URL + başlık + kısa özet + `.md` adı | nitorel.com çerezi |
+
+- Dosya biçimi: YAML özellikler (`title`, `source`, `author`, `published`, `created`,
+  `description`, `site`, `image`, `tags`), `# Başlık`, içerik. Obsidian Web Clipper ile uyumlu.
+- Hiçbir şey ezilmez: aynı ad varsa `Başlık (2).md` (yerelde `wx`, kasada `If-None-Match: *`).
+- Sayfa okunamazsa (PDF görüntüleyici, boş sayfa) yalnız bağlantı ve başlık kaydedilir.
+- Ayarlar: `userData/nitorel-clipper.json`.
+
+| Parça | Dosya |
+| --- | --- |
+| Çıkarma + kayıt | `app/src/main/nitorelClipper.ts` |
+| Markdown biçimi (saf, testli) | `app/src/main/nitorelClipFormat.ts` |
+| Defuddle 0.19.13 tarayıcı paketi (MIT) | `app/src/main/vendor/defuddle.full.js` |
+| Düğme + menü | `app/src/renderer/Core/nitorel/NitorelAccountButton.svelte` |
+| Ayarlar → Nitorel | `app/src/renderer/Settings/components/NitorelSettings.svelte` |
+
+Testler: `node --test app/scripts/test-nitorel-clip.mjs`.
+
+## Ayarlar penceresi
+
+Nitorel görünümünde (kâğıt zemin, mürekkep çerçeveli sekmeler, nitorel.com/profil → Hesap'taki
+kart düzeni). İlk sekme **Nitorel**: hesap, Marks'a ekle hedefleri, yerel klasör, Markdown
+biçimi (özellikler, etiketler, canlı önizleme), kısayollar. Avatar menüsünde "Nitorel ayarları".
+
 ## Dump / Marks köprüsü (çerez)
 
 ## Komutlar
 
 | Kısayol        | Sağ tık menüsü                    | Hedef                                                       |
 | -------------- | --------------------------------- | ----------------------------------------------------------- |
-| `Ctrl+Shift+M` | Sayfayı Nitorel Marks'a kaydet    | Marks gelen kutusu (URL + başlık; aynı URL tekrar eklenmez) |
+| `Ctrl+Shift+M` | Sayfayı Marks'a ekle (.md)        | Kırpıcı: kasa + bilgisayar `.md`, Marks yer imi (yukarıda)  |
 |                | Bağlantıyı Nitorel Marks'a kaydet | Marks gelen kutusu (link + link metni)                      |
 | `Ctrl+Shift+D` | Seçimi Nitorel Dump'a gönder      | Dump gelen kutusu (alıntı + "Kaynak: başlık · URL")         |
 | `Ctrl+Shift+N` |                                   | nitorel.com/profil'i yeni sekmede açar                      |
