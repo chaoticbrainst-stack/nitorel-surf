@@ -16,3 +16,14 @@ test('other sites are not exempt', () => {
   assert.equal(isAllowlistedHost('google.com', ['gemini.google.com']), false)
   assert.equal(hostOf('not a url'), '')
 })
+
+test('X login, legacy Twitter and static resources are exempt', () => {
+  assert.equal(isAdblockExempt('https://x.com/i/flow/login'), true)
+  assert.equal(isAdblockExempt('https://api.x.com/1.1/onboarding/task.json'), true)
+  assert.equal(isAdblockExempt('https://api.twitter.com/1.1/onboarding/task.json'), true)
+  assert.equal(isAdblockExempt('https://abs.twimg.com/client-web/main.js'), true)
+  assert.equal(isAdblockExempt('https://example.com/challenge', 'https://x.com/i/flow/login'), true)
+  assert.equal(isAdblockExempt('https://notx.com/'), false)
+  assert.equal(isAdblockExempt('https://x.com.example.org/'), false)
+  assert.equal(isAdblockExempt('https://doubleclick.net/ad', 'https://example.com/'), false)
+})

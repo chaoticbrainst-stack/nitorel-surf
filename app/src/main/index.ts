@@ -289,8 +289,9 @@ const setupApplication = () => {
   // Chromium arayüz dili (yerleşik diyaloglar, tarih seçiciler, PDF görüntüleyici) Türkçe olsun.
   if (!app.commandLine.hasSwitch('lang')) app.commandLine.appendSwitch('lang', 'tr')
   configureProxy()
-  initializePaths()
+  // Diagnostic mode must configure its own paths before the normal profile is touched.
   if (runBareModeIfRequested()) return
+  initializePaths()
   const gotTheLock = app.requestSingleInstanceLock()
 
   if (!gotTheLock) {
