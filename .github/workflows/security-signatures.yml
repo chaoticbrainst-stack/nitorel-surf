@@ -1,0 +1,27 @@
+name: Security commit signatures
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  verified-commits:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require verified signatures on every PR commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          count=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .commits)
+          commits=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/commits?per_page=100" --jq '.[] | [.sha, .commit.verification.verified, .commit.verification.reason] | @tsv')
+          [[ -n "$commits" ]]
+          actual=$(printf '%s\n' "$commits" | wc -l)
+          [[ "$actual" -eq "$count" ]] || { echo 'Commit list is incomplete'; exit 1; }
+          while IFS=$'\t' read -r sha verified reason; do
+            [[ "$verified" == true && "$reason" == valid ]] || { echo "Unverified commit: $sha ($reason)"; exit 1; }
+          done <<< "$commits"
