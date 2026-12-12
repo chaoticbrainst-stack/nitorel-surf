@@ -8,6 +8,9 @@ import frauncesExt from "../public/fonts/fraunces-latin-ext-opsz-normal.woff2";
 import interLatin from "../public/fonts/inter-latin-wght-normal.woff2";
 import interExt from "../public/fonts/inter-latin-ext-wght-normal.woff2";
 import mono from "../public/fonts/jetbrains-mono-latin-wght-normal.woff2";
+import outfitLatin from "../public/fonts/outfit-latin-wght-normal.woff2";
+import outfitExt from "../public/fonts/outfit-latin-ext-wght-normal.woff2";
+import footerCss from "../public/nitorel-footer.css";
 
 const LONG = "public, max-age=31536000, immutable";
 const WEEK = "public, max-age=604800";
@@ -21,6 +24,9 @@ const files = {
   "/fonts/inter-latin-wght-normal.woff2": [interLatin, "font/woff2", LONG],
   "/fonts/inter-latin-ext-wght-normal.woff2": [interExt, "font/woff2", LONG],
   "/fonts/jetbrains-mono-latin-wght-normal.woff2": [mono, "font/woff2", LONG],
+  "/fonts/outfit-latin-wght-normal.woff2": [outfitLatin, "font/woff2", LONG],
+  "/fonts/outfit-latin-ext-wght-normal.woff2": [outfitExt, "font/woff2", LONG],
+  "/nitorel-footer.css": [footerCss, "text/css; charset=utf-8", "public, max-age=3600"],
   "/robots.txt": ["User-agent: *\nAllow: /\n", "text/plain; charset=utf-8", WEEK],
 };
 
