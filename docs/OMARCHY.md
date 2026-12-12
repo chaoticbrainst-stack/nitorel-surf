@@ -96,8 +96,8 @@ It opens a few sites in the full app and in a bare Electron window (same engine 
 logins, none of the app's layers) and prints load time, time from launch and memory for
 each. Pass your own URLs as arguments to test other sites. For a single page:
 
-| Variable                    | Effect                                                     |
-| --------------------------- | ---------------------------------------------------------- |
-| `NITOREL_SURF_PERF_LOG=1`   | Print page events, load times and slow or pending requests |
-| `NITOREL_SURF_BARE=<url>`   | Open `<url>` in a bare window and print its load time      |
-| `NITOREL_SURF_NO_PRELOAD=1` | Load web pages without the page preload script             |
+| Variable                    | Effect                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------ |
+| `NITOREL_SURF_PERF_LOG=1`   | Print startup timings (`[perf] startup …`), page events, load times and slow or pending requests |
+| `NITOREL_SURF_BARE=<url>`   | Open `<url>` in a bare window and print its load time                                            |
+| `NITOREL_SURF_NO_PRELOAD=1` | Load web pages without the page preload script                                                   |

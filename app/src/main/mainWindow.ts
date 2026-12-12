@@ -404,6 +404,17 @@ export function createWindow() {
     }, 200)
   })
 
+  if (process.env.NITOREL_SURF_PERF_LOG === '1') {
+    // performance.now() counts from process start in the main process.
+    const since = () => Math.round(performance.now())
+    mainWindow.once('ready-to-show', () =>
+      console.log(`[perf] startup ready-to-show +${since()} ms`)
+    )
+    mainWindow.webContents.once('did-finish-load', () =>
+      console.log(`[perf] startup ui-loaded +${since()} ms`)
+    )
+  }
+
   mainWindow.on('ready-to-show', () => {
     mainWindow?.webContents.setZoomLevel(0)
     mainWindow?.webContents.setZoomFactor(1.0)

@@ -33,7 +33,12 @@ function electronBuilderConfig() {
       '!**/*.js.map'
     ],
     asar: true,
-    asarUnpack: ['resources/**', '**/*.node', '**/main/imageProcessor.js*'],
+    asarUnpack: [
+      'resources/**',
+      '**/*.node',
+      '**/main/imageProcessor.js*',
+      '**/main/adblockEngine.js*'
+    ],
     afterPack: 'build/afterpack.js',
     protocols: [
       {

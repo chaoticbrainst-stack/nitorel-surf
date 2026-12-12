@@ -45,7 +45,8 @@ export default defineConfig({
       rollupOptions: {
         input: {
           index: resolve(__dirname, 'src/main/index.ts'),
-          imageProcessor: resolve(__dirname, 'src/main/workers/imageProcessor.ts')
+          imageProcessor: resolve(__dirname, 'src/main/workers/imageProcessor.ts'),
+          adblockEngine: resolve(__dirname, 'src/main/workers/adblockEngine.ts')
         }
       }
     },
