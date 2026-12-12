@@ -4,6 +4,7 @@ import {
   WebContentsViewActionType,
   type WebContentsViewData,
   type WebContentsViewEvent,
+  ViewLocation,
   WebContentsViewManagerActionType,
   type Fn
 } from '@deta/types'
@@ -24,6 +25,7 @@ import { useMessagePortPrimary } from '../messagePort/messagePortEvents'
 import { HistoryEntriesManager } from '../history'
 import { WarmViewPool } from './warmViewPool'
 import { ViewEventRouter } from './viewEventRouter'
+import { canReclaimPreview } from './previewReclaim'
 
 /*
  * Background warm-up (view pool, prepared new-tab/homepage views) spawns whole renderer
@@ -429,13 +431,43 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
     }
 
     if (view.isPermanentlyClosed || !view.webContents) return false
-    await view.webContents.action(WebContentsViewActionType.ACTIVATE)
+    const activated = await view.webContents.action(WebContentsViewActionType.ACTIVATE)
     if (view.isPermanentlyClosed) return false
     this.activeViewId.set(view.id)
+    if (activated === true) this.reclaimInactivePreviews(view)
 
     this.emit(ViewManagerEmitterNames.ACTIVATED, view.webContents)
 
     return true
+  }
+
+  private reclaimInactivePreviews(active: WebContentsView) {
+    if (!this.config.settingsValue.memory_saver ||
+        get(active.uiLocation) !== ViewLocation.Tab ||
+        active.permanentlyActiveValue ||
+        this.shouldHideViewsValue) return
+
+    const protectedIds = new Set<string>()
+    for (const [parent, overlay] of this.viewOverlays) {
+      protectedIds.add(parent)
+      protectedIds.add(overlay)
+    }
+    if (this.activeSidebarView) protectedIds.add(this.activeSidebarView.id)
+
+    for (const view of this.viewsValue) {
+      if (!canReclaimPreview({
+        memorySaver: true,
+        hasActiveView: true,
+        isActive: view === active,
+        isTab: get(view.uiLocation) === ViewLocation.Tab,
+        isProtected: protectedIds.has(view.id) || view.permanentlyActiveValue ||
+          view.isFocusedValue || view.isFullScreenValue
+      })) continue
+
+      // Only the expendable image is cleared; the mounted renderer stays live.
+      if (view.webContents) view.webContents.releasePreview()
+      else if (view.screenshotValue) view.screenshot.set(null)
+    }
   }
 
   releaseClosedTabView(view: WebContentsView) {
