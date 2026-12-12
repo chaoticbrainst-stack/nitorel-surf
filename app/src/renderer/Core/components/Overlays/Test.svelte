@@ -26,18 +26,18 @@
     box-shadow: 0 2px 10px
       light-dark(
         var(--shadow-soft, rgba(0, 0, 0, 0.1)),
-        var(--shadow-soft-dark, rgba(15, 23, 42, 0.45))
+        var(--shadow-soft-dark, rgba(7, 11, 20, 0.45))
       );
   }
 
   h1 {
-    color: light-dark(var(--text-primary, #333333), var(--text-primary-dark, #e5edff));
+    color: light-dark(var(--text-primary, #333333), var(--text-primary-dark, #e9ecf3));
   }
 
   button {
     padding: 10px 20px;
-    background-color: light-dark(var(--brand-primary, #007bff), var(--brand-primary-dark, #4c8dff));
-    color: light-dark(var(--text-primary, #ffffff), var(--text-primary-dark, #e5edff));
+    background-color: light-dark(var(--brand-primary, #007bff), var(--brand-primary-dark, #4856a6));
+    color: light-dark(var(--text-primary, #ffffff), var(--text-primary-dark, #e9ecf3));
     border: none;
     border-radius: 4px;
     cursor: pointer;
@@ -47,8 +47,8 @@
         color-mix(in srgb, var(--brand-primary, #007bff) 80%, var(--on-app-background, #000) 20%),
         color-mix(
           in srgb,
-          var(--brand-primary-dark, #4c8dff) 85%,
-          var(--on-app-background-dark, #e5edff) 15%
+          var(--brand-primary-dark, #4856a6) 85%,
+          var(--on-app-background-dark, #e9ecf3) 15%
         )
       );
     }

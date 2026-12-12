@@ -51,9 +51,9 @@
     --usage-warning: light-dark(#f59e0b, #fbbf24);
     --usage-danger: light-dark(#ef4444, #f87171);
     --usage-bg: light-dark(#e5e7eb, rgba(51, 65, 85, 0.5));
-    --usage-text: light-dark(#374151, #cbd5f5);
+    --usage-text: light-dark(#374151, #c3c9d8);
     --usage-text-muted: light-dark(#6b7280, #94a3b8);
-    --usage-white: light-dark(#ffffff, #e5edff);
+    --usage-white: light-dark(#ffffff, #e9ecf3);
   }
 
   .usage-bar {

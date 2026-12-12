@@ -397,7 +397,7 @@
 
   .info {
     .icon {
-      color: light-dark(SkyBlue, var(--brand-info-dark, #8ea8ff));
+      color: light-dark(SkyBlue, var(--brand-info-dark, #8ea2ff));
     }
   }
 

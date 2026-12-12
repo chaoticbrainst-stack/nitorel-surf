@@ -122,7 +122,7 @@
   }
   /* State variants */
   .key-wrapper:not(.active):not(.success) {
-    --key-shadow: light-dark(#cde0f9, rgba(15, 23, 42, 0.5));
+    --key-shadow: light-dark(#e1e0f0, rgba(7, 11, 20, 0.5));
     filter: drop-shadow(0 1.5px 0px var(--key-shadow));
     .key-cap {
       color: light-dark(#1f2937, #e5e7eb);

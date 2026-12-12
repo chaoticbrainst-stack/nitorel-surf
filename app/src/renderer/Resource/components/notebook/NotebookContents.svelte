@@ -597,6 +597,7 @@
   }
 
   .library-title {
+    color: light-dark(var(--on-app-background), var(--on-app-background-dark));
     font-size: 1.2rem;
     font-weight: 600;
     margin: 0;

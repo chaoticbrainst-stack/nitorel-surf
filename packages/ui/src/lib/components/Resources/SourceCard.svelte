@@ -236,7 +236,7 @@
       --corner-radius: 6px;
 
       padding: var(--padding);
-      background: light-dark(#fff, #1a2438);
+      background: light-dark(#fff, #0e1524);
       outline: 1px solid light-dark(rgba(0, 0, 0, 0.075), rgba(71, 85, 105, 0.3));
       border-radius: var(--corner-radius);
 

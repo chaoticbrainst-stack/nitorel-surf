@@ -369,7 +369,7 @@
     :global(button) {
       margin-bottom: 0.5rem;
       color: var(--accent);
-      background: light-dark(rgb(198 206 249 / 40%), rgba(100, 116, 180, 0.3));
+      background: light-dark(rgb(72 86 166 / 14%), rgba(142, 162, 255, 0.18));
     }
   }
 
@@ -387,7 +387,7 @@
       font-size: 30px;
       font-family: 'Gambarino';
       text-align: center;
-      color: light-dark(var(--on-surface, #374151), var(--on-surface-dark, #cbd5f5));
+      color: light-dark(var(--on-surface, #374151), var(--on-surface-dark, #c3c9d8));
     }
   }
 

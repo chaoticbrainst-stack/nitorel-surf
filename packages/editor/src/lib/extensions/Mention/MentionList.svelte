@@ -187,7 +187,7 @@
     display: flex;
     align-items: center;
     gap: 0.5em;
-    color: light-dark(#5b6882, #a8b3c9);
+    color: light-dark(#55575c, #a8b3c9);
   }
 
   .item-text {
@@ -198,7 +198,7 @@
 
   .active {
     background-color: light-dark(#e5e9ff, #2a3447);
-    color: light-dark(#5b6882, #a8b3c9);
+    color: light-dark(#55575c, #a8b3c9);
   }
 
   .section {

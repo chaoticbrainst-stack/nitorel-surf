@@ -197,7 +197,7 @@
     }
     
     &::selection {
-      background-color: light-dark(rgba(0, 123, 255, 0.3), rgba(129, 146, 255, 0.35));
+      background-color: light-dark(rgba(0, 123, 255, 0.3), rgba(142, 162, 255, 0.35));
     }
   }
 

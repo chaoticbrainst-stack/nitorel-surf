@@ -211,19 +211,19 @@
     );
     --ctx-shadow-color: light-dark(
       var(--shadow-soft, rgba(0, 0, 0, 0.12)),
-      var(--shadow-soft-dark, rgba(15, 23, 42, 0.45))
+      var(--shadow-soft-dark, rgba(7, 11, 20, 0.45))
     );
     --ctx-item-hover: light-dark(
-      var(--accent-background, #f3f5ff),
-      var(--accent-background-dark, #1e2639)
+      var(--accent-background, #e1e0f0),
+      var(--accent-background-dark, #172038)
     );
     --ctx-item-text: light-dark(
-      var(--on-surface-accent, #330988),
-      var(--on-surface-accent-dark, #a5b4ff)
+      var(--on-surface-accent, #292f63),
+      var(--on-surface-accent-dark, #8ea2ff)
     );
     --ctx-item-text-hover: light-dark(
-      var(--on-surface-accent, #330988),
-      var(--on-surface-accent-dark, #c7d2ff)
+      var(--on-surface-accent, #292f63),
+      var(--on-surface-accent-dark, #dfe4ff)
     );
 
     padding: 0;
@@ -235,7 +235,7 @@
     border-radius: 12px;
     border: 0.5px solid var(--ctx-border);
     box-shadow: 0 2px 10px var(--ctx-shadow-color);
-    background: light-dark(var(--surface-elevated, #fff), var(--surface-elevated-dark, #1b2435));
+    background: light-dark(var(--surface-elevated, #fff), var(--surface-elevated-dark, #0d1422));
     color: light-dark(rgba(0, 0, 0, 0.9), rgba(255, 255, 255, 0.9));
     font-size: 0.95rem;
     display: flex;
@@ -262,24 +262,24 @@
 
       &.save-to-surf {
         background: light-dark(
-          color-mix(in srgb, var(--accent, #3b82f6) 10%, transparent),
-          color-mix(in srgb, var(--accent-dark, #82a2ff) 20%, transparent)
+          color-mix(in srgb, var(--accent, #4856a6) 10%, transparent),
+          color-mix(in srgb, var(--accent-dark, #8ea2ff) 20%, transparent)
         );
         border: 1px solid
           light-dark(
-            color-mix(in srgb, var(--accent, #3b82f6) 20%, transparent),
-            color-mix(in srgb, var(--accent-dark, #82a2ff) 35%, transparent)
+            color-mix(in srgb, var(--accent, #4856a6) 20%, transparent),
+            color-mix(in srgb, var(--accent-dark, #8ea2ff) 35%, transparent)
           );
         color: light-dark(rgba(0, 0, 0, 0.85), rgba(255, 255, 255, 0.9));
 
         &:hover {
           background: light-dark(
-            color-mix(in srgb, var(--accent, #3b82f6) 15%, transparent),
-            color-mix(in srgb, var(--accent-dark, #82a2ff) 30%, transparent)
+            color-mix(in srgb, var(--accent, #4856a6) 15%, transparent),
+            color-mix(in srgb, var(--accent-dark, #8ea2ff) 30%, transparent)
           );
           border-color: light-dark(
-            color-mix(in srgb, var(--accent, #3b82f6) 30%, transparent),
-            color-mix(in srgb, var(--accent-dark, #82a2ff) 45%, transparent)
+            color-mix(in srgb, var(--accent, #4856a6) 30%, transparent),
+            color-mix(in srgb, var(--accent-dark, #8ea2ff) 45%, transparent)
           );
         }
       }

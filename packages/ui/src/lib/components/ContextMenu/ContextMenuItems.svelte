@@ -603,6 +603,6 @@
 
   .search-input:focus {
     border: 1px solid
-      light-dark(var(--overlay-medium, rgba(0, 0, 0, 0.4)), var(--accent-muted-dark, rgba(129, 146, 255, 0.45)));
+      light-dark(var(--overlay-medium, rgba(0, 0, 0, 0.4)), var(--accent-muted-dark, rgba(142, 162, 255, 0.45)));
   }
 </style>

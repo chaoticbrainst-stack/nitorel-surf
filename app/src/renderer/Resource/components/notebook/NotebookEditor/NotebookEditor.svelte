@@ -195,7 +195,7 @@
     width: 100%;
     max-width: 70ch;
 
-    background: light-dark(#fff, #1a2438);
+    background: light-dark(#fff, #0e1524);
     border: 1px solid light-dark(rgba(0, 0, 0, 0.175), rgba(71, 85, 105, 0.4));
     box-shadow: light-dark(0 2px 10px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.3));
     border-radius: 20px;
@@ -300,7 +300,7 @@
   }
 
   :global(.create-button[data-button-root]) {
-    background: light-dark(#8c9dff, #6075f1);
+    background: light-dark(#4856a6, #5a68bd);
     color: #fff;
     border-radius: 12px;
     padding: 0.25rem 0.33rem 0.25rem 0.5rem;
@@ -310,7 +310,7 @@
     align-items: center;
 
     &:hover:not(&:disabled) {
-      background: light-dark(#7d8ff3, #7d8ff3);
+      background: light-dark(#3d4a93, #3d4a93);
       color: #fff;
     }
 

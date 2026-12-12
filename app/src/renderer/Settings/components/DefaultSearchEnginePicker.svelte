@@ -32,7 +32,7 @@
     line-height: 1;
     font-size: 1.2rem;
     font-weight: 500;
-    color: light-dark(var(--color-text), var(--on-surface-dark, #cbd5f5));
+    color: light-dark(var(--color-text), var(--on-surface-dark, #c3c9d8));
   }
 
   select {
@@ -41,8 +41,8 @@
     padding: 0.5rem;
     border-radius: 8px;
     border: 1px solid light-dark(var(--color-border), rgba(71, 85, 105, 0.4));
-    background: light-dark(var(--color-background), var(--surface-elevated-dark, #1b2435));
-    color: light-dark(var(--color-text), var(--on-surface-dark, #cbd5f5));
+    background: light-dark(var(--color-background), var(--surface-elevated-dark, #0d1422));
+    color: light-dark(var(--color-text), var(--on-surface-dark, #c3c9d8));
     min-width: 20ch;
   }
 </style>

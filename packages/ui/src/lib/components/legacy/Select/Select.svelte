@@ -28,7 +28,7 @@
     padding: 0.5rem;
     position: relative;
     border: 1px solid transparent;
-    color: #586884;
+    color: #55575c;
     font-weight: 500;
     background-image: linear-gradient(white, white), linear-gradient(180deg, #00376430, #00376460);
     background-origin: border-box;

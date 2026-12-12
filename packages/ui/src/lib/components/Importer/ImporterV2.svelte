@@ -375,7 +375,7 @@
 
     &.selected {
       background-color: white;
-      border: 3px solid #3b82f6;
+      border: 3px solid #4856a6;
       color: #000000;
 
       &:hover {
@@ -421,7 +421,7 @@
 
     &.selected {
       background-color: #e9eeff;
-      border: 2px solid #3b82f6;
+      border: 2px solid #4856a6;
       color: #000000;
     }
 

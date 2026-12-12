@@ -647,7 +647,7 @@
               <ShortcutVisualizer
                 shortcut={{ mac: ['cmd', 'return'], win: ['ctrl', 'return'] }}
                 size="tiny"
-                color="#e4e7ff"
+                color="#e1e0f0"
               />
             </Button>
           {/if}
@@ -736,7 +736,7 @@
     // background: var(--background-dark);
     // background: var(--background-dark-p3);
     ////background: #fbfbff;
-    ////background: color(display-p3 0.9843 0.9843 1);
+    ////background: rgb(251, 250, 246);
     flex-direction: column;
     ////border: 0.5px solid rgba(0, 0, 0, 0.12);
 
@@ -744,7 +744,7 @@
     ////  inset 0px 1px 1px -1px white,
     ////  inset 0px -1px 1px -1px white,
     ////  inset 0px 30px 20px -20px rgba(255, 255, 255, 0.15),
-    ////  0px 0px 5px 0px rgba(201, 220, 248, 0.3),
+    ////  0px 0px 5px 0px rgba(230, 225, 214, 0.3),
     ////  0px 0.25px 1.125px 0.25px rgba(126, 168, 240, 0.4),
     ////  0px 4px 4px 0px rgba(126, 168, 240, 0.05);
     // overflow: auto;
@@ -963,8 +963,8 @@
         text-align: center;
         padding: 6px 6px 7px 6px;
         border-radius: 5px;
-        color: rgba(88, 104, 132, 1);
-        background: rgba(88, 104, 132, 0.2);
+        color: rgba(85, 87, 92, 1);
+        background: rgba(85, 87, 92, 0.2);
         align-items: center;
         justify-content: center;
       }
@@ -1032,7 +1032,7 @@
   }
 
   :global(.send-button[data-button-root]) {
-    background: light-dark(#8c9dff, #6075f1);
+    background: light-dark(#4856a6, #5a68bd);
     color: #fff;
     border-radius: 12px;
     padding: 0.25rem 0.33rem 0.25rem 0.5rem;
@@ -1042,7 +1042,7 @@
     align-items: center;
 
     &:hover:not(&:disabled) {
-      background: light-dark(#7d8ff3, #7d8ff3);
+      background: light-dark(#3d4a93, #3d4a93);
       color: #fff;
     }
 
@@ -1083,8 +1083,8 @@
     text-align: center;
     padding: 0px;
     border-radius: 5px;
-    color: light-dark(rgba(88, 104, 132, 1), rgba(129, 146, 200, 1));
-    background: light-dark(rgba(88, 104, 132, 0.2), rgba(129, 146, 200, 0.25));
+    color: light-dark(rgba(85, 87, 92, 1), rgba(142, 162, 255, 1));
+    background: light-dark(rgba(85, 87, 92, 0.2), rgba(142, 162, 255, 0.25));
     display: flex;
     align-items: center;
     justify-content: center;

@@ -109,7 +109,7 @@
         h2 {
           font-size: 1.2rem;
           font-weight: 500;
-          color: light-dark(var(--color-text), var(--on-surface-dark, #cbd5f5));
+          color: light-dark(var(--color-text), var(--on-surface-dark, #c3c9d8));
         }
       }
 

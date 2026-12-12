@@ -208,60 +208,36 @@
         light-dark(color(display-p3 1 1 1), color(display-p3 0.2784 0.3333 0.4118 / 0.6));
       background: radial-gradient(
         290.88% 100% at 50% 0%,
-        light-dark(rgba(237, 246, 255, 0.96), rgba(40, 53, 73, 0.92)) 0%,
-        light-dark(rgba(246, 251, 255, 0.93), rgba(27, 36, 56, 0.88)) 100%
+        light-dark(rgba(251, 250, 246, 0.96), rgba(23, 32, 56, 0.92)) 0%,
+        light-dark(rgba(251, 250, 246, 0.93), rgba(13, 20, 34, 0.88)) 100%
       );
       background: radial-gradient(
         290.88% 100% at 50% 0%,
-        light-dark(
-            color(display-p3 0.9365 0.9644 0.9997 / 0.96),
-            color(display-p3 0.1569 0.2078 0.2863 / 0.92)
-          )
-          0%,
-        light-dark(
-            color(display-p3 0.9686 0.9843 1 / 0.93),
-            color(display-p3 0.1059 0.1412 0.2196 / 0.88)
-          )
-          100%
+        light-dark(rgba(251, 250, 246, 0.96), rgba(23, 32, 56, 0.92)) 0%,
+        light-dark(rgba(251, 250, 246, 0.93), rgba(13, 20, 34, 0.88)) 100%
       );
       box-shadow:
-        0 -0.5px 1px 0 light-dark(rgba(119, 189, 255, 0.15), rgba(129, 146, 255, 0.22)) inset,
+        0 -0.5px 1px 0 light-dark(rgba(72, 86, 166, 0.15), rgba(142, 162, 255, 0.22)) inset,
         0 1px 1px 0 light-dark(#fff, rgba(71, 85, 105, 0.3)) inset,
-        0 12px 5px 0 light-dark(#3e4750, rgba(15, 23, 42, 0)),
-        0 7px 4px 0 light-dark(rgba(62, 71, 80, 0.01), rgba(15, 23, 42, 0.02)),
-        0 3px 3px 0 light-dark(rgba(62, 71, 80, 0.02), rgba(15, 23, 42, 0.04)),
-        0 1px 2px 0 light-dark(rgba(62, 71, 80, 0.02), rgba(15, 23, 42, 0.04)),
+        0 12px 5px 0 light-dark(#3e4750, rgba(7, 11, 20, 0)),
+        0 7px 4px 0 light-dark(rgba(62, 71, 80, 0.01), rgba(7, 11, 20, 0.02)),
+        0 3px 3px 0 light-dark(rgba(62, 71, 80, 0.02), rgba(7, 11, 20, 0.04)),
+        0 1px 2px 0 light-dark(rgba(62, 71, 80, 0.02), rgba(7, 11, 20, 0.04)),
         0 1px 1px 0 light-dark(#000, rgba(0, 0, 0, 0)),
         0 1px 1px 0 light-dark(rgba(0, 0, 0, 0.01), rgba(0, 0, 0, 0.02)),
         0 1px 1px 0 light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.08)),
         0 0 1px 0 light-dark(rgba(0, 0, 0, 0.09), rgba(0, 0, 0, 0.12));
       box-shadow:
         0 -0.5px 1px 0 light-dark(
-            color(display-p3 0.5294 0.7333 0.9961 / 0.15),
+            rgba(72, 86, 166, 0.15),
             color(display-p3 0.5059 0.5725 0.9961 / 0.22)
           ) inset,
         0 1px 1px 0
           light-dark(color(display-p3 1 1 1), color(display-p3 0.2784 0.3333 0.4118 / 0.3)) inset,
-        0 12px 5px 0
-          light-dark(
-            color(display-p3 0.251 0.2784 0.3098 / 0),
-            color(display-p3 0.0588 0.0902 0.1647 / 0)
-          ),
-        0 7px 4px 0
-          light-dark(
-            color(display-p3 0.251 0.2784 0.3098 / 0.01),
-            color(display-p3 0.0588 0.0902 0.1647 / 0.02)
-          ),
-        0 3px 3px 0
-          light-dark(
-            color(display-p3 0.251 0.2784 0.3098 / 0.02),
-            color(display-p3 0.0588 0.0902 0.1647 / 0.04)
-          ),
-        0 1px 2px 0
-          light-dark(
-            color(display-p3 0.251 0.2784 0.3098 / 0.02),
-            color(display-p3 0.0588 0.0902 0.1647 / 0.04)
-          ),
+        0 12px 5px 0 light-dark(color(display-p3 0.251 0.2784 0.3098 / 0), rgba(7, 11, 20, 0)),
+        0 7px 4px 0 light-dark(color(display-p3 0.251 0.2784 0.3098 / 0.01), rgba(7, 11, 20, 0.02)),
+        0 3px 3px 0 light-dark(color(display-p3 0.251 0.2784 0.3098 / 0.02), rgba(7, 11, 20, 0.04)),
+        0 1px 2px 0 light-dark(color(display-p3 0.251 0.2784 0.3098 / 0.02), rgba(7, 11, 20, 0.04)),
         0 1px 1px 0 light-dark(color(display-p3 0 0 0 / 0), color(display-p3 0 0 0 / 0)),
         0 1px 1px 0 light-dark(color(display-p3 0 0 0 / 0.01), color(display-p3 0 0 0 / 0.02)),
         0 1px 1px 0 light-dark(color(display-p3 0 0 0 / 0.05), color(display-p3 0 0 0 / 0.08)),
@@ -292,7 +268,7 @@
           left: -25%;
           width: 150%;
           height: 100%;
-          background: light-dark(rgba(255, 255, 255, 0.6), rgba(35, 45, 65, 0.45));
+          background: light-dark(rgba(255, 255, 255, 0.6), rgba(23, 32, 56, 0.45));
           border-radius: 8px;
           outline: 0.5px solid light-dark(rgba(255, 255, 255, 0.6), rgba(71, 85, 105, 0.5));
           z-index: 1;
@@ -324,11 +300,11 @@
 
     &:hover:not(.active),
     &:global([data-context-menu-anchor]) {
-      background: light-dark(rgba(255, 255, 255, 0.6), rgba(35, 45, 65, 0.45));
+      background: light-dark(rgba(255, 255, 255, 0.6), rgba(23, 32, 56, 0.45));
       box-shadow:
         inset 0 0 0 0.75px light-dark(rgba(255, 255, 255, 0.1), rgba(71, 85, 105, 0.2)),
         inset 0 0.5px 0 1px light-dark(rgba(255, 255, 255, 0.2), rgba(71, 85, 105, 0.15)),
-        inset 0 -0.75px 0 1px light-dark(rgba(0, 0, 0, 0.01), rgba(15, 23, 42, 0.12));
+        inset 0 -0.75px 0 1px light-dark(rgba(0, 0, 0, 0.01), rgba(7, 11, 20, 0.12));
       transition: none;
     }
 

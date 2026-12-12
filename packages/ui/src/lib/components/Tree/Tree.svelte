@@ -157,8 +157,8 @@
     --tree-node-font-size: var(--tree-font-size, 0.875rem);
     --tree-node-line-height: var(--tree-line-height, 1.25rem);
     --tree-node-hover-bg: var(--tree-hover-bg, light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.05)));
-    --tree-node-selected-bg: var(--tree-selected-bg, light-dark(rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.2)));
-    --tree-node-selected-border: var(--tree-selected-border, light-dark(rgba(59, 130, 246, 0.3), rgba(59, 130, 246, 0.4)));
+    --tree-node-selected-bg: var(--tree-selected-bg, light-dark(rgba(72, 86, 166, 0.1), rgba(72, 86, 166, 0.2)));
+    --tree-node-selected-border: var(--tree-selected-border, light-dark(rgba(72, 86, 166, 0.3), rgba(72, 86, 166, 0.4)));
 
     display: flex;
     flex-direction: column;
@@ -168,7 +168,7 @@
     outline: none;
 
     &:focus-within {
-      outline: 2px solid light-dark(rgba(59, 130, 246, 0.5), rgba(129, 146, 255, 0.6));
+      outline: 2px solid light-dark(rgba(72, 86, 166, 0.5), rgba(142, 162, 255, 0.6));
       outline-offset: 2px;
       border-radius: var(--tree-node-border-radius);
     }
