@@ -130,7 +130,7 @@ pub fn handle_filtered_search(
             response_tx,
             query_embedding,
             request.num_docs,
-            request.keys.to_vec(),
+            request.keys,
             request.threshold,
         ),
         stream,
