@@ -123,3 +123,20 @@ peak PSS, CPU, throughput and median/tail request latency. Verify identical
 embedding results, no missing requests, and interaction with optional idle
 eviction. Keep the budget opt-in until the throughput/latency trade-off
 has been measured.
+
+
+### Adaptive vector-search filters
+
+Filtered search uses a borrowed linear key list for up to 32 keys and a
+per-query HashSet for larger lists. Membership is unchanged, including
+duplicates and empty lists. USearch index, metric, quantization, candidate
+count, distance threshold and output sorting are unchanged. The request
+also moves its owned key list instead of cloning it.
+
+The larger-filter path trades temporary hash-table memory and construction
+time for expected constant-time membership checks. The threshold is an
+initial heuristic, not a measured optimum. Benchmark identical indexes
+and query vectors with 4, 32, 33, 100, 1,000 and 10,000 filter keys, comparing
+returned IDs/order, query latency, CPU and peak PSS. Test small filters
+separately to detect allocation regressions. No measured speed or memory
+improvement is claimed before runtime benchmarking.
