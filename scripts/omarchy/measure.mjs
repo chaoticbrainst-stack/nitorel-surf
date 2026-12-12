@@ -64,6 +64,15 @@ export function summarize(before, after, elapsed, hz) {
   })
 }
 
+export function processChurn(before, after) {
+  const identity = row => `${row.pid}:${row.started}`
+  const previous = new Set(before.map(identity)), current = new Set(after.map(identity))
+  return {
+    started: after.filter(row => !previous.has(identity(row))).length,
+    exited: before.filter(row => !current.has(identity(row))).length
+  }
+}
+
 async function main() {
   const [pid, duration = '5', ...extra] = process.argv.slice(2)
   const root = Number(pid), seconds = Number(duration)
@@ -82,7 +91,7 @@ async function main() {
     const values = processes.map(row => row[key]).filter(value => value !== null)
     return [key, { sum: values.length ? Math.round(values.reduce((a, b) => a + b, 0) * 10) / 10 : null, measured: values.length, total: processes.length }]
   }))
-  console.log(JSON.stringify({ elapsedSeconds: Math.round(elapsed * 1000) / 1000, processCount: processes.length, backendPresent: processes.some(row => row.role === 'backend'), totals, processes }, null, 2))
+  console.log(JSON.stringify({ elapsedSeconds: Math.round(elapsed * 1000) / 1000, processCount: processes.length, backendPresent: processes.some(row => row.role === 'backend'), churn: processChurn(before, after), totals, processes }, null, 2))
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
