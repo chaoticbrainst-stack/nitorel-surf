@@ -105,3 +105,21 @@ inference behavior. Look for the backend log "idle embedding model released".
 ONNX or the allocator may retain native memory, so releasing the model
 object is not proof that PSS decreases. Leave eviction disabled by default
 until the real-device trade-off has been measured.
+
+
+### Optional embedding inference concurrency budget
+
+Set `NITOREL_EMBEDDING_MAX_CONCURRENT=1` or `2` in the environment before
+launching a fresh browser process. Unset, 0 or invalid values preserve the
+existing unlimited concurrency. The setting caps concurrent encode calls
+(including model initialization); excess calls wait for a permit. A permit
+is released on completion, errors or unwinding. It does not cap ONNX's own
+threads, client connection threads, waiting request memory or network/AI
+chat concurrency, and it does not reject or cancel pending requests.
+
+Benchmark with the same cached model and disposable profile. Compare the
+default, limit 1 and limit 2 for simultaneous requests; measure backend
+peak PSS, CPU, throughput and median/tail request latency. Verify identical
+embedding results, no missing requests, and interaction with optional idle
+eviction. Keep the budget opt-in until the throughput/latency trade-off
+has been measured.
