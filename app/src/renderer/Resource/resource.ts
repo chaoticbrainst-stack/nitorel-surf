@@ -5,8 +5,12 @@ import '../assets/fonts/Gambarino-Regular.woff'
 import '../assets/fonts/Gambarino-Regular.woff2'
 import '@deta/ui/src/output.css'
 import '@deta/ui/src/app.css'
+import '../assets/nitorel-theme.css'
 import Resource from './Resource.svelte'
 import { mount } from 'svelte'
+
+// Nitorel look (assets/nitorel-theme.css is keyed on this attribute).
+document.documentElement.dataset.nitorel = ''
 
 /*
 import * as Sentry from '@sentry/electron/renderer'

@@ -1,7 +1,11 @@
 import '../assets/style.css'
 import '../../app.css'
+import '../assets/nitorel-theme.css'
 import App from './Core.svelte'
 import { mount } from 'svelte'
+
+// Nitorel look (assets/nitorel-theme.css is keyed on this attribute).
+document.documentElement.dataset.nitorel = ''
 
 /*
 import * as Sentry from '@sentry/electron/renderer'

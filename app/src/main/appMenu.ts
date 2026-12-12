@@ -9,7 +9,7 @@ import { execFile } from 'child_process'
 import { promisify } from 'util'
 import { importFiles } from './importer'
 import { useLogScope } from '@deta/utils'
-import { getActiveViewWebContents } from './mainWindow'
+import { getActiveViewWebContents, getMainWindow } from './mainWindow'
 import {
   NITOREL_PROFILE,
   getNitorelAccount,
@@ -18,6 +18,7 @@ import {
   selectionNote,
   sendToDump
 } from './nitorelBridge'
+import { getAccount, signIn, signOut } from './nitorelAccount'
 import { Notification } from 'electron'
 
 const log = useLogScope('Main App Menu')
@@ -327,6 +328,31 @@ class AppMenu {
           label: "Nitorel Profil'i aç",
           accelerator: 'CmdOrCtrl+Shift+N',
           click: openProfile
+        },
+        {
+          label: 'Nitorel ile giriş yap (senkron)',
+          click: async () => {
+            try {
+              const account = await signIn(getMainWindow() ?? undefined)
+              new Notification({
+                title: 'Nitorel',
+                body: account.signedIn ? `Giriş yapıldı: ${account.email}` : 'Giriş yapılamadı.',
+                silent: true
+              }).show()
+            } catch (err) {
+              if (String(err).includes('cancelled')) return
+              new Notification({ title: 'Nitorel', body: `Giriş yapılamadı: ${err}`, silent: true }).show()
+            }
+          }
+        },
+        {
+          label: 'Nitorel hesabından çıkış yap',
+          click: async () => {
+            const account = await getAccount()
+            if (!account.signedIn) return
+            await signOut()
+            new Notification({ title: 'Nitorel', body: 'Surf hesaptan çıkış yaptı.', silent: true }).show()
+          }
         },
         {
           label: 'Oturumu kontrol et',

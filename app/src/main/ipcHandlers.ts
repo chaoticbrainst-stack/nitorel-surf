@@ -22,6 +22,7 @@ import { getAppMenu } from './appMenu'
 
 import fs from 'fs/promises'
 import tokenManager from './token'
+import { getAccount, signIn, signOut, syncRequest } from './nitorelAccount'
 import { updateCachedSpaces } from './spaces'
 import { useLogScope } from '@deta/utils'
 
@@ -269,6 +270,40 @@ function setupIpcHandlers(backendRootPath: string) {
         reject(new Error('Request interception timed out'))
       }, 20000)
     })
+  })
+
+  IPC_EVENTS_MAIN.nitorelAccountGet.handle(async (event) => {
+    if (!validateIPCSender(event)) return { signedIn: false }
+    return getAccount()
+  })
+
+  IPC_EVENTS_MAIN.nitorelSignIn.handle(async (event) => {
+    if (!validateIPCSender(event)) return { error: 'invalid_sender' }
+    try {
+      return await signIn(getMainWindow() ?? undefined)
+    } catch (err) {
+      log.warn('Nitorel sign-in failed', err)
+      return { error: String((err as Error)?.message ?? err) }
+    }
+  })
+
+  IPC_EVENTS_MAIN.nitorelSignOut.handle(async (event) => {
+    if (!validateIPCSender(event)) return getAccount()
+    return signOut()
+  })
+
+  // Only the main window runs the notes sync; the request is limited to the vault's Surf folder.
+  IPC_EVENTS_MAIN.nitorelSync.handle(async (event, req) => {
+    const mainWindow = getMainWindow()
+    if (!mainWindow || mainWindow.isDestroyed() || event.sender.id !== mainWindow.webContents.id) {
+      return { status: 403, etag: null, body: '' }
+    }
+    try {
+      return await syncRequest(req)
+    } catch (err) {
+      log.warn('Nitorel sync request failed', err)
+      return { status: 0, etag: null, body: String((err as Error)?.message ?? err) }
+    }
   })
 
   IPC_EVENTS_MAIN.isDefaultBrowser.handle((event) => {

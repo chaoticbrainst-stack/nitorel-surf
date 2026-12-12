@@ -102,6 +102,40 @@ export interface DefaultBrowserCheck extends IPCEvent {
   output: boolean
 }
 
+export type NitorelAccountState =
+  | { signedIn: false }
+  | { signedIn: true; email: string; name: string }
+
+export interface NitorelAccountGet extends IPCEvent {
+  payload: void
+  output: NitorelAccountState
+}
+
+export interface NitorelSignIn extends IPCEvent {
+  payload: void
+  output: NitorelAccountState | { error: string }
+}
+
+export interface NitorelSignOut extends IPCEvent {
+  payload: void
+  output: NitorelAccountState
+}
+
+export interface NitorelSyncRequestPayload {
+  method: 'GET' | 'PUT' | 'DELETE'
+  endpoint: 'files' | 'file'
+  path?: string
+  cursor?: string
+  body?: string
+  ifMatch?: string
+  ifNoneMatch?: '*'
+}
+
+export interface NitorelSync extends IPCEvent {
+  payload: NitorelSyncRequestPayload
+  output: { status: number; etag: string | null; body: string }
+}
+
 export type SpaceBasicData = {
   id: string
   name: string
@@ -195,6 +229,10 @@ const IPC_EVENTS = ipcService.registerEvents({
     'webview-read-resource-data'
   ),
   isDefaultBrowser: ipcService.addEventWithReturn<DefaultBrowserCheck>('is-default-browser'),
+  nitorelAccountGet: ipcService.addEventWithReturn<NitorelAccountGet>('nitorel-account-get'),
+  nitorelSignIn: ipcService.addEventWithReturn<NitorelSignIn>('nitorel-sign-in'),
+  nitorelSignOut: ipcService.addEventWithReturn<NitorelSignOut>('nitorel-sign-out'),
+  nitorelSync: ipcService.addEventWithReturn<NitorelSync>('nitorel-sync'),
   showOpenDialog: ipcService.addEventWithReturn<ShowOpenDialog>('show-open-dialog'),
 
   // WebContentsView events

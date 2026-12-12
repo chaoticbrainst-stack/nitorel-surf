@@ -25,6 +25,8 @@
   import AltWindowControls from './components/AltWindowControls.svelte'
   import { Icon } from '@deta/icons'
   import { checkAndCreateDemoItems } from '@deta/services'
+  import { NitorelSync } from './nitorel/nitorelSync.svelte'
+  import NitorelAccountButton from './nitorel/NitorelAccountButton.svelte'
 
   const log = useLogScope('Core')
 
@@ -36,8 +38,21 @@
     shortcutsManager,
     browser,
     resourceManager,
+    notebookManager,
     ai
   } = initServices()
+
+  // One Nitorel account for the browser and Surf's notes (see nitorel/nitorelSync.svelte.ts).
+  const nitorelSync = new NitorelSync(resourceManager, notebookManager)
+  onMount(() => {
+    nitorelSync.start()
+    const onFocus = () => nitorelSync.refreshAccount()
+    window.addEventListener('focus', onFocus)
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      nitorelSync.stop()
+    }
+  })
 
   const activeTabView = $derived(tabsService.activeTab?.view)
 
@@ -305,7 +320,11 @@
           view={activeTabView}
           onsearchinput={handleSearchInput}
           tab={tabsService.activeTab}
-        />
+        >
+          {#snippet rightChildren()}
+            <NitorelAccountButton sync={nitorelSync} />
+          {/snippet}
+        </NavigationBar>
       {/if}
       <div class="tab-contents">
         {#each tabsService.tabs as tab, idx (tab.id)}
