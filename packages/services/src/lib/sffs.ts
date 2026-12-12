@@ -1,4 +1,5 @@
 import { isDev, useLogScope, type ScopedLogger } from '@deta/utils'
+import { aiWork } from './ai/aiWork'
 import type {
   BookmarkFolder,
   BrowserType,
@@ -613,7 +614,7 @@ export class SFFS {
     }
   ): Promise<SFFSResource[]> {
     this.log.debug('searching resources with AI query', query, 'model:', model, 'opts:', opts)
-    const rawResponse: string = await this.withErrorHandling(
+    const rawResponse: string = await aiWork.run(() => this.withErrorHandling(
       this.backend,
       this.backend.js__ai_search_chat_resources,
       JSON.stringify({
@@ -623,7 +624,7 @@ export class SFFS {
         number_documents: opts?.limit ?? 20,
         resource_ids: opts?.resourceIds
       })
-    )
+    ))
 
     const compositeResources = this.parseData<SFFSRawCompositeResource[]>(rawResponse)
     if (!compositeResources) {
@@ -1089,11 +1090,11 @@ export class SFFS {
       embedding_distance_threshold: opts?.embeddingDistanceThreshold
     }
 
-    const rawResponse: string = await this.withErrorHandling(
+    const rawResponse: string = await aiWork.run(() => this.withErrorHandling(
       this.backend,
       this.backend.js__ai_query_sffs_resources,
       JSON.stringify(data)
-    )
+    ))
     this.log.debug('raw response', rawResponse)
 
     let response = this.parseData<AiSFFSQueryResponse>(rawResponse)
@@ -1128,13 +1129,13 @@ export class SFFS {
       inline_images: opts?.inlineImages
     }
 
-    const raw = await this.withErrorHandling(
+    const raw = await aiWork.run(() => this.withErrorHandling(
       this.backend,
       this.backend.js__ai_create_app,
       JSON.stringify(data),
       chunkCallback,
       doneCallback
-    )
+    ))
     return String(raw)
   }
 
@@ -1183,12 +1184,12 @@ export class SFFS {
       general: opts?.general,
       app_creation: opts?.appCreation
     }
-    return this.withErrorHandling(
+    return aiWork.run(() => this.withErrorHandling(
       this.backend,
       this.backend.js__ai_send_chat_message,
       JSON.stringify(data),
       callback
-    )
+    ))
   }
 
   async sendAINoteMessage(
@@ -1234,12 +1235,12 @@ export class SFFS {
       websearch: opts?.websearch,
       surflet: opts?.surflet
     }
-    return this.withErrorHandling(
+    return aiWork.run(() => this.withErrorHandling(
       this.backend,
       this.backend.js__ai_send_note_message,
       JSON.stringify(data),
       callback
-    )
+    ))
   }
 
   async createAIChatCompletion(
@@ -1258,11 +1259,11 @@ export class SFFS {
     } as CreateChatCompletionOptions
 
     return JSON.parse(
-      await this.withErrorHandling(
+      await aiWork.run(() => this.withErrorHandling(
         this.backend,
         this.backend.js__ai_create_chat_completion,
         JSON.stringify(data)
-      )
+      ))
     )
   }
 

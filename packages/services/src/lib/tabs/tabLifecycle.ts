@@ -44,6 +44,7 @@ export type TabProtection = {
   formActivityObserved: boolean
   mediaActivityObserved: boolean
   pendingDownload: boolean
+  pendingAIWork: boolean
 }
 
 /** Diagnostic only. Missing safety signals must never authorize discarding. */
@@ -59,6 +60,7 @@ export function inspectTabLifecycle(activity: TabActivity, protection: TabProtec
   if (protection.formActivityObserved) reasons.push('form-activity')
   if (protection.mediaActivityObserved) reasons.push('media-activity')
   if (protection.pendingDownload) reasons.push('pending-download')
+  if (protection.pendingAIWork) reasons.push('pending-ai-work')
   return {
     ...activity,
     observedBlockers: reasons,

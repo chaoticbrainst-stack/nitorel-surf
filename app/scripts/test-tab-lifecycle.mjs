@@ -42,13 +42,13 @@ test('closed tab identities are forgotten and reopening starts fresh', () => {
   assert.equal(tracker.activity('a', 130).state, 'unobserved')
 })
 
-const ordinary = { pinned: false, mounted: true, externalPage: true, protectedView: false, loading: false, mediaReported: false, formActivityObserved: false, mediaActivityObserved: false, pendingDownload: false }
+const ordinary = { pinned: false, mounted: true, externalPage: true, protectedView: false, loading: false, mediaReported: false, formActivityObserved: false, mediaActivityObserved: false, pendingDownload: false, pendingAIWork: false }
 
 test('all observed protection conditions are represented', () => {
   const report = inspectTabLifecycle({ state: 'selected', idleMs: 0 }, {
-    pinned: true, mounted: false, externalPage: false, protectedView: true, loading: true, mediaReported: true, formActivityObserved: true, mediaActivityObserved: true, pendingDownload: true
+    pinned: true, mounted: false, externalPage: false, protectedView: true, loading: true, mediaReported: true, formActivityObserved: true, mediaActivityObserved: true, pendingDownload: true, pendingAIWork: true
   })
-  assert.deepEqual(report.observedBlockers, ['selected', 'pinned', 'not-mounted', 'not-external-page', 'protected-view', 'loading', 'media-reported', 'form-activity', 'media-activity', 'pending-download'])
+  assert.deepEqual(report.observedBlockers, ['selected', 'pinned', 'not-mounted', 'not-external-page', 'protected-view', 'loading', 'media-reported', 'form-activity', 'media-activity', 'pending-download', 'pending-ai-work'])
   assert.equal(report.discardAllowed, false)
 })
 
@@ -85,5 +85,15 @@ test('pending download protects an otherwise idle tab and terminal state remains
   const ended = inspectTabLifecycle(activity, ordinary)
   assert.deepEqual(ended.observedBlockers, [])
   assert.ok(ended.unknownProtection.includes('download'))
+  assert.equal(ended.discardAllowed, false)
+})
+
+test('pending AI work protects otherwise idle tabs without assuming cross-renderer safety', () => {
+  const activity = { state: 'background', idleMs: 3600000 }
+  const pending = inspectTabLifecycle(activity, { ...ordinary, pendingAIWork: true })
+  assert.deepEqual(pending.observedBlockers, ['pending-ai-work'])
+  const ended = inspectTabLifecycle(activity, ordinary)
+  assert.deepEqual(ended.observedBlockers, [])
+  assert.ok(ended.unknownProtection.includes('ai-work'))
   assert.equal(ended.discardAllowed, false)
 })

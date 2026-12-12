@@ -1,4 +1,5 @@
 import { tick } from 'svelte'
+import { aiWork } from './aiWork'
 import { derived, get, writable, type Readable, type Writable } from 'svelte/store'
 
 import {
@@ -1191,79 +1192,81 @@ export class ContextService {
   }
 
   async preparePageTab(tab: TabItem) {
-    await tick()
-    const surfUrlMatch = tab.view.urlValue.match(/surf:\/\/resource\/([^\/]+)/)
-    if (surfUrlMatch) {
-      const resourceId = surfUrlMatch[1]
-      const resource = await this.resourceManager.getResource(resourceId)
-      if (resource) {
-        this.log.debug('Resource found for surf url', resourceId)
-        return resource
+    return aiWork.run(async () => {
+      await tick()
+      const surfUrlMatch = tab.view.urlValue.match(/surf:\/\/resource\/([^\/]+)/)
+      if (surfUrlMatch) {
+        const resourceId = surfUrlMatch[1]
+        const resource = await this.resourceManager.getResource(resourceId)
+        if (resource) {
+          this.log.debug('Resource found for surf url', resourceId)
+          return resource
+        }
+
+        return null
       }
 
-      return null
-    }
+      const isActivated = this.tabsManager.activatedTabsValue.includes(tab.id)
+      this.log.debug('Preparing tab for chat context', tab, isActivated)
+      if (!isActivated) {
+        this.log.debug('Tab not activated, activating first', tab.id)
+        this.tabsManager.activateTab(tab.id)
 
-    const isActivated = this.tabsManager.activatedTabsValue.includes(tab.id)
-    this.log.debug('Preparing tab for chat context', tab, isActivated)
-    if (!isActivated) {
-      this.log.debug('Tab not activated, activating first', tab.id)
-      this.tabsManager.activateTab(tab.id)
+        // give the tab some time to load
+        await wait(500)
 
-      // give the tab some time to load
-      await wait(500)
+        // const browserTab = this.tabsManager.browserTabsValue[tab.id]
+        if (!tab.view.webContents) {
+          this.log.error('no webcontents attached to view', tab.id)
+          throw Error(`no webcontents attached to view`)
+        }
 
-      // const browserTab = this.tabsManager.browserTabsValue[tab.id]
+        this.log.debug('Waiting for tab to become active', tab.id)
+        await tab.view.webContents.waitForAppDetection(3000)
+      }
+
       if (!tab.view.webContents) {
         this.log.error('no webcontents attached to view', tab.id)
         throw Error(`no webcontents attached to view`)
       }
 
-      this.log.debug('Waiting for tab to become active', tab.id)
-      await tab.view.webContents.waitForAppDetection(3000)
-    }
+      let tabResource = await this.getResourceFromTab(tab)
+      if (!tabResource) {
+        const useFreshWebview = checkIfYoutubeUrl(tab.view.urlValue)
 
-    if (!tab.view.webContents) {
-      this.log.error('no webcontents attached to view', tab.id)
-      throw Error(`no webcontents attached to view`)
-    }
+        this.log.debug('Bookmarking page for chat context', tab.id, 'fresh webview:', useFreshWebview)
 
-    let tabResource = await this.getResourceFromTab(tab)
-    if (!tabResource) {
-      const useFreshWebview = checkIfYoutubeUrl(tab.view.urlValue)
+        tabResource = await tab.view.bookmarkPage({
+          freshWebview: useFreshWebview,
+          createdForChat: true
+        })
+      } else {
+        this.log.debug('Existing resource found for tab, using it', tab.id, tabResource.id)
+        // const url =
+        //   tabResource.tags?.find((tag) => tag.name === ResourceTagsBuiltInKeys.CANONICAL_URL)
+        //     ?.value ??
+        //   tab.currentLocation ??
+        //   tab.initialLocation
 
-      this.log.debug('Bookmarking page for chat context', tab.id, 'fresh webview:', useFreshWebview)
+        // this.log.debug(
+        //   'Existing resource found for tab, updating with fresh content',
+        //   tab.id,
+        //   tabResource.id,
+        //   url
+        // )
 
-      tabResource = await tab.view.bookmarkPage({
-        freshWebview: useFreshWebview,
-        createdForChat: true
-      })
-    } else {
-      this.log.debug('Existing resource found for tab, using it', tab.id, tabResource.id)
-      // const url =
-      //   tabResource.tags?.find((tag) => tag.name === ResourceTagsBuiltInKeys.CANONICAL_URL)
-      //     ?.value ??
-      //   tab.currentLocation ??
-      //   tab.initialLocation
+        // tabResource = await browserTab.refreshResourceWithPage(tabResource, url, false)
+      }
 
-      // this.log.debug(
-      //   'Existing resource found for tab, updating with fresh content',
-      //   tab.id,
-      //   tabResource.id,
-      //   url
-      // )
+      if (!tabResource) {
+        this.log.error('Failed to bookmark page for chat context', tab.id)
+        throw Error(`Failed to bookmark page for chat context`)
+      }
 
-      // tabResource = await browserTab.refreshResourceWithPage(tabResource, url, false)
-    }
+      this.log.debug('Tab prepared for chat context', tab.id, tabResource)
 
-    if (!tabResource) {
-      this.log.error('Failed to bookmark page for chat context', tab.id)
-      throw Error(`Failed to bookmark page for chat context`)
-    }
-
-    this.log.debug('Tab prepared for chat context', tab.id, tabResource)
-
-    return tabResource
+      return tabResource
+    })
   }
 
   /**
