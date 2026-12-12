@@ -260,7 +260,8 @@ mod tests {
         store.batch_add(ids.clone(), &embeddings).unwrap();
         let query = vec![1.0, 0.1];
 
-        for keys in [vec![1, 8, 16, 32], ids.iter().copied().filter(|id| id % 2 == 0).collect()] {
+        let large_filter = ids.iter().copied().filter(|id| *id & 1 == 0).collect();
+        for keys in [vec![1, 8, 16, 32], large_filter] {
             for threshold in [None, Some(0.05)] {
                 let legacy = store
                     .index
