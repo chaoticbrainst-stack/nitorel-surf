@@ -59,6 +59,7 @@ import { KeyboardManager, useKeyboardManager } from '../shortcuts/index'
 import type { NewWindowRequest } from '../ipc/events'
 import type { ViewManager } from './viewManager.svelte'
 import { ViewLifetime } from './viewLifetime'
+import { NativeCreation } from './nativeCreation'
 import { PreviewCapture } from './previewCapture'
 import { BoundsDispatcher } from './boundsDispatcher'
 import {
@@ -1383,6 +1384,7 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
   private updatingResourcePromises = new Map<string, Promise<Resource>>()
   private preventUnmounting: boolean = false
   private readonly lifetime = new ViewLifetime()
+  private readonly nativeCreation = new NativeCreation<WebContents>()
   private formActivityObserved = false
   private mediaActivityObserved = false
 
@@ -1683,35 +1685,21 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
 
     this.log.debug('Creating WebContents with options:', options)
 
-    let webContentsId = this.webContents?.webContentsId
-    if (!this.webContents) {
-      // @ts-ignore
-      const result = await window.api.webContentsViewManagerAction(
-        WebContentsViewManagerActionType.CREATE,
-        options
-      )
-
-      webContentsId = this.lifetime.acceptCreated(result?.webContentsId, (id) => {
-        if (!id) return
-        // @ts-ignore
-        void window.api.webContentsViewAction(this.id, WebContentsViewActionType.DESTROY).catch(
-          (error: unknown) => this.log.warn('Failed to release late renderer:', error)
-        )
-      })
-    } else {
-      this.log.debug('View is already mounted, skipping creating view')
-      this.webContents.cleanup()
-    }
-
-    if (!webContentsId) {
-      this.log.error('Failed to create webContents:', options)
-      throw new Error('Failed to create webContents')
+    await this.ensureNativeContents(options, domElement)
+    if (this.isPermanentlyClosed || !this.webContents) {
+      throw new Error('View was closed during mount')
     }
 
     this.uiLocation.set(location)
 
-    const webContents = new WebContents(this, webContentsId, options, domElement)
-    this.webContents = webContents
+    // A prepared renderer may need a new wrapper for its actual DOM host.
+    // Never create another native renderer merely to bind a different host.
+    let webContents = this.webContents
+    if (webContents.wrapperElement !== domElement) {
+      webContents.cleanup()
+      webContents = new WebContents(this, webContents.webContentsId, options, domElement)
+      this.webContents = webContents
+    }
 
     this.webContents.notifyAboutMount(location)
     this.emit(WebContentsViewEmitterNames.MOUNTED, webContents)
@@ -1738,14 +1726,42 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
       ...opts
     } as WebContentsViewCreateOptions
 
-    // @ts-ignore
-    const { webContentsId } = await window.api.webContentsViewManagerAction(
-      WebContentsViewManagerActionType.CREATE,
-      options
-    )
+    await this.ensureNativeContents(options)
+  }
 
-    const webContents = new WebContents(this, webContentsId, options)
-    this.webContents = webContents
+  private ensureNativeContents(
+    options: WebContentsViewCreateOptions,
+    domElement?: HTMLElement
+  ): Promise<WebContents> {
+    return this.nativeCreation.run(async () => {
+      if (this.isPermanentlyClosed) throw new Error('Cannot create a closed view')
+      if (this.webContents) return this.webContents
+
+      // @ts-ignore
+      const result = await window.api.webContentsViewManagerAction(
+        WebContentsViewManagerActionType.CREATE,
+        options
+      )
+
+      const release = (id: number | undefined) => {
+        if (!id) return
+        // @ts-ignore
+        void window.api.webContentsViewAction(this.id, WebContentsViewActionType.DESTROY).catch(
+          (error: unknown) => this.log.warn('Failed to release native renderer:', error)
+        )
+      }
+      const id = this.lifetime.acceptCreated(result?.webContentsId, release)
+      if (!id) throw new Error('Failed to create webContents')
+
+      try {
+        const webContents = new WebContents(this, id, options, domElement)
+        this.webContents = webContents
+        return webContents
+      } catch (error) {
+        release(id)
+        throw error
+      }
+    })
   }
 
   async attachMounted(webContentsId: number, domElement?: HTMLElement) {
