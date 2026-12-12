@@ -1,42 +1,106 @@
 import { ElectronBlocker } from '@ghostery/adblocker-electron'
 import fetch from 'cross-fetch'
-import { session } from 'electron'
+import { app, session } from 'electron'
+import { readFile, rename, stat, writeFile } from 'fs/promises'
+import { join } from 'path'
 import { changeMenuItemLabel } from './appMenu'
 import { getUserConfig, updateUserConfigSettings } from './config'
 import { ipcSenders } from './ipcHandlers'
 import { getWebRequestManager } from './webRequestManager'
 import { isAdblockExempt } from './adblockAllowlist'
+import { useLogScope } from '@deta/utils'
+
+const log = useLogScope('Adblocker')
 
 let blocker: ElectronBlocker | null = null
 
 let removeBeforeRequest: (() => void) | null = null
 let removeHeadersReceived: (() => void) | null = null
 
-export async function setupAdblocker() {
-  // blocker = await ElectronBlocker.fromPrebuiltAdsOnly(fetch, {
-  //   path: join(app.getPath('userData'), 'adblocker.bin'),
-  //   read: fs.readFile,
-  //   write: fs.writeFile
-  // })
-  // TODO: caching might be the cause
-  blocker = await ElectronBlocker.fromPrebuiltAdsOnly(fetch)
+// Partitions that asked for the blocker before it finished loading.
+const pendingPartitions = new Set<string>()
 
+const CACHE_FILE = 'adblocker-engine.bin'
+const CACHE_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000
+
+const cachePath = () => join(app.getPath('userData'), CACHE_FILE)
+
+function configureBlocker(instance: ElectronBlocker) {
   // The DOM mutation observer sends an IPC round trip for every DOM change.
   // Streaming pages (AI chats) change the DOM constantly, which made the whole
   // browser sluggish. Network blocking and first-load cosmetics stay on.
-  blocker.onIsMutationObserverEnabled = async () => false
+  instance.onIsMutationObserverEnabled = async () => false
 
   // Cosmetic filters and scriptlets are injected through a preload, outside
   // webRequest, so the allowlist has to be applied here as well.
-  const injectCosmetics = blocker.onInjectCosmeticFilters
-  blocker.onInjectCosmeticFilters = async (event, url, msg) => {
+  const injectCosmetics = instance.onInjectCosmeticFilters
+  instance.onInjectCosmeticFilters = async (event, url, msg) => {
     if (isAdblockExempt(url)) return
     return injectCosmetics(event, url, msg)
   }
+  return instance
+}
+
+async function readCachedEngine(): Promise<{ engine: ElectronBlocker; stale: boolean } | null> {
+  try {
+    const [buffer, info] = await Promise.all([readFile(cachePath()), stat(cachePath())])
+    // Throws on a corrupt file or one written by another engine version.
+    const engine = ElectronBlocker.deserialize(new Uint8Array(buffer)) as ElectronBlocker
+    return { engine, stale: Date.now() - info.mtimeMs > CACHE_MAX_AGE_MS }
+  } catch {
+    return null
+  }
+}
+
+async function downloadEngine(): Promise<ElectronBlocker> {
+  const engine = await ElectronBlocker.fromPrebuiltAdsOnly(fetch)
+  try {
+    // Write to a temporary file first so a crash never leaves a half-written cache.
+    const tmp = `${cachePath()}.tmp`
+    await writeFile(tmp, engine.serialize())
+    await rename(tmp, cachePath())
+  } catch (err) {
+    log.warn('Could not write the adblocker cache:', err)
+  }
+  return engine
+}
+
+/*
+ * Used to download and parse the filter lists on every launch, and the main window was
+ * only created after that finished: startup waited on the network (much longer on a slow
+ * or offline connection). The parsed engine is now cached on disk and loaded in the
+ * background; the window opens right away. A stale cache is still used for this session
+ * and refreshed in the background for the next launch.
+ */
+export async function setupAdblocker() {
+  try {
+    const cached = await readCachedEngine()
+    if (cached) {
+      activateBlocker(cached.engine)
+      if (cached.stale) {
+        downloadEngine().catch((err) => log.warn('Adblocker list refresh failed:', err))
+      }
+      return
+    }
+
+    activateBlocker(await downloadEngine())
+  } catch (err) {
+    log.error('Failed to set up the adblocker:', err)
+  }
+}
+
+function activateBlocker(instance: ElectronBlocker) {
+  blocker = configureBlocker(instance)
+  const partitions = [...pendingPartitions]
+  pendingPartitions.clear()
+  partitions.forEach((partition) => initAdblocker(partition))
 }
 
 export function initAdblocker(partition: string) {
-  if (!blocker) return
+  if (!blocker) {
+    pendingPartitions.add(partition)
+    return
+  }
 
   // Get initial state
   const config = getUserConfig()
@@ -46,7 +110,14 @@ export function initAdblocker(partition: string) {
 }
 
 export function setAdblockerState(partition: string, state: boolean): void {
-  if (!blocker) return
+  if (!blocker) {
+    // Still loading: store the choice, initAdblocker applies it once the engine is ready.
+    pendingPartitions.add(partition)
+    updateUserConfigSettings({ adblockerEnabled: state })
+    ipcSenders.adBlockChanged(partition, state)
+    changeMenuItemLabel('adblocker', state ? 'Disable Adblocker' : 'Enable Adblocker')
+    return
+  }
 
   const webRequestManager = getWebRequestManager()
   const targetSession = session.fromPartition(partition)
@@ -97,7 +168,8 @@ export function setAdblockerState(partition: string, state: boolean): void {
 }
 
 export function getAdblockerState(partition: string): boolean {
-  if (!blocker) return false
+  // While the engine loads, report the stored choice so the UI does not flip to "off".
+  if (!blocker) return getUserConfig().settings.adblockerEnabled ?? false
   const isEnabled = blocker.isBlockingEnabled(session.fromPartition(partition))
 
   const config = getUserConfig()
