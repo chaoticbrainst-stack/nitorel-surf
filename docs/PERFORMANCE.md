@@ -361,3 +361,44 @@ preload transitions are not guaranteed to survive. Native recreate across
 preload types and full Electron event ordering need separate validation.
 Automatic suspension remains disabled. Record actual PSS and resume
 latency before enabling it.
+
+## Repeatable performance comparison (read-only)
+
+Do not use the legacy bench.sh against a real profile: it launches browser
+instances with the default session and kills the launched process group.
+The full browser backend also has name-based process cleanup during startup.
+Do not launch multiple Surf builds concurrently, migrate a live profile, or
+reuse production authentication and browsing data for a benchmark.
+
+Use a dedicated disposable test profile, the same machine, fixture URLs,
+tab counts, display resolution, Wayland configuration and settled warm-up.
+Run each browser/build separately, with equivalent extensions and caching
+conditions. Select and verify its main process PID from the local system
+monitor. The collector never starts, stops or changes the measured browser.
+
+```bash
+# Replace PID and BUILD with verified main-process PID and commit/version.
+node scripts/omarchy/benchmark.mjs collect PID surf idle-1 BUILD 3 5 > surf-idle-1.json
+node scripts/omarchy/benchmark.mjs collect PID ardia idle-1 BUILD 3 5 > ardia-idle-1.json
+node scripts/omarchy/benchmark.mjs compare ardia-idle-1.json surf-idle-1.json
+```
+
+Repeat for idle-5, idle-10, active-5, active-10, pdf, after-close,
+backend-idle and backend-active where applicable. Compare Memory Saver off/on
+using distinct build labels. Do not compare unlike workloads. Collect three
+to ten samples, one to sixty seconds each. A series reports medians only
+for metrics with complete sample coverage; CPU additionally rejects known
+process churn. A null median or percentage means insufficient evidence.
+The comparison checks matching scenario, sample count/duration and selected
+environment fields; it cannot independently prove equivalent workloads,
+profiles or hardware. Negative percentage change means lower consumption.
+No short-lived processes between snapshots, detached children, GPU
+allocation or peak memory are fully measured. PSS is preferred over RSS.
+
+The passive collector does not measure launch, page-load, or input-to-frame
+latency. Record these separately with repeatable instrumented local fixtures,
+including first launch, first new tab and tab switch, not internet timing
+alone. Real-device measurements are required before declaring the performance
+phase complete. Keep automatic tab discard disabled until lifecycle and
+protection gates pass. The tests include synthetic reports; a smoke run
+against a disposable Linux process is not a browser benchmark.
