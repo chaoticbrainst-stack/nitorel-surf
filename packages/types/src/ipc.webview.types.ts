@@ -37,6 +37,7 @@ export enum WebViewEventSendNames {
   KeyUp = 'key_up',
   KeyDown = 'key_down',
   MouseClick = 'mouse_click',
+  FormActivity = 'form_activity',
   DetectedApp = 'detected_app',
   DetectedResource = 'detected_resource',
   ActionOutput = 'action_output',
@@ -198,6 +199,7 @@ export type WebViewSendEvents = {
   [WebViewEventSendNames.KeyUp]: WebViewEventKeyUp
   [WebViewEventSendNames.KeyDown]: WebViewEventKeyDown
   [WebViewEventSendNames.MouseClick]: WebViewEventMouseClick
+  [WebViewEventSendNames.FormActivity]: true
   [WebViewEventSendNames.DetectedApp]: DetectedWebApp
   [WebViewEventSendNames.DetectedResource]: DetectedResource | null
   [WebViewEventSendNames.ActionOutput]: WebViewEventActionOutput

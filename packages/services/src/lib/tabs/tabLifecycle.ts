@@ -41,6 +41,7 @@ export type TabProtection = {
   protectedView: boolean
   loading: boolean
   mediaReported: boolean
+  formActivityObserved: boolean
 }
 
 /** Diagnostic only. Missing safety signals must never authorize discarding. */
@@ -53,6 +54,7 @@ export function inspectTabLifecycle(activity: TabActivity, protection: TabProtec
   if (protection.protectedView) reasons.push('protected-view')
   if (protection.loading) reasons.push('loading')
   if (protection.mediaReported) reasons.push('media-reported')
+  if (protection.formActivityObserved) reasons.push('form-activity')
   return {
     ...activity,
     observedBlockers: reasons,

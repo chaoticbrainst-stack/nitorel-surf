@@ -827,7 +827,8 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
             this.viewManager.activeViewIdValue === view.id ||
             this.viewManager.shouldHideViewsValue || protectedIds.has(view.id),
           loading: view.isLoadingValue,
-          mediaReported: view.isMediaPlayingValue
+          mediaReported: view.isMediaPlayingValue,
+          formActivityObserved: view.hasObservedFormActivity
         })
       }
     })

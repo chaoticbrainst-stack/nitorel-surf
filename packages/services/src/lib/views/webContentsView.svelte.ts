@@ -407,6 +407,11 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
     const eventType = event.args[0] as keyof WebViewSendEvents
     const eventData = event.args[1] as WebViewSendEvents[keyof WebViewSendEvents]
 
+    if (eventType === WebViewEventSendNames.FormActivity) {
+      if (eventData === true) this.view.markFormActivity()
+      return
+    }
+
     if (eventType === WebViewEventSendNames.KeyDown) {
       this.handleKeyDown(eventData as WebViewSendEvents[WebViewEventSendNames.KeyDown])
       return
@@ -1376,6 +1381,16 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
   private updatingResourcePromises = new Map<string, Promise<Resource>>()
   private preventUnmounting: boolean = false
   private readonly lifetime = new ViewLifetime()
+  private formActivityObserved = false
+
+  // Sticky for this logical view, including navigation and wrapper replacement.
+  get hasObservedFormActivity(): boolean {
+    return this.formActivityObserved
+  }
+
+  markFormActivity(): void {
+    this.formActivityObserved = true
+  }
 
   get isPermanentlyClosed(): boolean {
     return this.lifetime.isClosed

@@ -23,6 +23,7 @@ import { isInternalViewerURL, normalizeURL } from '@deta/utils/formatting'
 import { htmlToMarkdown } from '@deta/utils/formatting'
 import { setupChromeWebStoreApi } from './helpers/chrome-web-store'
 import { indexCitationTexts } from './helpers/citationIndex'
+import { observeFormActivity } from './helpers/formActivity'
 
 const PDFViewerEntryPoint =
   process.argv.find((arg) => arg.startsWith('--pdf-viewer-entry-point='))?.split('=')[1] || ''
@@ -274,6 +275,11 @@ async function handleReuqestExitPictureInPicture() {
     console.error('Could not exit pip: ', e)
   }
 }
+
+// Report only the first trusted edit; never read or transmit form content.
+observeFormActivity(window, () => {
+  ipcRenderer.send('webview-page-event', WebViewEventSendNames.FormActivity, true)
+})
 
 window.addEventListener('DOMContentLoaded', async (_) => {
   // When a text is selected and the user starts typing again, disable the handle again
