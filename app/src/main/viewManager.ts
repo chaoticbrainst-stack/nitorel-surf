@@ -509,6 +509,12 @@ export class WCViewManager extends EventEmitterBase<WCViewManagerEvents> {
 
   async createView(opts: WebContentsViewCreateOptions) {
     try {
+      // A duplicate logical ID must never orphan the existing native view.
+      if (opts.id && this.views.has(opts.id)) {
+        log.warn('[main] Rejecting duplicate native view creation for id:', opts.id)
+        return null
+      }
+
       const { navigationHistory, ...logOptions } = opts
 
       const currentEntry =
