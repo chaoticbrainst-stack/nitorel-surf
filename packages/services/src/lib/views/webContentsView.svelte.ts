@@ -349,6 +349,8 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
   }
 
   private handleWebviewMediaPlaybackChanged(state: boolean) {
+    // Playback evidence is independent of audibility, including muted media.
+    if (state) this.view.markMediaActivity()
     this.isCurrentlyAudible().then((v) => {
       if (state && !v) return
       this.view.isMediaPlaying.set(state)
@@ -1382,6 +1384,7 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
   private preventUnmounting: boolean = false
   private readonly lifetime = new ViewLifetime()
   private formActivityObserved = false
+  private mediaActivityObserved = false
 
   // Sticky for this logical view, including navigation and wrapper replacement.
   get hasObservedFormActivity(): boolean {
@@ -1390,6 +1393,15 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
 
   markFormActivity(): void {
     this.formActivityObserved = true
+  }
+
+  // A pause event is not proof that all media or session state is safe.
+  get hasObservedMediaActivity(): boolean {
+    return this.mediaActivityObserved
+  }
+
+  markMediaActivity(): void {
+    this.mediaActivityObserved = true
   }
 
   get isPermanentlyClosed(): boolean {
