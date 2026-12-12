@@ -4,6 +4,7 @@ import type { ElectronBlocker } from '@ghostery/adblocker-electron'
 import { app, session } from 'electron'
 import { readFile, rename, stat, writeFile } from 'fs/promises'
 import { join } from 'path'
+import { Worker } from 'worker_threads'
 import { changeMenuItemLabel } from './appMenu'
 import { getUserConfig, updateUserConfigSettings } from './config'
 import { ipcSenders } from './ipcHandlers'
@@ -23,6 +24,8 @@ const pendingPartitions = new Set<string>()
 
 const CACHE_FILE = 'adblocker-engine.bin'
 const CACHE_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000
+// A stale cache is refreshed after startup has settled, not while the window is opening.
+const REFRESH_DELAY_MS = 60 * 1000
 
 const cachePath = () => join(app.getPath('userData'), CACHE_FILE)
 
@@ -54,21 +57,42 @@ async function readCachedEngine(): Promise<{ engine: ElectronBlocker; stale: boo
   }
 }
 
-async function downloadEngine(): Promise<ElectronBlocker> {
-  const [{ ElectronBlocker }, { default: fetch }] = await Promise.all([
-    import('@ghostery/adblocker-electron'),
-    import('cross-fetch')
-  ])
-  const engine = await ElectronBlocker.fromPrebuiltAdsOnly(fetch)
+function buildEngineInWorker(): Promise<Uint8Array> {
+  return new Promise((resolve, reject) => {
+    // NOTE: the path is relative to how main is configured in electron.vite.config.ts
+    const workerPath = app.isPackaged
+      ? join(process.resourcesPath, 'app.asar.unpacked', 'out', 'main', 'adblockEngine.js')
+      : join(__dirname, 'adblockEngine.js')
+    const worker = new Worker(workerPath)
+    worker.once('message', (msg: { data?: Uint8Array; error?: string }) => {
+      if (msg.data) resolve(msg.data)
+      else reject(new Error(msg.error ?? 'adblock worker failed'))
+      void worker.terminate()
+    })
+    worker.once('error', reject)
+    worker.once('exit', (code) => {
+      if (code !== 0) reject(new Error(`adblock worker exited with code ${code}`))
+    })
+  })
+}
+
+async function refreshCache(): Promise<Uint8Array> {
+  const data = await buildEngineInWorker()
   try {
     // Write to a temporary file first so a crash never leaves a half-written cache.
     const tmp = `${cachePath()}.tmp`
-    await writeFile(tmp, engine.serialize())
+    await writeFile(tmp, data)
     await rename(tmp, cachePath())
   } catch (err) {
     log.warn('Could not write the adblocker cache:', err)
   }
-  return engine
+  return data
+}
+
+async function downloadEngine(): Promise<ElectronBlocker> {
+  const data = await refreshCache()
+  const { ElectronBlocker } = await import('@ghostery/adblocker-electron')
+  return ElectronBlocker.deserialize(data) as ElectronBlocker
 }
 
 /*
@@ -84,7 +108,9 @@ export async function setupAdblocker() {
     if (cached) {
       activateBlocker(cached.engine)
       if (cached.stale) {
-        downloadEngine().catch((err) => log.warn('Adblocker list refresh failed:', err))
+        setTimeout(() => {
+          refreshCache().catch((err) => log.warn('Adblocker list refresh failed:', err))
+        }, REFRESH_DELAY_MS).unref()
       }
       return
     }
