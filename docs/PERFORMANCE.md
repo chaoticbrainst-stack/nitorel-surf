@@ -330,3 +330,34 @@ and renderer counts in a disposable Omarchy profile. The isolated
 generation tests do not verify actual Electron destruction, attachMounted
 handoff, complete session restoration, or protection coverage. Record peak
 and settled PSS plus remount latency before enabling discard.
+
+
+### Navigation session restoration contract
+
+Ordinary native creation validates the stored history array and active index
+before choosing a preload or initial URL. Valid histories retain entry
+order, active position and opaque Electron navigation-entry fields.
+Missing or invalid history falls back to the explicitly stored URL,
+without guessing another entry. History restoration starts after the main
+process event handlers are registered, without blocking CREATE on network
+loading. Native restore failures are logged; a rejected valid restore
+does not silently launch a second navigation.
+
+Main-frame navigation events request current history even when the URL
+string has not changed or navigation was programmatic. Only the newest
+valid reply from the current live renderer wrapper updates the stored
+history; cleanup invalidates outstanding reads. The existing persistent
+partition selection remains unchanged.
+
+Reference: https://www.electronjs.org/docs/latest/api/navigation-history
+
+Validate back/forward restoration (including repeated URLs and same-page
+history), malformed persisted index, offline restore, rapid navigation,
+preload selection and repeated renderer recreation in a disposable
+Omarchy profile. This is navigation restoration hardening, not a full
+session restore engine: cookies follow the existing partition, but
+in-memory JavaScript state, unsaved form state, scroll, media and cross-
+preload transitions are not guaranteed to survive. Native recreate across
+preload types and full Electron event ordering need separate validation.
+Automatic suspension remains disabled. Record actual PSS and resume
+latency before enabling it.

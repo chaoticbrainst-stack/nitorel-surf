@@ -60,6 +60,7 @@ import type { NewWindowRequest } from '../ipc/events'
 import type { ViewManager } from './viewManager.svelte'
 import { ViewLifetime } from './viewLifetime'
 import { NativeCreation } from './nativeCreation'
+import { NavigationReads, validNavigationSnapshot } from './navigationRestore'
 import { PreviewCapture } from './previewCapture'
 import { BoundsDispatcher } from './boundsDispatcher'
 import {
@@ -99,6 +100,7 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
   private _lastReceivedFavicons: string[] = []
   private _programmaticNavigation = false
   private destroyPromise: Promise<void> | undefined
+  private readonly navigationReads = new NavigationReads()
   private readonly previewCapture = new PreviewCapture()
   private readonly boundsDispatcher = new BoundsDispatcher(
     (bounds) => this.saveBounds(bounds),
@@ -291,6 +293,7 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
   }
   private handleDidNavigate(event: WebContentsViewEvents[WebContentsViewEventType.DID_NAVIGATE]) {
     const newUrl = event.url
+    void this.persistNavigationHistory()
     this.log.debug('did navigate', newUrl)
 
     if (this.view.urlValue === newUrl) {
@@ -305,6 +308,7 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
     event: WebContentsViewEvents[WebContentsViewEventType.DID_NAVIGATE_IN_PAGE]
   ) {
     if (!event.isMainFrame) return
+    void this.persistNavigationHistory()
 
     if (this.view.urlValue === event.url) {
       return
@@ -345,7 +349,6 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
       return
     }
 
-    this.persistNavigationHistory()
     this.addHistoryEntry(newUrl)
     this.handleLocationChange()
   }
@@ -652,10 +655,17 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
   }
 
   private async persistNavigationHistory() {
-    const result = await this.getNavigationHistory()
-
-    this.view.navigationHistory.set(result.entries)
-    this.view.navigationHistoryIndex.set(result.index)
+    const isCurrent = this.navigationReads.begin()
+    try {
+      const result = await this.getNavigationHistory()
+      if (!isCurrent() || this.view.webContents !== this || this.view.isPermanentlyClosed) return
+      const snapshot = validNavigationSnapshot(result?.entries, result?.index)
+      if (!snapshot) return
+      this.view.navigationHistory.set(snapshot.entries)
+      this.view.navigationHistoryIndex.set(snapshot.index)
+    } catch (error) {
+      this.log.warn('Failed to read navigation history:', error)
+    }
   }
 
   private async saveBounds(bounds: Electron.Rectangle) {
@@ -1329,6 +1339,7 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
   }
 
   cleanup() {
+    this.navigationReads.dispose()
     this.previewCapture.dispose()
     this.boundsDispatcher.dispose()
     // Clean up subscription handlers
