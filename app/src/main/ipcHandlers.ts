@@ -12,7 +12,8 @@ import {
   SFFSResource,
   UserSettings
 } from '@deta/types'
-import { getPlatform, isPathSafe, isDefaultBrowser } from './utils'
+import { getPlatform, isDefaultBrowser } from './utils'
+import { resolveContainedFile } from './pathPolicy'
 import { updateTabOrientationMenuItem } from './appMenu'
 import { createSettingsWindow, getSettingsWindow } from './settingsWindow'
 
@@ -88,11 +89,12 @@ function setupIpcHandlers(backendRootPath: string) {
 
     try {
       const base_path = path.join(app.getPath('userData'), 'sffs_backend', 'resources')
-      const resource_path = path.join(base_path, resourceId)
-      if (!isPathSafe(base_path, resource_path)) return null
+      const resource_path = await resolveContainedFile(base_path, path.join(base_path, resourceId))
+      if (!resource_path) return null
       fileHandle = await fs.open(resource_path, 'r')
 
       const stats = await fileHandle.stat()
+      if (!stats.isFile()) return null
       const buffer = Buffer.alloc(stats.size)
       await fileHandle.read(buffer, 0, stats.size, 0)
 

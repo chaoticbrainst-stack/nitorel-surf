@@ -72,9 +72,7 @@ export const getPlatform = () => {
   return 'linux'
 }
 
-export const isPathSafe = (basePath: string, filePath: string): boolean => {
-  return path.resolve(basePath, filePath).startsWith(path.resolve(basePath))
-}
+export { isPathSafe } from './pathPolicy'
 
 export { normalizeElectronUserAgent } from './userAgent'
 
