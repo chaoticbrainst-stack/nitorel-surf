@@ -19,6 +19,10 @@ export const ADBLOCK_ALLOWLIST = [
   'chat.deepseek.com',
   'grok.com',
   'x.ai',
+  // X sign-in and its static resources must not be broken by filter lists.
+  'x.com',
+  'twitter.com',
+  'twimg.com',
   'chat.mistral.ai',
   'poe.com'
 ]
