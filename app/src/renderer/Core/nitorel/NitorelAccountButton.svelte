@@ -10,6 +10,37 @@
 
   let avatar = $state<HTMLButtonElement>()
   let busy = $state(false)
+  let clipState = $state<'idle' | 'busy' | 'ok' | 'fail'>('idle')
+  let clipNote = $state('')
+  let clipReset: ReturnType<typeof setTimeout> | undefined
+
+  type ClipOutcome = {
+    ok: boolean
+    title: string
+    results: { target: string; ok: boolean; text: string }[]
+  }
+  const clipApi = () =>
+    window.api as unknown as {
+      nitorelClip: () => Promise<ClipOutcome>
+      openSettings: (tab?: string) => void
+    }
+
+  /** "Marks'a ekle": the main process clips the active tab with Defuddle and saves .md files. */
+  const clip = async () => {
+    if (clipState === 'busy') return
+    clearTimeout(clipReset)
+    clipState = 'busy'
+    clipNote = 'Sayfa okunuyor…'
+    try {
+      const outcome = await clipApi().nitorelClip()
+      clipState = outcome.ok ? 'ok' : 'fail'
+      clipNote = outcome.results.map((r) => `${r.ok ? '✓' : '✗'} ${r.text}`).join('\n')
+    } catch (err) {
+      clipState = 'fail'
+      clipNote = String(err)
+    }
+    clipReset = setTimeout(() => (clipState = 'idle'), 2500)
+  }
   let tick = $state(Date.now())
 
   $effect(() => {
@@ -21,7 +52,10 @@
   const initials = $derived.by(() => {
     if (!account.signedIn) return ''
     const source = account.name || account.email.split('@')[0] || '?'
-    const parts = source.trim().split(/[\s._-]+/).filter(Boolean)
+    const parts = source
+      .trim()
+      .split(/[\s._-]+/)
+      .filter(Boolean)
     return ((parts[0]?.[0] ?? '?') + (parts[1]?.[0] ?? '')).toLocaleUpperCase('tr')
   })
 
@@ -72,6 +106,13 @@
       { type: 'separator' },
       {
         type: 'action',
+        text: "Sayfayı Marks'a ekle (.md)",
+        icon: 'bookmark',
+        disabled: clipState === 'busy',
+        action: () => clip()
+      },
+      {
+        type: 'action',
         text: 'Notları şimdi senkronla',
         icon: 'reload',
         disabled: sync.status === 'syncing',
@@ -92,6 +133,12 @@
         text: "Nitorel Profil'i aç",
         icon: 'arrow.up.right',
         action: () => window.api.openURL(PROFILE, true)
+      },
+      {
+        type: 'action',
+        text: 'Nitorel ayarları',
+        icon: 'settings',
+        action: () => clipApi().openSettings('nitorel')
       },
       { type: 'separator' },
       { type: 'action', kind: 'danger', text: 'Çıkış yap', action: () => sync.signOut() }
@@ -115,6 +162,46 @@
 </script>
 
 <div class="nitorel-account">
+  <button
+    class="clip"
+    data-state={clipState}
+    disabled={clipState === 'busy'}
+    title={clipState === 'idle'
+      ? "Sayfayı Marks'a ekle: ana içerik Markdown (.md) olarak kaydedilir (Ctrl+Shift+M)"
+      : clipNote}
+    aria-label="Sayfayı Marks'a ekle"
+    onclick={clip}
+  >
+    <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+      {#if clipState === 'ok'}
+        <path
+          d="M3 8.5l3 3 7-7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      {:else}
+        <path
+          d="M4 2.5h8v11l-4-2.8-4 2.8z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+        />
+      {/if}
+    </svg>
+    <span>
+      {clipState === 'busy'
+        ? 'Kırpılıyor…'
+        : clipState === 'ok'
+          ? 'Eklendi'
+          : clipState === 'fail'
+            ? 'Eklenemedi'
+            : "Marks'a ekle"}
+    </span>
+  </button>
   {#if account.signedIn}
     {#if badge}
       <button
@@ -176,6 +263,46 @@
     &.open {
       transform: translateY(-1px);
       box-shadow: 0 2px 0 var(--nt-ink, #1b1712);
+    }
+  }
+
+  .clip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px 3px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 650;
+    white-space: nowrap;
+    color: var(--nt-ink, #1b1712);
+    background: var(--nt-paper, #fbf6ec);
+    border: 1.5px solid var(--nt-ink, #1b1712);
+    transition:
+      transform 120ms ease-out,
+      background-color 120ms ease-out;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: var(--nt-peach, #f2c48d);
+      box-shadow: 0 2px 0 var(--nt-ink, #1b1712);
+    }
+    &:disabled {
+      cursor: progress;
+      opacity: 0.75;
+    }
+    &[data-state='busy'] svg {
+      animation: nitorel-pulse 1s ease-in-out infinite;
+    }
+    &[data-state='ok'] {
+      color: #2f6a3d;
+      background: light-dark(#e3f1e6, rgba(95, 154, 110, 0.18));
+      border-color: #2f6a3d;
+    }
+    &[data-state='fail'] {
+      color: light-dark(#8a5a00, #f3cf7a);
+      background: light-dark(#fff3d6, rgba(243, 207, 122, 0.14));
+      border-color: currentColor;
     }
   }
 

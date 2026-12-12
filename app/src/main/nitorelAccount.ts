@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'crypto'
 import { promises as fs } from 'fs'
 import path from 'path'
 import { useLogScope } from '@deta/utils'
-import { isSurfVaultPath } from './nitorelVaultPath'
+import { isMarksVaultPath, isSurfVaultPath } from './nitorelVaultPath'
 
 /*
  * Nitorel account in Nitorel Surf: one sign-in for the browser and for Surf's own features.
@@ -352,4 +352,32 @@ export async function syncRequest(req: SyncRequest): Promise<SyncResponse> {
     return { status: res.status, etag: res.headers.get('etag'), body }
   }
   return { status: 401, etag: null, body: '' }
+}
+
+/**
+ * Writes one web clip to the vault's `Marks/` folder (main process only; renderers never get this
+ * path). Never overwrites: `If-None-Match: *`, so an existing file answers 412.
+ */
+export async function putMarksVaultFile(vaultPath: string, body: string): Promise<number> {
+  if (!isMarksVaultPath(vaultPath) || Buffer.byteLength(body) > MAX_FILE_BYTES) {
+    throw new Error('bad clip path or size')
+  }
+  const url = new URL(`${SYNC_BASE}/api/sync/file`)
+  url.searchParams.set('path', vaultPath)
+  for (const force of [false, true]) {
+    const token = await accessToken(force)
+    if (!token) return 401
+    const res = await request(url.toString(), {
+      method: 'PUT',
+      headers: {
+        'content-type': 'text/markdown; charset=utf-8',
+        'if-none-match': '*',
+        authorization: `Bearer ${token}`
+      },
+      body
+    })
+    if (res.status === 401 && !force) continue
+    return res.status
+  }
+  return 401
 }

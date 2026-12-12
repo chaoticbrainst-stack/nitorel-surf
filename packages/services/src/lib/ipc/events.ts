@@ -136,15 +136,44 @@ export interface NitorelSync extends IPCEvent {
   output: { status: number; etag: string | null; body: string }
 }
 
-export type NitorelCaptureTarget = 'dump' | 'marks' | 'day'
+export interface NitorelClipperSettings {
+  marks: boolean
+  vault: boolean
+  local: boolean
+  localFolder: string
+  frontmatter: boolean
+  tags: string
+}
 
-export type NitorelCaptureResult =
-  | { ok: true; status: 'saved' | 'duplicate' }
-  | { ok: false; reason: 'signed-out' | 'failed'; detail?: string }
+export interface NitorelClipOutcome {
+  ok: boolean
+  title: string
+  results: { target: 'marks' | 'vault' | 'local'; ok: boolean; text: string }[]
+}
 
-export interface NitorelCapture extends IPCEvent {
-  payload: { target: NitorelCaptureTarget; text: string }
-  output: NitorelCaptureResult
+export interface NitorelClip extends IPCEvent {
+  payload: void
+  output: NitorelClipOutcome
+}
+
+export interface NitorelClipperSettingsGet extends IPCEvent {
+  payload: void
+  output: NitorelClipperSettings
+}
+
+export interface NitorelClipperSettingsSet extends IPCEvent {
+  payload: Partial<NitorelClipperSettings>
+  output: NitorelClipperSettings
+}
+
+export interface NitorelClipPickFolder extends IPCEvent {
+  payload: void
+  output: NitorelClipperSettings
+}
+
+export interface NitorelClipOpenFolder extends IPCEvent {
+  payload: void
+  output: void
 }
 
 export type SpaceBasicData = {
@@ -244,8 +273,19 @@ const IPC_EVENTS = ipcService.registerEvents({
   nitorelSignIn: ipcService.addEventWithReturn<NitorelSignIn>('nitorel-sign-in'),
   nitorelSignOut: ipcService.addEventWithReturn<NitorelSignOut>('nitorel-sign-out'),
   nitorelSync: ipcService.addEventWithReturn<NitorelSync>('nitorel-sync'),
-  nitorelCapture: ipcService.addEventWithReturn<NitorelCapture>('nitorel-capture'),
-  nitorelOpenApp: ipcService.addEvent<NitorelCaptureTarget>('nitorel-open-app'),
+  nitorelClip: ipcService.addEventWithReturn<NitorelClip>('nitorel-clip'),
+  nitorelClipperSettingsGet: ipcService.addEventWithReturn<NitorelClipperSettingsGet>(
+    'nitorel-clipper-settings-get'
+  ),
+  nitorelClipperSettingsSet: ipcService.addEventWithReturn<NitorelClipperSettingsSet>(
+    'nitorel-clipper-settings-set'
+  ),
+  nitorelClipPickFolder: ipcService.addEventWithReturn<NitorelClipPickFolder>(
+    'nitorel-clip-pick-folder'
+  ),
+  nitorelClipOpenFolder: ipcService.addEventWithReturn<NitorelClipOpenFolder>(
+    'nitorel-clip-open-folder'
+  ),
   showOpenDialog: ipcService.addEventWithReturn<ShowOpenDialog>('show-open-dialog'),
 
   // WebContentsView events
