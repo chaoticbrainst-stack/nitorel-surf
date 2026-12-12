@@ -1,3 +1,5 @@
+import { runBeforeRequestPolicy } from './requestPolicy'
+
 let webRequestManager: WebRequestManager | null = null
 
 export function getWebRequestManager(): WebRequestManager {
@@ -36,14 +38,7 @@ class WebRequestManager {
       const handlers = this.beforeRequest.get(session)!
       if (handlers.length === 0) return callback({})
 
-      let response = {}
-      for (const handler of handlers) {
-        handler(details, (res) => {
-          response = { ...response, ...res }
-          if (res.cancel || res.redirectURL) return
-        })
-      }
-      callback(response)
+      void runBeforeRequestPolicy(details, handlers.slice()).then(callback, () => callback({ cancel: true }))
     })
 
     session.webRequest.onBeforeSendHeaders((details, callback) => {
