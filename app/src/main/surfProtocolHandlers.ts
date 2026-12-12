@@ -1,5 +1,6 @@
 import { app, net } from 'electron'
 import { isPathSafe, getContentType } from './utils'
+import { resolveContainedFile } from './pathPolicy'
 import path, { join } from 'path'
 import { stat, mkdir, rename } from 'fs/promises'
 import { Worker } from 'worker_threads'
@@ -377,16 +378,10 @@ export const handleSurfFileRequest = async (req: GlobalRequest) => {
 
 const fetchFilePath = async (base: string, filePath: string) => {
   try {
-    if (!isPathSafe(base, filePath)) {
-      return {
-        response: new Response('Forbidden', { status: 403 }),
-        filePath,
-        base
-      }
-    }
-
-    const response = await net.fetch(`file://${filePath}`)
-    return { response, filePath, base }
+    const safePath = await resolveContainedFile(base, filePath)
+    if (!safePath) return null
+    const response = await net.fetch(pathToFileURL(safePath).href)
+    return { response, filePath: safePath, base }
   } catch (error) {
     return null
   }
