@@ -5,6 +5,7 @@
 #   ./scripts/omarchy/install.sh            build + install
 #   ./scripts/omarchy/install.sh --no-build install the last build again
 #   ./scripts/omarchy/install.sh --default  also make it the default browser
+#   ./scripts/omarchy/install.sh --no-prefetch  skip the login prefetch service
 set -euo pipefail
 
 APP_ID="nitorel-surf"
@@ -15,16 +16,20 @@ BIN_DIR="$HOME/.local/bin"
 APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/512x512/apps"
 FLAGS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/$APP_ID-flags.conf"
+UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+PREFETCH_UNIT="$APP_ID-prefetch.service"
 
 source "$REPO_DIR/scripts/omarchy/replace-install.sh"
 
 DO_BUILD=1
 MAKE_DEFAULT=0
+DO_PREFETCH=1
 for arg in "$@"; do
   case "$arg" in
     --no-build) DO_BUILD=0 ;;
     --default) MAKE_DEFAULT=1 ;;
-    -h|--help) sed -n 2,8p "$0"; exit 0 ;;
+    --no-prefetch) DO_PREFETCH=0 ;;
+    -h|--help) sed -n 2,9p "$0"; exit 0 ;;
     *) echo "Bilinmeyen seçenek: $arg" >&2; exit 2 ;;
   esac
 done
@@ -171,8 +176,41 @@ EOF
     xdg-mime default "$APP_ID.desktop" x-scheme-handler/http x-scheme-handler/https text/html
   fi
 
+  if (( DO_PREFETCH )); then install_prefetch; fi
+
   case ":$PATH:" in *":$BIN_DIR:"*) ;; *) say "Not: $BIN_DIR PATH'te değil." ;; esac
   say "Hazır. Başlat: Super+Space → \"$APP_NAME\"  veya  $APP_ID"
+}
+
+# ---------------------------------------------------------------- prefetch
+# The first launch after a reboot read everything from disk (5.2 s instead of 1.4 s on
+# Omarchy). A user service reads the files into the page cache at login, at idle priority.
+install_prefetch() {
+  command -v systemctl >/dev/null || { say "systemctl yok, ön yükleme servisi atlandı."; return; }
+  say "Açılış hızlandırıcı servis kuruluyor ($PREFETCH_UNIT)"
+  install -m 755 "$REPO_DIR/scripts/omarchy/prefetch.sh" "$BIN_DIR/$APP_ID-prefetch"
+  mkdir -p "$UNIT_DIR"
+  cat >"$UNIT_DIR/$PREFETCH_UNIT" <<UNIT
+[Unit]
+Description=Nitorel Surf: dosyaları oturum açılınca belleğe al (ilk açılışı hızlandırır)
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sleep 10
+ExecStart=$BIN_DIR/$APP_ID-prefetch
+Nice=19
+IOSchedulingClass=idle
+CPUSchedulingPolicy=idle
+
+[Install]
+WantedBy=default.target
+UNIT
+  if systemctl --user daemon-reload 2>/dev/null && systemctl --user enable "$PREFETCH_UNIT" >/dev/null 2>&1; then
+    # Warm the cache for this session too.
+    systemctl --user start --no-block "$PREFETCH_UNIT" 2>/dev/null || true
+  else
+    say "Not: systemd kullanıcı servisi etkinleştirilemedi; $BIN_DIR/$APP_ID-prefetch elle çalıştırılabilir."
+  fi
 }
 
 if (( DO_BUILD )); then
