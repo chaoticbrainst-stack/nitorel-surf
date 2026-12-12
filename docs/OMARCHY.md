@@ -1,9 +1,28 @@
 # Nitorel Surf: Omarchy (Arch + Hyprland) kurulumu
 
-Nitorel Surf, Nitorel ile entegre PKM tarayıcısıdır. Bu sayfa Omarchy'de
-kaynaktan derleyip kullanıcıya kurmayı anlatır.
+Nitorel Surf, Nitorel ile entegre PKM tarayıcısıdır. Önerilen yol imzalı Pacman
+paketidir; kaynaktan kurulum geliştirme içindir.
 
-## Kurulum
+## İmzalı paket (önerilen)
+
+```bash
+curl -fsSL https://nitorel.com/linux/install.sh | sh -s nitorel-surf
+```
+
+| Adım        | Ne yapar                                                                                                  |
+| ----------- | --------------------------------------------------------------------------------------------------------- |
+| Anahtar     | Nitorel Release anahtarını (`EE580BE2D108B1D70D12A7C57F626B84181AA3E1`) `pacman-key` ile ekler ve imzalar |
+| Depo        | `/etc/pacman.conf` içine `[nitorel]` (`SigLevel = Required TrustedOnly`) ekler                            |
+| Paket       | `sudo pacman -S nitorel-surf`: `/opt/nitorel-surf`, `/usr/bin/nitorel-surf`, `.desktop` + ikon            |
+| Güncelleme  | `sudo pacman -Syu` veya `omarchy update`                                                                  |
+
+Elle: anahtar ve depo satırları nitorel.com/originals#linux sayfasında, sonra `sudo pacman -Syu nitorel-surf`.
+Kaynaktan kurduysan önce `./scripts/omarchy/uninstall.sh` çalıştır: `~/.local/bin/nitorel-surf` paketi gölgeler.
+Hızlı ilk açılış: `systemctl --user enable --now nitorel-surf-prefetch.service`.
+
+Yayınlama (bakımcı): [packaging/arch/README.md](../packaging/arch/README.md).
+
+## Kaynaktan kurulum
 
 ```bash
 git clone https://github.com/chaoticbrainst-stack/nitorel-surf.git ~/src/nitorel-surf

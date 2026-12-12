@@ -293,7 +293,7 @@ td small{display:block;color:var(--faint);font:400 .74rem/1.4 var(--mono);margin
         <nav aria-label="Ana menü">
           <a class="hd-feature" href="#kurulum" style="--i:0">
             <span class="hd-badge">LINUX</span>
-            <span><strong>Surf'ü kur</strong><small>Omarchy'de üç satırda</small></span>
+            <span><strong>Surf'ü kur</strong><small>Omarchy'de tek satırda</small></span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
           <div class="hd-group" role="group" aria-label="Oku" style="--i:1">
@@ -522,19 +522,19 @@ td small{display:block;color:var(--faint);font:400 .74rem/1.4 var(--mono);margin
     <div class="two">
       <div class="reveal">
         <span class="index">05 · Kurulum</span>
-        <h2>Üç satırda<br />Omarchy'de.</h2>
-        <p class="lead" style="margin-top:20px">Script eksik paketleri kurar, Rust arka ucu ve Electron uygulamasını derler, başlatıcıyı ekler. Sonra <span class="kbd">Super Space</span> → "Nitorel Surf".</p>
+        <h2>Tek satırda<br />Omarchy'de.</h2>
+        <p class="lead" style="margin-top:20px">Nitorel Release anahtarıyla imzalı paket, Nitorel masaüstü uygulamasıyla aynı Pacman deposundan gelir. Güncellemeler sistem güncellemesiyle iner. Sonra <span class="kbd">Super Space</span> → "Nitorel Surf".</p>
         <div class="facts">
           <div class="fact"><b>Linux</b><span>Arch + Hyprland</span></div>
-          <div class="fact"><b>Açık</b><span>kaynak kodu GitHub'da</span></div>
+          <div class="fact"><b>İmzalı</b><span>packages.nitorel.com</span></div>
           <div class="fact"><b>Yerel</b><span>veri bilgisayarında</span></div>
         </div>
       </div>
       <div class="reveal">
         <div class="glass code">
-          <div class="cmd"><span class="c"># kaynak koddan kur</span><code><span>git clone https://github.com/chaoticbrainst-stack/nitorel-surf.git</span><span>cd nitorel-surf</span><span>./scripts/omarchy/install.sh</span></code><button type="button" class="copy" aria-label="Kurulum komutlarını kopyala" title="Kopyala"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
-          <div class="cmd"><span class="c"># güncelle</span><code><span>git pull &amp;&amp; ./scripts/omarchy/install.sh</span></code><button type="button" class="copy" aria-label="Güncelleme komutlarını kopyala" title="Kopyala"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
-          <div class="cmd"><span class="c"># varsayılan tarayıcı yap</span><code><span>./scripts/omarchy/install.sh --default</span></code><button type="button" class="copy" aria-label="Varsayılan tarayıcı komutlarını kopyala" title="Kopyala"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+          <div class="cmd"><span class="c"># imzalı paket ile kur</span><code><span>curl -fsSL https://nitorel.com/linux/install.sh | sh -s nitorel-surf</span></code><button type="button" class="copy" aria-label="Kurulum komutunu kopyala" title="Kopyala"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+          <div class="cmd"><span class="c"># güncelle (omarchy update da olur)</span><code><span>sudo pacman -Syu</span></code><button type="button" class="copy" aria-label="Güncelleme komutunu kopyala" title="Kopyala"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+          <div class="cmd"><span class="c"># varsayılan tarayıcı yap</span><code><span>xdg-settings set default-web-browser nitorel-surf.desktop</span></code><button type="button" class="copy" aria-label="Varsayılan tarayıcı komutunu kopyala" title="Kopyala"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
           <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
         </div>
         <p class="note-line">Diğer platformlar için kaynaktan derleme: CONTRIBUTING.md</p>

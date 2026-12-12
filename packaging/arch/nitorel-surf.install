@@ -1,0 +1,8 @@
+post_install() {
+  cat <<'MSG'
+==> Nitorel Surf kuruldu. Güncellemeler artık `sudo pacman -Syu` / `omarchy update` ile gelir.
+==> Daha önce kaynak koddan kurduysan ~/.local/bin/nitorel-surf bu paketi gölgeler.
+    Eski kurulumu kaldır (tarama verin kalır): nitorel-surf deposunda ./scripts/omarchy/uninstall.sh
+==> İlk açılışı hızlandırmak için: systemctl --user enable --now nitorel-surf-prefetch.service
+MSG
+}
