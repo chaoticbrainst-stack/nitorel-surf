@@ -32,6 +32,7 @@ import {
   type ContextManager
 } from './contextManager'
 import { tick } from 'svelte'
+import { aiWork } from './aiWork'
 import { ContextManagerWCV } from './contextManagerWCV'
 
 type TabPage = any
@@ -701,6 +702,7 @@ export class AIChat {
 
     let contextSize = generalMode ? 0 : 0
     let usedPageScreenshot = false
+    const releaseAIWork = aiWork.begin()
 
     try {
       response = {
@@ -878,6 +880,7 @@ export class AIChat {
 
       // Ensure we clean up in all cases
       this.generationPromiseResolvers.delete(options.generationID)
+      releaseAIWork()
     }
   }
 
