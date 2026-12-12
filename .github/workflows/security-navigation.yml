@@ -1,0 +1,19 @@
+name: Security navigation regression
+on:
+  pull_request:
+    paths:
+      - 'app/src/main/guestPopupPolicy.ts'
+      - 'app/src/main/settingsWindow.ts'
+      - 'app/scripts/test-guest-popup-policy.mjs'
+      - '.github/workflows/security-navigation.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test app/scripts/test-guest-popup-policy.mjs
