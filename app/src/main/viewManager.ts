@@ -15,6 +15,7 @@ import { isDev } from '@deta/utils/system'
 import { checkIfSurfProtocolUrl, PDFViewerEntryPoint } from './utils'
 import { MessageChannelMain } from 'electron/main'
 import { getUserConfig } from './config'
+import { ListenerScope } from './listenerScope'
 
 /*
  * Diagnostics (Linux perf hunt):
@@ -41,7 +42,7 @@ export class WCView {
   attached: boolean
   opts: WebContentsViewCreateOptions
   wcv: WebContentsView
-  eventListeners: Array<() => void> = []
+  private readonly eventListeners = new ListenerScope()
 
   contentData: ContentData = {
     title: ''
@@ -140,13 +141,13 @@ export class WCView {
     const currentNavigationHistory = this.wcv.webContents.navigationHistory.getAllEntries()
     const currentNavigationHistoryIndex = this.wcv.webContents.navigationHistory.getActiveIndex()
 
-    this.eventListeners.forEach((unsub) => unsub())
-    this.wcv.webContents.removeAllListeners()
-    this.wcv.webContents.close()
+    const wasAttached = this.attached
+    if (wasAttached) this.manager.removeChildView(this)
+    this.releaseNativeContents()
 
     log.log('[main] webcontentsview-recreate: re-creating WebContentsView with new preferences')
 
-    const wcvSession = session.fromPartition('persist:horizon')
+    const wcvSession = session.fromPartition(this.opts.partition || 'persist:horizon')
 
     // Get user theme to set initial background color and prevent white flash
     const userConfig = getUserConfig()
@@ -181,7 +182,7 @@ export class WCView {
         entries: currentNavigationHistory
       })
     }
-    this.manager.recreatedWCV(this)
+    this.manager.recreatedWCV(this, wasAttached)
   }
   loadRightPreload(newUrl: string, oldUrl: string) {
     log.log('[main] webcontentsview: check if we need to re-create WCV', newUrl, oldUrl)
@@ -385,26 +386,22 @@ export class WCView {
     event: WebContentsViewEventTypeNames,
     callback: (...args: any[]) => void
   ): () => void {
-    this.wcv.webContents.addListener(event as any, callback)
+    const owner = this.wcv.webContents
+    owner.addListener(event as any, callback)
+    return this.eventListeners.track(() => owner.removeListener(event as any, callback))
+  }
 
-    const unsub = () => {
-      this.wcv.webContents.removeListener(event as any, callback)
-      const index = this.eventListeners.indexOf(unsub)
-      if (index > -1) {
-        this.eventListeners.splice(index, 1)
-      }
-    }
-
-    this.eventListeners.push(unsub)
-
-    return unsub
+  private releaseNativeContents() {
+    this.eventListeners.clear((error) => log.warn('[main] Failed to remove view listener', error))
+    const owner = this.wcv.webContents
+    if (owner.isDestroyed()) return
+    owner.removeAllListeners()
+    owner.close()
   }
 
   onDestroy() {
     log.log('[main] webcontentsview-destroy: destroying view with id', this.id)
-    this.eventListeners.forEach((unsub) => unsub())
-    this.wcv.webContents.removeAllListeners()
-    this.wcv.webContents.close()
+    this.releaseNativeContents()
   }
 }
 
@@ -674,12 +671,12 @@ export class WCViewManager extends EventEmitterBase<WCViewManagerEvents> {
     this.bringViewToFront(overlayView.id)
   }
 
-  recreatedWCV(view: WCView) {
+  recreatedWCV(view: WCView, wasAttached: boolean) {
     log.log('[main] webcontentsview-recreated: view with id', view.id, 'was re-created')
     this.views.set(view.id, view)
 
     this.attachViewIPCEvents(view)
-    this.addChildView(view)
+    if (wasAttached) this.addChildView(view)
 
     this.emit('create', view)
   }
