@@ -43,10 +43,17 @@ pub fn setup_connection_settings(conn: &rusqlite::Connection) -> BackendResult<(
     // optimize page size for mixed read/write workloads (4KB is good default)
     exec_pragma("PRAGMA page_size = 4096;")?;
 
-    // auto-analyze for better query planning (run periodically)
-    exec_pragma("PRAGMA optimize;")?;
-
     Ok(())
+}
+
+/// Refreshes query-planner statistics. It can take a write lock, so it runs once per
+/// process on the connection that ran the migrations, not on every connection: every
+/// worker used to run it on each of its connections at startup, and the connections
+/// queued behind each other's locks (busy_timeout) before the first query could run.
+fn optimize(conn: &rusqlite::Connection) {
+    if let Err(e) = conn.execute_batch("PRAGMA optimize;") {
+        tracing::warn!("PRAGMA optimize failed: {e}");
+    }
 }
 
 pub struct Database {
@@ -65,7 +72,8 @@ impl Database {
 
         if run_migrations {
             let backup_db_path = format!("{}.backup", db_path);
-            migrate(&mut conn, &backup_db_path)?
+            migrate(&mut conn, &backup_db_path)?;
+            optimize(&conn);
         }
         rusqlite::vtab::array::load_module(&conn)?;
         rusqlite::vtab::array::load_module(&read_only_conn)?;
