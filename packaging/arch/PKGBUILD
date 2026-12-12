@@ -12,7 +12,9 @@ depends=('gtk3' 'nss' 'alsa-lib' 'libsecret' 'libnotify' 'openssl' 'xdg-utils' '
 # Node >= 22.18, yarn and cargo are checked in build(): they often come from mise/rustup.
 makedepends=('git' 'clang' 'pkgconf')
 install=nitorel-surf.install
-options=('!strip' '!debug')
+# makepkg's default CFLAGS/LDFLAGS and LTO break the C++ (usearch, cxx) and onnxruntime
+# parts of the Rust backend; this build uses the same flags as scripts/omarchy/install.sh.
+options=('!strip' '!debug' '!lto' '!buildflags')
 source=()
 sha256sums=()
 
