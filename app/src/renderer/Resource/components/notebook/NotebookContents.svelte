@@ -81,6 +81,12 @@
     handleNotebookClick(id, e)
   }
 
+  // Pop-up body'ye taşınır: üst öğelerden biri position: fixed'i sütuna hapsediyordu.
+  const portal = (node: HTMLElement) => {
+    document.body.appendChild(node)
+    return { destroy: () => node.remove() }
+  }
+
   const onPopupKey = (e: KeyboardEvent) => {
     if (popupNotebook && e.key === 'Escape') popupNotebook = null
   }
@@ -322,14 +328,10 @@
           <h1>Nitorel Surf Notları nedir?</h1>
 
           <p style="max-width: 50ch;">
-            Nitorel Surf notları, elle oluşturabileceğin ya da kişisel medyandan Nitorel Surf’ün
-            yapay zekâsıyla üretebileceğin zengin metin belgeleridir.<br />
+            Nitorel Surf notları, bu deftere yazdığın zengin metin belgeleridir.
           </p>
 
-          <p style="max-width: 48ch;">
-            Yukarıdaki kutuya Nitorel Surf’ün yapay zekâsına bir şey sorarak yeni bir nota hızlıca başla
-            ya da düğmeyle boş bir not oluştur.
-          </p>
+          <p style="max-width: 48ch;">Yeni bir not için yukarıdaki + düğmesini kullan.</p>
         </section>
       </div>
     {/if}
@@ -373,8 +375,8 @@
         </p>
 
         <p style="max-width: 57ch;">
-          Gezinirken "Kaydet" düğmesiyle web sayfalarını kaydet, yerel dosyaları içe aktar ya da diğer
-          defterlerdeki medyaya sağ tıklayarak ekle.
+          Gezinirken "Kaydet" düğmesiyle web sayfalarını kaydet, yerel dosyaları içe aktar ya da
+          diğer defterlerdeki medyaya sağ tıklayarak ekle.
         </p>
       </div>
     </div>
@@ -441,7 +443,7 @@
 
 {#if popupNotebook}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="notebook-popup-backdrop" onclick={() => (popupNotebook = null)}>
+  <div class="notebook-popup-backdrop" use:portal onclick={() => (popupNotebook = null)}>
     <div
       class="notebook-popup"
       role="dialog"

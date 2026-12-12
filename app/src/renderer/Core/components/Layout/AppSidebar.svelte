@@ -31,8 +31,15 @@
 
   // Kenar çubuğu kendi başına açıldığında (varsayılan sayfa) Marks haftalık ajandası görünür.
   // Bir sayfa "Kenar Çubuğunda Aç" ile açıldığında o sayfa görünür; butonla ikisi arasında geçilir.
-  const isDefaultSidebarPage = (url: string | null | undefined) =>
-    !url || url.startsWith('surf://notebook') || url.startsWith('surf://new')
+  // surf://notebook yüklenince surf://surf/notebook olur. Yalnız ana sayfa varsayılandır;
+  // surf://surf/notebook/<id> kullanıcının kenar çubuğunda açtığı bir defterdir.
+  const isDefaultSidebarPage = (url: string | null | undefined) => {
+    if (!url) return true
+    const base = url.split(/[?#]/)[0].replace(/\/+$/, '')
+    return ['surf://notebook', 'surf://surf/notebook', 'surf://new', 'surf://surf/new'].includes(
+      base
+    )
+  }
   let agendaOverride = $state<boolean | null>(null)
   let lastSidebarViewId: string | null = null
   const showAgenda = $derived(agendaOverride ?? isDefaultSidebarPage($activeSidebarLocation))

@@ -18,7 +18,9 @@
   type DoneInput = { version: number; project_id: string; id: string; done: boolean }
   type Api = {
     nitorelMarksAgenda?: () => Promise<AgendaResult>
-    nitorelMarksTaskDone?: (input: DoneInput) => Promise<'ok' | 'conflict' | 'signed-out' | 'failed'>
+    nitorelMarksTaskDone?: (
+      input: DoneInput
+    ) => Promise<'ok' | 'conflict' | 'signed-out' | 'failed'>
     nitorelOpenApp?: (app: 'dump' | 'marks' | 'day') => void
   }
   const api = () => window.api as unknown as Api
@@ -33,8 +35,10 @@
   let busy = $state<Record<string, boolean>>({})
 
   const dayKey = (d: Date) => format(d, 'yyyy-MM-dd')
-  const today = $derived(new Date())
-  const weekStart = $derived(addDays(startOfWeek(new Date(), { weekStartsOn: 1 }), weekOffset * 7))
+  // Kenar çubuğu günlerce açık kalabilir: "bugün" her yenilemede güncellenir.
+  let now = $state(new Date())
+  const today = $derived(now)
+  const weekStart = $derived(addDays(startOfWeek(now, { weekStartsOn: 1 }), weekOffset * 7))
   const days = $derived(Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)))
   const weekLabel = $derived(
     `${format(days[0], 'd MMM', { locale: tr })} - ${format(days[6], 'd MMM', { locale: tr })}`
@@ -51,10 +55,11 @@
     for (const list of map.values()) list.sort((a, b) => Number(a.done) - Number(b.done))
     return map
   })
-  // Only on the current week: open tasks whose day has passed.
+  // Only on the current week: open tasks from before this week. Earlier days of this
+  // week already list their own tasks, so they are not repeated here.
   const overdue = $derived(
     weekOffset === 0
-      ? tasks.filter((t) => !t.done && t.due_date && t.due_date < dayKey(new Date()))
+      ? tasks.filter((t) => !t.done && t.due_date && t.due_date < dayKey(days[0]))
       : []
   )
   const undated = $derived(tasks.filter((t) => !t.done && !t.due_date))
@@ -68,6 +73,7 @@
       state = 'failed'
       return
     }
+    now = new Date()
     if (!quiet) state = 'loading'
     const result = await fetcher().catch(() => ({ ok: false, reason: 'failed' }) as AgendaResult)
     if (result.ok) {
