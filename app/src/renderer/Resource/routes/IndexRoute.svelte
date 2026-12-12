@@ -21,6 +21,7 @@
   import { MentionItemType } from '@deta/editor'
   import NotebookSidecarExample from '../components/notebook/NotebookSidecarExample.svelte'
   import NitorelStrip from '../components/NitorelStrip.svelte'
+  import NitorelCapture from '../components/NitorelCapture.svelte'
 
   let {
     onopensidebar,
@@ -253,7 +254,11 @@
       <!--<h1>
         {title}
       </h1>-->
-      <TeletypeEntry open={true} />
+      {#if viewLocation === ViewLocation.Sidebar}
+        <TeletypeEntry open={true} />
+      {:else}
+        <NitorelCapture />
+      {/if}
     </div>
 
     {#if $ttyQuery.length <= 0}

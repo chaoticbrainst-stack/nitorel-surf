@@ -1,7 +1,9 @@
 import { toHtml } from 'hast-util-to-html'
-import type { State } from 'hast-util-to-mdast'
+import { defaultHandlers, type State } from 'hast-util-to-mdast'
 import type { Element } from 'hast'
 import type { Nodes as MdastNodes } from 'mdast'
+
+type Handled = MdastNodes | MdastNodes[] | undefined
 
 /**
  * Handle citation elements like:
@@ -182,12 +184,13 @@ export const handleSurflet = (state: State, node: Element) => {
  * <span class="mention" data-type="mention" data-id="323e8d75-0fb2-402b-9a0f-7d0cd8dcf80d" data-label="Research" data-mention-type="notebook" data-icon="notebook">@Research</span>
  * ```
  */
-export const handleSpan = (state: State, node: Element) => {
+export const handleSpan = (state: State, node: Element): Handled => {
   try {
     const classNames = Array.isArray(node.properties?.className) ? node.properties.className : []
     // Only handle mention spans
     if (!classNames.includes('mention') || node.properties?.dataType !== 'mention') {
-      return undefined
+      // Any other span keeps its text.
+      return defaultHandlers.span(state, node)
     }
 
     const id = node.properties?.dataId as string
@@ -216,7 +219,7 @@ export const handleSpan = (state: State, node: Element) => {
     return result
   } catch (error) {
     console.error('Error processing mention span:', error)
-    return undefined
+    return defaultHandlers.span(state, node)
   }
 }
 
@@ -226,24 +229,24 @@ export const handleSpan = (state: State, node: Element) => {
  * <div data-title-node="" class="title-node-container">Liquid Glass Technology</div>
  * ```
  */
-export const handleDIV = (state: State, node: Element) => {
+export const handleDIV = (state: State, node: Element): Handled => {
   try {
     const classNames = Array.isArray(node.properties?.className) ? node.properties.className : []
     // Only handle title divs
     if (!classNames.includes('title-node-container')) {
-      return undefined
+      // Any other div keeps its content.
+      return defaultHandlers.div(state, node)
     }
 
-    const result = {
-      type: 'heading',
-      depth: 1,
-      children: [{ type: 'text', value: (node.children[0] as any)?.value }]
-    } satisfies MdastNodes
+    // An empty or formatted title must not produce a text node without a value.
+    const children = state.all(node).filter((c) => c.type !== 'text' || typeof c.value === 'string')
+    if (children.length === 0) return undefined
+    const result = { type: 'heading', depth: 1, children } as MdastNodes
 
     state.patch(node, result)
     return result
   } catch (error) {
     console.error('Error processing title div:', error)
-    return undefined
+    return defaultHandlers.div(state, node)
   }
 }
