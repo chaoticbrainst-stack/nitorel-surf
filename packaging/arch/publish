@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Builds, signs and publishes Nitorel Surf to the shared Nitorel Pacman repository
+# (packages.nitorel.com/arch/x86_64, R2 bucket nitorel-packages), so `pacman -Syu`
+# and `omarchy update` upgrade every machine. Run it on Omarchy in a normal terminal:
+# GPG asks for the Nitorel Release key, wrangler must be logged in to Cloudflare.
+#
+#   packaging/arch/publish            build, sign, verify, upload
+#   packaging/arch/publish --dry-run  build, sign and verify only
+#
+# Bump pkgver (or pkgrel) in packaging/arch/PKGBUILD and commit before publishing.
+set -euo pipefail
+
+HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+ROOT="$(CDPATH= cd -- "$HERE/../.." && pwd)"
+args=()
+if [[ ${1:-} == --dry-run ]]; then
+  args+=(--dry-run)
+  shift
+fi
+if [[ $# -ne 0 ]]; then
+  echo "Usage: packaging/arch/publish [--dry-run]" >&2
+  exit 2
+fi
+
+cd "$ROOT"
+[[ -z $(git status --porcelain) ]] || { echo "Yayın temiz bir checkout ister." >&2; exit 1; }
+commit=$(git rev-parse HEAD)
+cd "$HERE"
+source PKGBUILD
+package="$pkgname-$pkgver-$pkgrel-x86_64.pkg.tar.zst"
+# Never sign a cached package, even if its filename has the requested version.
+makepkg --cleanbuild --force
+[[ $(pacman -Qp -- "$package") == "nitorel-surf $pkgver-$pkgrel" ]]
+cd "$ROOT"
+[[ $(git rev-parse HEAD) == "$commit" && -z $(git status --porcelain) ]] || { echo "Derleme sırasında checkout değişti." >&2; exit 1; }
+echo "Kaynak commit doğrulandı: $commit"
+
+exec "$HERE/publish-arch" "${args[@]}" "$HERE/$package"

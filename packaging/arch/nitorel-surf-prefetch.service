@@ -1,0 +1,14 @@
+[Unit]
+Description=Nitorel Surf: dosyaları oturum açılınca belleğe al (ilk açılışı hızlandırır)
+
+[Service]
+Type=oneshot
+Environment=NITOREL_SURF_INSTALL_DIR=/opt/nitorel-surf
+ExecStartPre=/usr/bin/sleep 10
+ExecStart=/usr/lib/nitorel-surf/prefetch
+Nice=19
+IOSchedulingClass=idle
+CPUSchedulingPolicy=idle
+
+[Install]
+WantedBy=default.target

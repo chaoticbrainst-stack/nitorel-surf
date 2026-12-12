@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=Nitorel Surf
+GenericName=Web Browser
+Comment=Nitorel ile entegre PKM tarayıcısı
+Exec=nitorel-surf %U
+Icon=nitorel-surf
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
+StartupWMClass=nitorel-surf
+StartupNotify=true
+Actions=new-window;nitorel;
+
+[Desktop Action new-window]
+Name=Yeni pencere
+Exec=nitorel-surf
+
+[Desktop Action nitorel]
+Name=Nitorel Profil
+Exec=nitorel-surf https://nitorel.com/profil

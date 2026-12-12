@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Add one signed package to the shared Nitorel Pacman repository.
+# Kept in step with nitorel-qt/bin/publish-arch: same key, bucket and checks.
+set -euo pipefail
+
+key=EE580BE2D108B1D70D12A7C57F626B84181AA3E1
+bucket=nitorel-packages
+prefix=arch/x86_64
+origin=https://packages.nitorel.com/$prefix
+
+dry_run=0
+if [[ ${1:-} == --dry-run ]]; then
+  dry_run=1
+  shift
+fi
+if [[ $# -ne 1 || ! -f $1 ]]; then
+  echo "Usage: publish-arch [--dry-run] PACKAGE.pkg.tar.zst" >&2
+  exit 2
+fi
+
+package_path=$(realpath -- "$1")
+package=$(basename -- "$package_path")
+read -r name version < <(pacman -Qp -- "$package_path")
+if [[ "$name" != nitorel-surf || ! $package == "$name-$version-x86_64.pkg.tar.zst" ]]; then
+  echo "Unexpected package filename: $package" >&2
+  exit 2
+fi
+
+stage=$(mktemp -d "${TMPDIR:-/tmp}/nitorel-surf-arch.XXXXXX")
+echo "Release files: $stage"
+cd "$stage"
+download() { curl -fsS --retry 2 --connect-timeout 8 --max-time 30 "$origin/$1" -o "$2"; }
+verify() {
+  gpg --batch --status-fd=1 --verify "$1" "$2" |
+    awk -v key="$key" '$2 == "VALIDSIG" && ($3 == key || $NF == key) { valid = 1 } END { exit !valid }'
+}
+
+# Start from both current signed indexes so the new package cannot remove others.
+for index in nitorel.db nitorel.files; do
+  download "$index" "$index.old"
+  download "$index.sig" "$index.old.sig"
+  verify "$index.old.sig" "$index.old"
+  cp -- "$index.old" "$index.tar.gz"
+done
+tar -tzf nitorel.db.old > previous.index
+current=$(
+  awk -v name="$name" '
+    index($0, name "-") == 1 && substr($0, length(name) + 2) ~ /^[0-9][^/]*\/desc$/ {
+      current = substr($0, length(name) + 2)
+      sub(/\/desc$/, "", current)
+      print current
+    }
+  ' previous.index
+)
+if [[ -n $current && $(vercmp "$version" "$current") -le 0 ]]; then
+  echo "$name already has version $current in the live repository." >&2
+  exit 1
+fi
+
+install -m644 -- "$package_path" "$package"
+gpg --local-user "$key" --no-armor --detach-sign --output "$package.sig" "$package"
+repo-add --sign --key "$key" --include-sigs nitorel.db.tar.gz "$package"
+for file in nitorel.db nitorel.db.sig nitorel.files nitorel.files.sig; do
+  cp --remove-destination -- "$(readlink -f "$file")" "$file"
+done
+verify "$package.sig" "$package"
+verify nitorel.db.sig nitorel.db
+verify nitorel.files.sig nitorel.files
+tar -tzf nitorel.db > next.index
+awk -v name="$name" '
+  NR == FNR { if ($0 ~ /\/desc$/) present[$0] = 1; next }
+  $0 ~ /\/desc$/ && !(index($0, name "-") == 1 && substr($0, length(name) + 2) ~ /^[0-9]/) &&
+    !($0 in present) { print "Missing existing package: " $0 > "/dev/stderr"; missing = 1 }
+  END { exit missing }
+' next.index previous.index
+awk -v expected="$name-$version/desc" '$0 == expected { found = 1 } END { exit !found }' next.index
+echo "Signed and verified $name $version."
+if (( dry_run )); then exit 0; fi
+
+put() {
+  wrangler r2 object put "$bucket/$prefix/$1" --file "$1" --remote --content-type "$2" --cache-control "$3"
+}
+for index in nitorel.db nitorel.files; do
+  download "$index" "$index.check"
+  if ! cmp -s "$index.old" "$index.check"; then
+    echo "The live index changed while preparing this release. Retry with its latest version." >&2
+    exit 1
+  fi
+done
+put "$package" application/zstd max-age=14400
+put "$package.sig" application/pgp-signature max-age=14400
+# Validate package bytes and signature from the origin before changing indexes.
+download "$package" package.preflight
+download "$package.sig" package.preflight.sig
+verify package.preflight.sig package.preflight
+cmp -- "$package" package.preflight
+for file in nitorel.files.tar.gz.sig nitorel.files.tar.gz nitorel.files.sig nitorel.files \
+            nitorel.db.tar.gz.sig nitorel.db.tar.gz nitorel.db.sig nitorel.db; do
+  case $file in *.sig) type=application/pgp-signature ;; *) type=application/gzip ;; esac
+  put "$file" "$type" no-cache
+done
+
+for index in nitorel.db nitorel.files; do
+  download "$index" "$index.live"
+  download "$index.sig" "$index.live.sig"
+  verify "$index.live.sig" "$index.live"
+  cmp -- "$index" "$index.live"
+done
+download "$package" package.live
+download "$package.sig" package.live.sig
+verify package.live.sig package.live
+cmp -- "$package" package.live
+echo "Live and verified: $name $version"

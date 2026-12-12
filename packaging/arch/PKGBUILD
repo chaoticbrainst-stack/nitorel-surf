@@ -1,0 +1,48 @@
+# Nitorel Surf for Arch Linux / Omarchy. Published signed to the [nitorel] Pacman
+# repository (packages.nitorel.com) by packaging/arch/publish, so `pacman -Syu`
+# and `omarchy update` keep it current. Bump pkgver (or pkgrel) for every release.
+pkgname=nitorel-surf
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='PKM browser that reads, highlights and sends to Nitorel'
+arch=('x86_64')
+url='https://surf.nitorel.com'
+license=('Apache-2.0')
+depends=('gtk3' 'nss' 'alsa-lib' 'libsecret' 'libnotify' 'openssl' 'xdg-utils' 'mesa')
+# Node >= 22.18, yarn and cargo are checked in build(): they often come from mise/rustup.
+makedepends=('git' 'clang' 'pkgconf')
+install=nitorel-surf.install
+options=('!strip' '!debug')
+source=()
+sha256sums=()
+
+build() {
+  cd "$startdir/../.."
+  local tool
+  for tool in node yarn cargo; do
+    command -v "$tool" >/dev/null || { echo "$tool gerekli (bkz. docs/OMARCHY.md)." >&2; return 1; }
+  done
+  # Never package an earlier build.
+  rm -rf app/dist/linux-unpacked
+  yarn install --frozen-lockfile
+  TURBO_TELEMETRY_DISABLED=1 APP_VERSION="$pkgver" yarn build
+  (cd app && APP_VERSION="$pkgver" LINUX_TARGETS=dir npx electron-builder --linux dir --x64 \
+    --config build/electron-builder-config.js --publish never)
+  [[ -x app/dist/linux-unpacked/nitorel-surf ]]
+}
+
+package() {
+  cd "$startdir/../.."
+  install -d "$pkgdir/opt/nitorel-surf"
+  cp -a app/dist/linux-unpacked/. "$pkgdir/opt/nitorel-surf/"
+  install -Dm755 "$startdir/nitorel-surf" "$pkgdir/usr/bin/nitorel-surf"
+  install -Dm755 scripts/omarchy/prefetch.sh "$pkgdir/usr/lib/nitorel-surf/prefetch"
+  install -Dm644 "$startdir/nitorel-surf-prefetch.service" \
+    "$pkgdir/usr/lib/systemd/user/nitorel-surf-prefetch.service"
+  install -Dm644 "$startdir/nitorel-surf.desktop" "$pkgdir/usr/share/applications/nitorel-surf.desktop"
+  install -Dm644 app/build/resources/prod/icon.png \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/nitorel-surf.png"
+  install -Dm644 app/build/brand/nitorel-surf.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/nitorel-surf.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

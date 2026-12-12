@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Nitorel Surf launcher (pacman package). Start flags, one per line, live in
+# ~/.config/nitorel-surf-flags.conf; without that file the Omarchy defaults apply.
+export CHROME_DESKTOP=nitorel-surf.desktop
+flags_file="${XDG_CONFIG_HOME:-$HOME/.config}/nitorel-surf-flags.conf"
+flags=()
+if [[ -f $flags_file ]]; then
+  while IFS= read -r line; do
+    line="${line%%#*}"; line="${line//[[:space:]]/}"
+    [[ -n $line ]] && flags+=("$line")
+  done <"$flags_file"
+else
+  flags=(--ozone-platform-hint=auto --enable-features=WaylandWindowDecorations
+         --enable-wayland-ime --wayland-text-input-version=3)
+fi
+exec /opt/nitorel-surf/nitorel-surf "${flags[@]}" "$@"
