@@ -23,20 +23,25 @@ export function normalizePermissionType(type: string, details: PermissionDetails
 
 export function shouldShortCircuit(permission: string): boolean | null {
   switch (permission) {
-    case 'sensors':
     case 'screen-wake-lock':
-    case 'system-wake-lock':
-    case 'idle-detection':
     case 'fullscreen':
     case 'clipboard-sanitized-write':
     case 'mediaKeySystem':
+      return true
+    case 'sensors':
+    case 'system-wake-lock':
+    case 'idle-detection':
     case 'pointerLock':
     case 'keyboardLock':
-      return true
+      return null // Explicit site consent via request handler.
     case 'storage-access':
     case 'top-level-storage-access':
     case 'display-capture':
     case 'midi':
+    case 'hid':
+    case 'usb':
+    case 'serial':
+    case 'bluetooth':
       return false
     default:
       return null
