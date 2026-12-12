@@ -26,7 +26,7 @@ run() {
 }
 run 'Bash syntax' bash -c 'for script in scripts/omarchy/*.sh; do bash -n "$script" || exit; done'
 run 'Installer rollback' bash scripts/omarchy/test-replace-install.sh
-run 'Performance diagnostics' node --test scripts/omarchy/test-measure.mjs
+run 'Performance diagnostics' node --test scripts/omarchy/test-measure.mjs scripts/omarchy/test-benchmark.mjs
 run 'Desktop regression suites' bash -c 'cd app && node --experimental-transform-types --test scripts/test-*.mjs'
 if [[ "$mode" == --full ]]; then
   run 'Workspace build (no publish)' env TURBO_TELEMETRY_DISABLED=1 yarn build
