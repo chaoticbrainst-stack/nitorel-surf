@@ -116,6 +116,9 @@
   import { EditorAIGeneration, NoteEditor } from '@deta/services/ai'
   import { CHAT_TITLE_GENERATOR_PROMPT, AI_TOOLS } from '@deta/services/constants'
   import ChatInput from './ChatInput.svelte'
+
+  // Nitorel Surf'te yapay zeka yok: sohbet kutusu, otomatik tamamlama ve yeniden yazma kapalı.
+  const AI_ENABLED = false
   import { SearchResourceTags, ResourceTag } from '@deta/utils/formatting'
   import type { ResourceNote, ResourceJSON } from '@deta/services/resources'
   import { type MessagePortClient, type AIQueryPayload } from '@deta/services/messagePort'
@@ -1465,6 +1468,7 @@
   }
 
   const handleRewrite = async (e: CustomEvent<EditorRewriteEvent>) => {
+    if (!AI_ENABLED) return
     try {
       const { prompt, text, range, mentions } = e.detail
 
@@ -1614,6 +1618,7 @@
   }
 
   const handleCaretPopoverAutocomplete = () => {
+    if (!AI_ENABLED) return
     // Prevent starting a new generation if one is already running
     if (checkIfAlreadyRunning('caret autocomplete')) return
 
@@ -1887,6 +1892,7 @@
   $: readOnlyMode = resource.type !== ResourceTypes.DOCUMENT_SPACE_NOTE
 
   const handleAutocomplete = async (e: CustomEvent<EditorAutocompleteEvent>) => {
+    if (!AI_ENABLED) return
     try {
       log.debug('autocomplete', e.detail)
 
@@ -1914,6 +1920,7 @@
   }
 
   const generatePrompts = useDebounce(async () => {
+    if (!AI_ENABLED) return
     try {
       log.debug('generating prompts')
       showPrompts.set(true)
@@ -2521,7 +2528,7 @@
   on:editor-file-paste={handleEditorFilePaste}
 >
   <div class="content">
-    {#if !initialLoad && origin !== 'homescreen' && !readOnlyMode}
+    {#if AI_ENABLED && !initialLoad && origin !== 'homescreen' && !readOnlyMode}
       <ChatInput
         {contextManager}
         bind:this={chatInputComp}
@@ -2565,20 +2572,18 @@
             readOnlyMentions={false}
             bubbleMenu={$showBubbleMenu && !minimal}
             bubbleMenuLoading={$bubbleMenuLoading}
-            autoSimilaritySearch={$userSettings.auto_note_similarity_search &&
-              !minimal &&
-              similaritySearch}
-            enableRewrite={$userSettings.experimental_note_inline_rewrite}
+            autoSimilaritySearch={false}
+            enableRewrite={false}
             resourceComponentPreview={minimal}
             showDragHandle={!minimal}
             showSlashMenu={!minimal}
-            showSimilaritySearch={!minimal && similaritySearch}
+            showSimilaritySearch={false}
             parseMentions
-            enableCaretIndicator={origin !== 'homescreen' || !readOnlyMode}
+            enableCaretIndicator={false}
             onLinkClick={handleLinkClick}
             readOnly={readOnlyMode}
             enableTitleNode={showTitle && !readOnlyMode}
-            titlePlaceholder="Untitled"
+            titlePlaceholder="Adsız"
             initialTitle={title}
             onTitleChange={handleTitleChange}
             {slashItemsFetcher}

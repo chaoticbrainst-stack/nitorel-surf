@@ -270,14 +270,14 @@
         $inputValue &&
         $inputValue.trim().length > 0 &&
         !!parseStringIntoBrowserLocation($inputValue)
+      // Yapay zeka yok: "Sor" yerine adrese git ya da web'de ara.
       if (canNavigate) {
         actions.primary = 'navigate'
-        actions.secondary = 'ask'
 
         return actions
       }
 
-      actions.primary = 'ask'
+      actions.primary = 'search-web'
 
       if ($inputValue && $inputValue.length > 0) {
         actions.secondary = 'create-note'
@@ -287,20 +287,10 @@
     }
 
     if (!$selectedAction || $selectedAction?.id === 'ask-action') {
-      actions.primary = 'ask'
+      actions.primary = 'search-web'
     } else {
       actions.primary = 'selected'
-    }
-
-    if (isInMentionMode || hasMentions) {
-      actions.secondary = null
-    } else if (!$selectedAction || $selectedAction?.id === 'ask-action') {
-      actions.secondary = 'search-web'
-    } else if (
-      ($selectedAction as any)?.providerId === 'search' ||
-      ($selectedAction as any)?.providerId === 'current-query'
-    ) {
-      actions.secondary = 'ask'
+      if (!isInMentionMode && !hasMentions) actions.secondary = 'search-web'
     } /* else if (($selectedAction as any)?.providerId === 'navigation' || ($selectedAction as any)?.providerId === 'hostname-search') {
       actions.secondary = 'search-web'
     }*/

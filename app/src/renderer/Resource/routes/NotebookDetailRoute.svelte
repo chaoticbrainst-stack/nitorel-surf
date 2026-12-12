@@ -5,7 +5,6 @@
     type ResourceSearchResult
   } from '@deta/services/resources'
   import { Button, PageMention, NotebookLoader, Renamable, contextMenu, openDialog } from '@deta/ui'
-  import TeletypeEntry from '../../Core/components/Teletype/TeletypeEntry.svelte'
   import { ResourceLoader, NotebookCover } from '@deta/ui'
   import type { ChatPrompt, NotebookEntry, Option, ViewLocation } from '@deta/types'
   import { ResourceTypes, SpaceEntryOrigin } from '@deta/types'
@@ -25,7 +24,6 @@
   import { provideAI } from '@deta/services/ai'
   import { MentionItemType } from '@deta/editor'
   import { BUILT_IN_PAGE_PROMPTS } from '@deta/services/constants'
-  import PromptPills from '../components/PromptPills.svelte'
 
   let {
     route,
@@ -265,18 +263,7 @@
               />
             </h1>
           </div>
-          <TeletypeEntry open={true} hideNavigation />
         </div>
-
-        {#if ($generatingPrompts || suggestedPrompts.length > 0) && hasMentions}
-          <div class="prompts-wrapper">
-            <PromptPills
-              promptItems={suggestedPrompts}
-              direction={'vertical'}
-              on:click={handleRunPrompt}
-            />
-          </div>
-        {/if}
 
         {#if !hasMentions}
           <section class="contents-wrapper">

@@ -5,7 +5,6 @@
   import { onMount } from 'svelte'
   import { MaskedScroll, openDialog, contextMenu, NotebookCover } from '@deta/ui'
   import { conditionalArrayItem, truncate, useDebounce, useLogScope } from '@deta/utils'
-  import TeletypeEntry from '../../Core/components/Teletype/TeletypeEntry.svelte'
   import { openNotebook, openResource } from '../handlers/notebookOpenHandlers'
   import { type ChatPrompt, type Fn, ViewLocation } from '@deta/types'
   import { useResourceManager } from '@deta/services/resources'
@@ -17,9 +16,7 @@
   import NotebookEditor from '../components/notebook/NotebookEditor/NotebookEditor.svelte'
   import { useTeletypeService } from '../../../../../packages/services/src/lib'
   import NotebookContents from '../components/notebook/NotebookContents.svelte'
-  import PromptPills from '../components/PromptPills.svelte'
   import { MentionItemType } from '@deta/editor'
-  import NotebookSidecarExample from '../components/notebook/NotebookSidecarExample.svelte'
   import NitorelStrip from '../components/NitorelStrip.svelte'
   import NitorelCapture from '../components/NitorelCapture.svelte'
 
@@ -237,16 +234,6 @@
 
 <NotebookLayout>
   <main>
-    {#if $generatingPrompts || (suggestedPrompts.length > 0 && (viewLocation === ViewLocation.Sidebar || hasMentions))}
-      <div class="prompts-wrapper">
-        <PromptPills
-          direction="horizontal"
-          promptItems={suggestedPrompts}
-          on:click={handleRunPrompt}
-          hide={$ttyQuery.slice(11).trim().length > 0}
-        />
-      </div>
-    {/if}
     {#if viewLocation !== ViewLocation.Sidebar && $ttyQuery.length <= 0}
       <NitorelStrip />
     {/if}
@@ -254,19 +241,11 @@
       <!--<h1>
         {title}
       </h1>-->
-      {#if viewLocation === ViewLocation.Sidebar}
-        <TeletypeEntry open={true} />
-      {:else}
-        <NitorelCapture />
-      {/if}
+      <NitorelCapture />
     </div>
 
     {#if $ttyQuery.length <= 0}
       <section class="contents-wrapper">
-        {#if viewLocation === ViewLocation.Tab && $ttyQuery.length <= 0}
-          <NotebookSidecarExample onselect={handleRunExample} />
-        {/if}
-
         <NotebookContents />
       </section>
     {/if}

@@ -20,7 +20,6 @@ import type {
   ToolEnhancement
 } from './types'
 import { NavigationProvider } from './providers/NavigationProvider'
-import { AskProvider } from './providers/AskProvider'
 import { CurrentQueryProvider } from './providers/CurrentQueryProvider'
 import { type AIQueryPayload, useMessagePortClient } from '../messagePort'
 import { MentionItemType, type MentionItem } from '@deta/editor'
@@ -141,7 +140,7 @@ export class TeletypeService {
     // Register local providers
     this.registerProvider(new CurrentQueryProvider(this)) // Local, instant current query
     this.registerProvider(new NavigationProvider(this))
-    this.registerProvider(new AskProvider(this))
+    // AskProvider kayıtlı değil: uygulamada yapay zeka yok.
 
     if (isDev) {
       // @ts-ignore

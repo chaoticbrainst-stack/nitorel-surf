@@ -11,7 +11,6 @@
   import { onMount } from 'svelte'
   import { MaskedScroll } from '@deta/ui'
   import { contextMenu, type CtxItem } from '@deta/ui'
-  import TeletypeEntry from '../../Core/components/Teletype/TeletypeEntry.svelte'
   import { SearchResourceTags, truncate, useDebounce, useLogScope } from '@deta/utils'
   import {
     useResourceManager,
@@ -29,7 +28,6 @@
   import { useConfig, useTeletypeService } from '@deta/services'
   import { provideAI } from '@deta/services/ai'
   import { BUILT_IN_PAGE_PROMPTS } from '@deta/services/constants'
-  import PromptPills from '../components/PromptPills.svelte'
 
   let {
     messagePort,
@@ -177,18 +175,7 @@
         />
         <h1>Taslaklar</h1>
       </div>
-      <TeletypeEntry open={true} hideNavigation />
     </div>
-
-    {#if ($generatingPrompts || suggestedPrompts.length > 0) && hasMentions}
-      <div class="prompts-wrapper">
-        <PromptPills
-          promptItems={suggestedPrompts}
-          direction={'vertical'}
-          on:click={handleRunPrompt}
-        />
-      </div>
-    {/if}
 
     {#if !hasMentions}
       <section class="contents-wrapper">
