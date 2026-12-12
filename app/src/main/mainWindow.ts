@@ -13,6 +13,7 @@ import { IPC_EVENTS_MAIN } from '@deta/services/ipc'
 import { setupPermissionHandlers } from './permissionHandler'
 import { isBlockedGuestPopup } from './guestPopupPolicy'
 import { applyCSPToSession } from './csp'
+import { safeRequestHost, isAuthDiagnosticHost, safeNetworkError } from './authDiagnostics'
 import {
   isAppSetup,
   normalizeElectronUserAgent,
@@ -161,35 +162,45 @@ export function createWindow() {
     }
   })()
 
-  if (process.env.NITOREL_SURF_PERF_LOG === '1') {
-    // Print requests that take long or fail, to find what holds a page back.
-    const startedAt = new Map<number, { at: number; url: string }>()
-    webRequestManager.addBeforeRequest(webviewSession, (details, callback) => {
-      startedAt.set(details.id, { at: Date.now(), url: details.url })
-      callback({})
-    })
-    const report = (id: number, url: string, outcome: string) => {
+  const perfLog = process.env.NITOREL_SURF_PERF_LOG === '1'
+  const authLog = process.env.NITOREL_SURF_AUTH_LOG === '1'
+  if (perfLog || authLog) {
+    // Opt-in diagnostics only. Never retain or print URLs, tokens, or headers.
+    const startedAt = new Map<number, { at: number; host: string }>()
+    if (perfLog) {
+      webRequestManager.addBeforeRequest(webviewSession, (details, callback) => {
+        if (startedAt.size >= 4096) startedAt.delete(startedAt.keys().next().value!)
+        startedAt.set(details.id, { at: Date.now(), host: safeRequestHost(details.url) })
+        callback({})
+      })
+    }
+    const report = (id: number, url: string, outcome: string, status?: number) => {
+      const host = safeRequestHost(url)
       const started = startedAt.get(id)
       startedAt.delete(id)
-      if (started === undefined) return
-      const took = Date.now() - started.at
-      if (took > 1500 || outcome !== 'ok') {
-        console.log(`[perf] request ${took} ms ${outcome}: ${url.slice(0, 160)}`)
+      if (authLog && isAuthDiagnosticHost(host)) {
+        console.log(`[auth] ${host} ${status ?? outcome}`)
       }
-    }
-    webviewSession.webRequest.onCompleted((d) => report(d.id, d.url, 'ok'))
-    webviewSession.webRequest.onErrorOccurred((d) => report(d.id, d.url, d.error))
-    setInterval(() => {
-      const now = Date.now()
-      for (const [id, started] of startedAt) {
-        if (now - started.at > 10000) {
-          console.log(
-            `[perf] request still pending after ${now - started.at} ms: ${started.url.slice(0, 160)}`
-          )
-          startedAt.delete(id)
+      if (perfLog && started !== undefined) {
+        const took = Date.now() - started.at
+        if (took > 1500 || outcome !== 'ok' || (status !== undefined && status >= 400)) {
+          console.log(`[perf] request ${took} ms ${status ?? outcome}: ${host}`)
         }
       }
-    }, 5000).unref?.()
+    }
+    webviewSession.webRequest.onCompleted((d) => report(d.id, d.url, 'ok', d.statusCode))
+    webviewSession.webRequest.onErrorOccurred((d) => report(d.id, d.url, safeNetworkError(d.error)))
+    if (perfLog) {
+      setInterval(() => {
+        const now = Date.now()
+        for (const [id, started] of startedAt) {
+          if (now - started.at > 10000) {
+            console.log(`[perf] request still pending after ${now - started.at} ms: ${started.host}`)
+            startedAt.delete(id)
+          }
+        }
+      }, 5000).unref?.()
+    }
   }
 
   webRequestManager.addBeforeRequest(webviewSession, (details, callback) => {
@@ -526,7 +537,7 @@ function setupMainWindowWebContentsHandlers(
   })
 
   contents.on('will-attach-webview', (_event, webPreferences, _params) => {
-    webPreferences.webSecurity = !isDev
+    webPreferences.webSecurity = true
     webPreferences.sandbox = true
     webPreferences.nodeIntegration = false
     webPreferences.contextIsolation = true
@@ -648,7 +659,7 @@ function setupWebContentsViewWebContentsHandlers(contents: Electron.WebContents)
   attachContextMenu(contents)
 
   contents.on('will-attach-webview', (_event, webPreferences, _params) => {
-    webPreferences.webSecurity = !isDev
+    webPreferences.webSecurity = true
     webPreferences.sandbox = true
     webPreferences.nodeIntegration = false
     webPreferences.contextIsolation = true

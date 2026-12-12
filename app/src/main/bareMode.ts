@@ -1,6 +1,8 @@
 import { app, BrowserWindow, session } from 'electron'
 import { normalizeElectronUserAgent } from './userAgent'
 import { createBareProfile } from './bareProfile'
+import { safeRequestHost, isAuthDiagnosticHost, safeNetworkError } from './authDiagnostics'
+import { configureBarePermissions } from './barePermissions'
 
 /*
  * NITOREL_SURF_BARE=<url> opens a clean, isolated Electron window without Surf's
@@ -18,7 +20,20 @@ export function runBareModeIfRequested(): boolean {
 
   app.whenReady().then(async () => {
     const ses = session.fromPartition('nitorel-bare')
+    configureBarePermissions(ses)
     ses.setUserAgent(normalizeElectronUserAgent(ses.getUserAgent(), false))
+    if (process.env.NITOREL_SURF_AUTH_LOG === '1') {
+      ses.webRequest.onCompleted((d) => {
+        const host = safeRequestHost(d.url)
+        if (isAuthDiagnosticHost(host)) console.log(`[auth] ${host} ${d.statusCode}`)
+      })
+      ses.webRequest.onErrorOccurred((d) => {
+        const host = safeRequestHost(d.url)
+        if (isAuthDiagnosticHost(host)) {
+          console.log(`[auth] ${host} ${safeNetworkError(d.error)}`)
+        }
+      })
+    }
     const win = new BrowserWindow({
       width: 1280,
       height: 860,
