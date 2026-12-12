@@ -70,7 +70,7 @@ export class WCView {
         nodeIntegration: false,
         contextIsolation: true,
         sandbox: opts.sandbox ?? true,
-        webSecurity: !isDev,
+        webSecurity: true,
         scrollBounce: true,
         defaultFontSize: 16,
         spellcheck: false,
@@ -78,7 +78,7 @@ export class WCView {
         preload: opts.preload || webPagePreload(),
         additionalArguments: opts.additionalArguments || [],
         transparent: opts.transparent,
-        webviewTag: true,
+        webviewTag: opts.sandbox === false,
         backgroundColor
       }
     })
@@ -143,7 +143,7 @@ export class WCView {
         nodeIntegration: false,
         contextIsolation: true,
         sandbox: true,
-        webSecurity: !isDev,
+        webSecurity: true,
         scrollBounce: true,
         defaultFontSize: 16,
         autoplayPolicy: 'document-user-activation-required',
@@ -526,7 +526,8 @@ export class WCViewManager extends EventEmitterBase<WCViewManagerEvents> {
               ? ['--disable-tab-switching-shortcuts']
               : [])
           ],
-          sandbox: false,
+          // Remote tabs must never start with the privileged resource renderer.
+          sandbox: !newIsSurfUrl,
           preload: newIsSurfUrl
             ? path.resolve(__dirname, '../preload/resource.js')
             : webPagePreload()
