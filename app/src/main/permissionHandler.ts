@@ -145,6 +145,8 @@ const allowedExternalProtocol = (
 export function setupPermissionHandlers(session: Electron.Session) {
   const sessionId = session.getStoragePath() || 'default'
 
+  // Do not grant device access without a dedicated device chooser and consent flow.
+  session.setDevicePermissionHandler(() => false)
   session.setPermissionCheckHandler((_contents, permission, requestingOrigin, details) =>
     checkPermission(permission, requestingOrigin, details, getPermissionConfig()[sessionId])
   )
