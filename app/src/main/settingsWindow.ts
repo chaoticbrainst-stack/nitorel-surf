@@ -1,5 +1,6 @@
 import { app, BrowserWindow, session, shell } from 'electron'
 import { appIcon } from './appIcon'
+import { isAllowedSettingsLink } from './guestPopupPolicy'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import { applyCSPToSession } from './csp'
@@ -71,7 +72,7 @@ export function createSettingsWindow(tab?: SettingsWindowTab) {
       'https://aistudio.google.com'
     ]
 
-    let isAllowedUrl = ALLOWED_DOMAINS.some((domain) => details.url.startsWith(domain))
+    const isAllowedUrl = isAllowedSettingsLink(details.url, ALLOWED_DOMAINS)
     if (isAllowedUrl) {
       shell.openExternal(details.url)
     }
