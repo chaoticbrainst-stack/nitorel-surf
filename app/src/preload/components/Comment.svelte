@@ -87,13 +87,13 @@
       parseHashtags
       submitOnEnter
       autofocus={false}
-      placeholder="Jot down your thoughts…"
+      placeholder="Düşüncelerini not al…"
     />
   </div>
 
   <div class="footer">
     {#if didSave}
-      <div data-tooltip="Saved!" class="success" transition:slide={{ axis: 'x' }}>
+      <div data-tooltip="Kaydedildi!" class="success" transition:slide={{ axis: 'x' }}>
         <Icon name="check" />
         <!-- <p>Saved!</p> -->
       </div>
@@ -105,11 +105,11 @@
 
     <CopyButton {text} />
 
-    <Button on:click={handleRemove} tooltip="Remove Comment">
+    <Button on:click={handleRemove} tooltip="Yorumu Kaldır">
       <IconConfirmation bind:this={removeIcon} name="trash" confirmationIcon="spinner" />
     </Button>
 
-    <Button on:click={handleClose} tooltip="Close Comment" icon="close" />
+    <Button on:click={handleClose} tooltip="Yorumu Kapat" icon="close" />
   </div>
 </Wrapper>
 

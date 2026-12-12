@@ -62,5 +62,5 @@ export interface NotebookEntry {
 }
 
 export const NotebookDefaults = {
-  NOTE_DEFAULT_NAME: 'Untitled Note'
+  NOTE_DEFAULT_NAME: 'Adsız Not'
 } as const

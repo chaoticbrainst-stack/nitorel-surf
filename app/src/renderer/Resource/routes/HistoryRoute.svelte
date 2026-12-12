@@ -14,11 +14,11 @@
 </script>
 
 <svelte:head>
-  <title>History</title>
+  <title>Geçmiş</title>
 </svelte:head>
 
 <div class="content">
-  <h1>History</h1>
+  <h1>Geçmiş</h1>
 
   <div class="container-list">
     <!--<span class="label">Notes</span>-->

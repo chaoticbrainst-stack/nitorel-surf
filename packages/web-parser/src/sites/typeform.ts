@@ -138,7 +138,7 @@ export class TypeformParser extends WebAppExtractorActions {
       const formNameInput = document.querySelector('[data-qa="editable-form-title"]') as
         | HTMLInputElement
         | undefined
-      const formName = formNameInput?.value ?? 'Untitled Form'
+      const formName = formNameInput?.value ?? 'Adsız Form'
 
       return {
         table_id: sanitizeHTML(formId),

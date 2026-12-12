@@ -5,7 +5,7 @@
   import Button, { type ButtonKind } from './Button.svelte'
 
   export let text = ''
-  export let tooltip = 'Copy to clipboard'
+  export let tooltip = 'Panoya kopyala'
   export let kind: ButtonKind = 'standard'
 
   const { copy, copied } = useClipboard()

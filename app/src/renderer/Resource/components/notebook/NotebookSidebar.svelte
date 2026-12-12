@@ -107,7 +107,7 @@
 
     await notebookManager.createNotebook(
       {
-        name: 'Untitled Notebook'
+        name: 'Adsız Defter'
       },
       true
     )
@@ -123,11 +123,11 @@
 
   const handleDeleteNotebook = async (notebook: Notebook) => {
     const { closeType: confirmed } = await openDialog({
-      title: `Delete <i>${truncate(notebook.nameValue, 26)}</i>`,
-      message: `This can't be undone. <br>Your resources won't be deleted.`,
+      title: `Sil: <i>${truncate(notebook.nameValue, 26)}</i>`,
+      message: `Bu işlem geri alınamaz. <br>Kaynakların silinmeyecek.`,
       actions: [
-        { title: 'Cancel', type: 'reset' },
-        { title: 'Delete', type: 'submit', kind: 'danger' }
+        { title: 'İptal', type: 'reset' },
+        { title: 'Sil', type: 'submit', kind: 'danger' }
       ]
     })
     if (!confirmed) return
@@ -151,11 +151,11 @@
 
   const onDeleteResource = async (resource: Resource) => {
     const { closeType: confirmed } = await openDialog({
-      title: `Delete <i>${truncate(resource.metadata.name, 26)}</i>`,
-      message: `This can't be undone.`,
+      title: `Sil: <i>${truncate(resource.metadata.name, 26)}</i>`,
+      message: `Bu işlem geri alınamaz.`,
       actions: [
-        { title: 'Cancel', type: 'reset' },
-        { title: 'Delete', type: 'submit', kind: 'danger' }
+        { title: 'İptal', type: 'reset' },
+        { title: 'Sil', type: 'submit', kind: 'danger' }
       ]
     })
     if (!confirmed) return
@@ -231,7 +231,7 @@
     <header class="px pt">
       <Button size="md" onclick={() => (open = true)}>
         <Icon name="sidebar.left" style="opacity: 0.5;" />
-        <span class="typo-title-sm" style="opacity: 0.5;">Show Sources</span>
+        <span class="typo-title-sm" style="opacity: 0.5;">Kaynakları Göster</span>
       </Button>
     </header>
   {:else if notebookId === 'drafts'}
@@ -239,10 +239,10 @@
       <div class="hstack" style="gap: 0.5rem;">
         <Button size="md" onclick={() => (open = false)}>
           <Icon name="sidebar.left" style="opacity: 0.5;" />
-          <span class="typo-title-sm" style="opacity: 0.5;">Hide Sources</span>
+          <span class="typo-title-sm" style="opacity: 0.5;">Kaynakları Gizle</span>
         </Button>
         <!--<h1>
-          {query ? 'Search Results' : 'Drafts'}
+          {query ? 'Arama Sonuçları' : 'Taslaklar'}
         </h1>-->
       </div>
       <div class="hstack" style="gap: 0.5rem;">
@@ -264,7 +264,7 @@
       >
         {#snippet children([resources, searchResult, searching])}
           {#if !query || (searchResult ?? resources).length > 0}
-            <NotebookSidebarSection title="Notes" class="chapters" open={query}>
+            <NotebookSidebarSection title="Notlar" class="chapters" open={query}>
               <ul>
                 {#each searchResult ?? resources as resource (resource.id)}
                   <ResourceLoader {resource}>
@@ -292,12 +292,12 @@
       >
         {#snippet children([resources, searchResult, searching])}
           {#if !query || (searchResult ?? resources).length > 0}
-            <NotebookSidebarSection title="Media" class="sources" open>
+            <NotebookSidebarSection title="Medya" class="sources" open>
               {#if (searchResult ?? resources).length <= 0}
                 <div class="px py">
                   <div class="empty">
                     <p class="typo-title-sm">
-                      Add webpages to this notebook for them to show up here. <!--or drop in files to add to this notebook.-->
+                      Burada görünmeleri için bu deftere web sayfaları ekle. <!--or drop in files to add to this notebook.-->
                     </p>
                   </div>
                 </div>
@@ -324,7 +324,7 @@
                 </div>
                 {#if resourceRenderCnt < (searchResult ?? resources).length}
                   <div style="text-align:center;width:100%;margin-top:1rem;">
-                    <span class="typo-title-sm" style="opacity: 0.5;">Scroll to load more</span>
+                    <span class="typo-title-sm" style="opacity: 0.5;">Daha fazlası için kaydır</span>
                   </div>
                 {/if}
               {/if}
@@ -338,7 +338,7 @@
       <div class="hstack" style="gap: 0.5rem;">
         <Button size="md" onclick={() => (open = false)}>
           <Icon name="sidebar.left" style="opacity: 0.5;" />
-          <span class="typo-title-sm" style="opacity: 0.5;">Hide Sources</span>
+          <span class="typo-title-sm" style="opacity: 0.5;">Kaynakları Gizle</span>
         </Button>
       </div>
       <div class="hstack" style="gap: 0.5rem;">
@@ -347,13 +347,13 @@
     </header>
     <!--<section style="height: 4rem; padding-inline: 1.5rem; padding-block: 1rem;">
       <h1>
-        {query ? 'Search Results' : 'Nitorel Surf'}
+        {query ? 'Arama Sonuçları' : 'Nitorel Surf'}
       </h1>
     </section>-->
     <MaskedScroll --padding={'0.5rem 0.5rem 0rem 0.5rem'}>
       {#if !query || (query !== null && query.length > 0 && notebooksList.length > 0)}
         <NotebookSidebarSection
-          title="Notebooks"
+          title="Defterler"
           class="notebooks"
           open={query}
           --closed-height="15rem"
@@ -367,7 +367,7 @@
                 onclick={async (event) => {
                   const notebook = await notebookManager.createNotebook(
                     {
-                      name: 'Untitled Notebook'
+                      name: 'Adsız Defter'
                     },
                     true
                   )
@@ -388,7 +388,7 @@
                 }}
               >
                 <NotebookCover
-                  title="Drafts"
+                  title="Taslaklar"
                   height="18ch"
                   fontSize="0.9rem"
                   color={[
@@ -417,25 +417,25 @@
                       !notebook.data.pinned
                         ? {
                             type: 'action',
-                            text: 'Add to Favorites',
+                            text: 'Favorilere Ekle',
                             icon: 'heart',
                             action: () => handlePinNotebook(notebook.id)
                           }
                         : {
                             type: 'action',
-                            text: 'Remove from Favorites',
+                            text: 'Favorilerden Çıkar',
                             icon: 'heart.off',
                             action: () => handleUnPinNotebook(notebook.id)
                           },
                       /*{
                         type: 'action',
-                        text: 'Rename',
+                        text: 'Yeniden Adlandır',
                       icon: 'edit',
                         action: () => (isRenamingNotebook = notebook.id)
                       },*/
                       {
                         type: 'action',
-                        text: 'Customize',
+                        text: 'Özelleştir',
                         icon: 'edit',
                         action: () => (isCustomizingNotebook = notebook)
                       },
@@ -443,7 +443,7 @@
                       {
                         type: 'action',
                         kind: 'danger',
-                        text: 'Delete',
+                        text: 'Sil',
                         icon: 'trash',
                         action: () => handleDeleteNotebook(notebook)
                       }
@@ -469,7 +469,7 @@
       >
         {#snippet children([resources, searchResult, searching])}
           {#if !query || (searchResult ?? resources).length > 0}
-            <NotebookSidebarSection title="Notes" class="chapters" open={query}>
+            <NotebookSidebarSection title="Notlar" class="chapters" open={query}>
               <ul>
                 {#if !query}
                   <NotebookSidebarNoteName onclick={() => handleCreateNote()} />
@@ -500,12 +500,12 @@
       >
         {#snippet children([resources, searchResult, searching])}
           {#if !query || (searchResult ?? resources).length > 0}
-            <NotebookSidebarSection title="Media" class="sources" open>
+            <NotebookSidebarSection title="Medya" class="sources" open>
               {#if (searchResult ?? resources).length <= 0}
                 <div class="px py">
                   <div class="empty">
                     <p class="typo-title-sm">
-                      Add webpages to this notebook for them to show up here. <!--or drop in files to add to this notebook.-->
+                      Burada görünmeleri için bu deftere web sayfaları ekle. <!--or drop in files to add to this notebook.-->
                     </p>
                   </div>
                 </div>
@@ -532,7 +532,7 @@
                 </div>
                 {#if resourceRenderCnt < (searchResult ?? resources).length}
                   <div style="text-align:center;width:100%;margin-top:1rem;">
-                    <span class="typo-title-sm" style="opacity: 0.5;">Scroll to load more</span>
+                    <span class="typo-title-sm" style="opacity: 0.5;">Daha fazlası için kaydır</span>
                   </div>
                 {/if}
               {/if}
@@ -556,10 +556,10 @@
           <div class="hstack" style="gap: 0.5rem; ">
             <Button size="md" onclick={() => (open = false)}>
               <Icon name="sidebar.left" style="opacity: 0.5;" />
-              <span class="typo-title-sm" style="opacity: 0.5;">Hide Sources</span>
+              <span class="typo-title-sm" style="opacity: 0.5;">Kaynakları Gizle</span>
             </Button>
             <!--<h1>
-              {query ? 'Search Results' : notebook ? notebook.nameValue : title}
+              {query ? 'Arama Sonuçları' : notebook ? notebook.nameValue : title}
             </h1>-->
           </div>
           <div class="hstack" style="gap: 0.5rem;">
@@ -579,7 +579,7 @@
                   items: [
                     {
                       type: 'action',
-                      text: 'Customize',
+                      text: 'Özelleştir',
                       icon: 'edit',
                       action: () => (isCustomizingNotebook = notebook)
                     },
@@ -587,7 +587,7 @@
                     {
                       type: 'action',
                       kind: 'danger',
-                      text: 'Delete',
+                      text: 'Sil',
                       icon: 'trash',
                       action: () => handleDeleteNotebook(notebook)
                     }
@@ -598,7 +598,7 @@
           {/if}
 
           {#if !query || filterNoteResources(notebook.contents, searchResult).length > 0}
-            <NotebookSidebarSection title="Notes" class="chapters" open={query}>
+            <NotebookSidebarSection title="Notlar" class="chapters" open={query}>
               <ul>
                 {#if !query}
                   <NotebookSidebarNoteName onclick={() => handleCreateNote()} />
@@ -613,7 +613,7 @@
               </ul>
             </NotebookSidebarSection>
           {:else if !query}
-            <NotebookSidebarSection title="Notes" class="chapters" open={query}>
+            <NotebookSidebarSection title="Notlar" class="chapters" open={query}>
               <ul>
                 <NotebookSidebarNoteName onclick={() => handleCreateNote()} />
               </ul>
@@ -621,12 +621,12 @@
           {/if}
 
           {#if !query || filterOtherResources(notebook.contents, searchResult).length > 0}
-            <NotebookSidebarSection title="Media" class="sources" open>
+            <NotebookSidebarSection title="Medya" class="sources" open>
               {#if filterOtherResources(notebook.contents, searchResult).length <= 0}
                 <div class="px py">
                   <div class="empty">
                     <p class="typo-title-sm">
-                      Add webpages to this notebook for them to show up here. <!--or drop in files to add to this notebook.-->
+                      Burada görünmeleri için bu deftere web sayfaları ekle. <!--or drop in files to add to this notebook.-->
                     </p>
                   </div>
                 </div>
@@ -654,7 +654,7 @@
                 </div>
                 {#if resourceRenderCnt < filterOtherResources(notebook.contents, searchResult).length}
                   <div style="text-align:center;width:100%;margin-top:1rem;">
-                    <span class="typo-title-sm" style="opacity: 0.5;">Scroll to load more</span>
+                    <span class="typo-title-sm" style="opacity: 0.5;">Daha fazlası için kaydır</span>
                   </div>
                 {/if}
               {/if}

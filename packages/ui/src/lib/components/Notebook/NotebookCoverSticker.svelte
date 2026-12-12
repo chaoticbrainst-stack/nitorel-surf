@@ -85,7 +85,7 @@
   
   {#if url}
     <img 
-      alt="Sticker"
+      alt="Çıkartma"
       src={url}
       draggable="false" 
     />

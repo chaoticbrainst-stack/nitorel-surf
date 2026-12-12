@@ -104,7 +104,7 @@
     class="teletype-provider"
     options={{
       iconComponent: DynamicIcon,
-      placeholder: 'Ask a question, write a note, enter a URL or search the web…',
+      placeholder: 'Bir soru sor, not yaz, adres gir ya da web’de ara…',
       localSearch: false,
       open: true
     }}

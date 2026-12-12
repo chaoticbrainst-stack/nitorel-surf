@@ -52,14 +52,14 @@
   >
     <button
       on:click|stopPropagation|preventDefault={handleAdd}
-      title={position === 'row' ? 'Add row' : 'Add column'}
+      title={position === 'row' ? 'Satır ekle' : 'Sütun ekle'}
     >
       <Icon name="add" size="12px" style="pointer-events: none;" />
     </button>
 
     <button
       on:click|stopPropagation|preventDefault={handleRemove}
-      title={position === 'row' ? 'Remove row' : 'Remove column'}
+      title={position === 'row' ? 'Satırı kaldır' : 'Sütunu kaldır'}
     >
       <Icon name="minus" size="12px" style="pointer-events: none;" />
     </button>

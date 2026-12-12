@@ -25,7 +25,7 @@ export function createSettingsWindow(tab?: SettingsWindowTab) {
     show: false,
     resizable: false,
     autoHideMenuBar: true,
-    title: 'Settings',
+    title: 'Ayarlar',
     frame: !isMac(),
     trafficLightPosition: { x: 24, y: 24 },
     titleBarStyle: isMac() ? 'hidden' : 'default',

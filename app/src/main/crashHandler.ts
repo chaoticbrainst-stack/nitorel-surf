@@ -115,9 +115,9 @@ export class CrashHandler {
     if (this.mainWindow) {
       const response = await this.showErrorMessage(
         this.mainWindow,
-        'Website Failed to Load',
-        'The webpage has crashed. Would you like to close or reload it?',
-        ['Close Page', 'Reload'],
+        'Web Sitesi Yüklenemedi',
+        'Web sayfası çöktü. Kapatmak mı yoksa yeniden yüklemek mi istersin?',
+        ['Sayfayı Kapat', 'Yeniden Yükle'],
         'warning'
       )
       if (!webContents.isDestroyed()) {
@@ -154,9 +154,9 @@ export class CrashHandler {
       if (this.mainWindow) {
         const response = await this.showErrorMessage(
           this.mainWindow,
-          'Webpage Unresponsive',
-          'The webpage is not responding. Would you like to wait or close it?',
-          ['Wait', 'Close Tab', 'Reload'],
+          'Web Sayfası Yanıt Vermiyor',
+          'Web sayfası yanıt vermiyor. Beklemek mi yoksa kapatmak mı istersin?',
+          ['Bekle', 'Sekmeyi Kapat', 'Yeniden Yükle'],
           'warning'
         )
         if (!webContents.isDestroyed()) {
@@ -226,9 +226,9 @@ export class CrashHandler {
         if (this.mainWindow) {
           const { response } = await this.showErrorMessage(
             this.mainWindow,
-            'Application Error',
-            'Nitorel Surf encountered a critical error. Would you like to reload the application?',
-            ['Reload', 'Close App'],
+            'Uygulama Hatası',
+            'Nitorel Surf kritik bir hatayla karşılaştı. Uygulamayı yeniden yüklemek ister misin?',
+            ['Yeniden Yükle', 'Uygulamayı Kapat'],
             'error'
           )
 
@@ -259,15 +259,15 @@ export class CrashHandler {
         !this.childErrorDialogOpen
       ) {
         this.childErrorDialogOpen = true
-        let msgDetail = `Child process error\nType: ${details.type}\nReason: ${details.reason}\nExit Code: ${details.exitCode}`
+        let msgDetail = `Alt süreç hatası\nTür: ${details.type}\nNeden: ${details.reason}\nÇıkış Kodu: ${details.exitCode}`
         if (details.serviceName) {
-          msgDetail += `\nService Name: ${details.serviceName}`
+          msgDetail += `\nServis Adı: ${details.serviceName}`
         }
         if (details.name) {
-          msgDetail += `\nName: ${details.name}`
+          msgDetail += `\nAd: ${details.name}`
         }
-        msgDetail += `\n\nIf browsing or audio is affected, save your work and restart Nitorelsurf.\nDiagnostic log: ${logPath}`
-        void this.showErrorMessage(this.mainWindow, 'Background Service Interrupted', msgDetail)
+        msgDetail += `\n\nGezinme veya ses etkilendiyse çalışmanı kaydet ve Nitorel Surf’ü yeniden başlat.\nTanılama günlüğü: ${logPath}`
+        void this.showErrorMessage(this.mainWindow, 'Arka Plan Servisi Kesildi', msgDetail)
           .catch((error) => {
             this.log.warn('Could not show child process error:', error)
           })

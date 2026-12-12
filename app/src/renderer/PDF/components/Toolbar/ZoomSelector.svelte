@@ -4,10 +4,10 @@
   import { clsx } from 'clsx'
 
   const presets = new Map([
-    ['auto', 'Auto'],
-    ['page-actual', 'Actual Size'],
-    ['page-fit', 'Page Fit'],
-    ['page-width', 'Page Width']
+    ['auto', 'Otomatik'],
+    ['page-actual', 'Gerçek Boyut'],
+    ['page-fit', 'Sayfaya Sığdır'],
+    ['page-width', 'Sayfa Genişliği']
   ])
 
   const zoomVals = new Map([
@@ -37,7 +37,7 @@
         e.stopPropagation()
       }}
     >
-      <span class="sr-only">Open zoom options</span>
+      <span class="sr-only">Yakınlaştırma seçeneklerini aç</span>
       <div class="flex px-1 w-full">
         <span class={`flex-1 px-1 ${$pdfSlickStore?.pdfSlick ? 'opacity-100' : 'opacity-0'}`}>
           {$pdfSlickStore?.scaleValue && presets.has($pdfSlickStore?.scaleValue)

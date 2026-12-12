@@ -282,23 +282,23 @@ export const parseAIError = (e: any) => {
 
   if (e instanceof TooManyRequestsError) {
     error = PageChatMessageSentEventError.TooManyRequests
-    content = 'Too many requests. Please try again later.'
+    content = 'Çok fazla istek. Lütfen daha sonra tekrar dene.'
   } else if (e instanceof APIKeyMissingError) {
     error = PageChatMessageSentEventError.APIKeyMissing
-    content = 'API key is missing. Configure an API key in your Settings to continue.'
+    content = 'API anahtarı eksik. Devam etmek için Ayarlar’da bir API anahtarı yapılandır.'
   } else if (e instanceof BadRequestError) {
     error = PageChatMessageSentEventError.BadRequest
     content =
-      e.message || 'The AI server sent a bad request response, you can try modifying your query'
+      e.message || 'AI sunucusu hatalı istek yanıtı gönderdi, sorgunu değiştirmeyi deneyebilirsin'
   } else if (e instanceof UnauthorizedError) {
     error = PageChatMessageSentEventError.Unauthorized
     content =
-      'Unauthorized, please check your API key and make sure you have right access permissions.'
+      'Yetkisiz; lütfen API anahtarını ve erişim izinlerini kontrol et.'
   } else {
-    content = 'Encountered an unexpected error: ' + (e?.message || String(e))
+    content = 'Beklenmeyen bir hatayla karşılaşıldı: ' + (e?.message || String(e))
   }
   if (typeof e === 'string' && e.toLowerCase().includes('Content is too long'.toLowerCase())) {
-    content = 'The content is too long to process. Please try a more specific question.'
+    content = 'İçerik işlenemeyecek kadar uzun. Lütfen daha belirli bir soru dene.'
   }
 
   if (typeof e === 'string' && e.includes('RAG Empty Context')) {
@@ -632,29 +632,29 @@ export const parseChatOutputToSurfletCode = async (output: AIChatMessageParsed) 
 }
 
 const prepLoadingPhrases = [
-  'Analysing your context…',
-  'Getting to the essence…',
-  'Surfing the data…',
-  'Unpacking details…',
-  'Summoning the goodies…',
-  'Charging the knowledge battery…',
-  'Gathering bits of brilliance…',
-  'Preparing the magic…',
-  'Crafting the wisdom…',
-  'Cooking up the insights…',
-  'Brewing the brilliance…'
+  'Bağlamın analiz ediliyor…',
+  'Özüne iniliyor…',
+  'Verilerde geziniliyor…',
+  'Ayrıntılar açılıyor…',
+  'Güzellikler çağrılıyor…',
+  'Bilgi pili şarj ediliyor…',
+  'Parlak fikirler toplanıyor…',
+  'Sihir hazırlanıyor…',
+  'Bilgelik işleniyor…',
+  'İçgörüler pişiriliyor…',
+  'Zekâ demleniyor…'
 ]
 
 const writingLoadingPhrases = [
   'Writing…',
   'Composing…',
-  'Gathering thoughts…',
-  'Crafting the words…',
-  'Weaving the wisdom…',
-  'Spinning the story…',
-  'Painting the picture…',
-  'Sculpting the text…',
-  'Inking the ideas…'
+  'Düşünceler toplanıyor…',
+  'Kelimeler işleniyor…',
+  'Bilgelik dokunuyor…',
+  'Hikâye örülüyor…',
+  'Resim çiziliyor…',
+  'Metin şekillendiriliyor…',
+  'Fikirler kâğıda dökülüyor…'
 ]
 
 export const getPrepPhrase = () => {

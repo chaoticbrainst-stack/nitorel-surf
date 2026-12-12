@@ -6,7 +6,7 @@
 </script>
 
 <NodeViewWrapper class="svelte-component" as="output">
-  <span class="label" contenteditable="true">AI Output</span>
+  <span class="label" contenteditable="true">AI Çıktısı</span>
 
   <!-- Content is inserted here -->
   <NodeViewContent />

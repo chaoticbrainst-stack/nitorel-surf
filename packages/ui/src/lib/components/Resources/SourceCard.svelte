@@ -194,7 +194,7 @@
             {#if showSaved}
               <div class="saved-info">
                 <Icon name="check" size="17px" color="rgb(6, 158, 54)" />
-                <span class="subtitle typo-title-sm">Added to Nitorel Surf</span>
+                <span class="subtitle typo-title-sm">Nitorel Surf’e eklendi</span>
               </div>
             {/if}
           </div>

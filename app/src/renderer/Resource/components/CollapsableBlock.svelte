@@ -366,7 +366,7 @@
                     on:click|stopPropagation
                     disabled={!isEditable}
                     value={title}
-                    placeholder="Name"
+                    placeholder="Ad"
                     class="text-base font-medium bg-gray-800 w-full rounded-md p-1 bg-transparent focus:outline-none opacity-60 focus:opacity-100"
                   />
                 {/if}
@@ -469,7 +469,7 @@
                   on:click|stopPropagation
                   disabled={!isEditable}
                   value={title}
-                  placeholder="Name"
+                  placeholder="Ad"
                   class="text-base font-medium bg-gray-800 w-full rounded-md p-1 bg-transparent focus:outline-none opacity-60 focus:opacity-100"
                 />
               {/if}

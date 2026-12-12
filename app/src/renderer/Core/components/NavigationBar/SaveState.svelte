@@ -160,13 +160,13 @@
         {:else if resource.type !== ResourceTypes.DOCUMENT_SPACE_NOTE}
           <button class="list-item save-to-surf" disabled>
             <Icon name="check" size="19px" color="rgb(6, 158, 54)" />
-            <div class="list-item-label">Added to Nitorel Surf!</div>
+            <div class="list-item-label">Nitorel Surf’e eklendi!</div>
           </button>
         {/if}
       {:else}
         <button class="list-item save-to-surf" onclick={saveToSurf}>
           <Icon name="save" />
-          <div class="list-item-label">Add to Nitorel Surf</div>
+          <div class="list-item-label">Nitorel Surf’e ekle</div>
         </button>
       {/if}
     </div>

@@ -17,8 +17,8 @@
     ({
       code: error.code,
       name: 'UNKNOWN_ERROR',
-      title: 'Failed to load website',
-      description: 'An error occurred while trying to load the page.'
+      title: 'Web sitesi yüklenemedi',
+      description: 'Sayfa yüklenirken bir hata oluştu.'
     } as WebContentsErrorParsed)
 
   function handleReload() {
@@ -38,7 +38,7 @@
 
     <p class="code">{prettyError.name} ({prettyError.code})</p>
 
-    <button on:click={handleReload}> Reload Page </button>
+    <button on:click={handleReload}> Sayfayı Yenile </button>
   </div>
 </div>
 

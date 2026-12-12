@@ -45,7 +45,7 @@
         bind:this={videoRefs.horizontal}
       ></video>
     </label>
-    <span>Horizontal Tabs</span>
+    <span>Yatay Sekmeler</span>
   </div>
   <div class="radio-item">
     <input
@@ -69,7 +69,7 @@
         bind:this={videoRefs.vertical}
       ></video>
     </label>
-    <span>Vertical Tabs</span>
+    <span>Dikey Sekmeler</span>
   </div>
 </div>
 

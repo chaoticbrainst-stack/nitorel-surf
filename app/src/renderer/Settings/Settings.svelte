@@ -46,7 +46,9 @@
   ) as SettingsWindowTab | null
 
   const isDefaultBrowser = writable(false)
-  const activeTab = writable<SettingsWindowTab>(tabParam ?? 'nitorel')
+  const activeTab = writable<SettingsWindowTab>(
+    tabParam && tabParam !== 'ai' ? tabParam : 'nitorel'
+  )
   const models = writable<Model[]>([])
   const selectedModel = writable<string>('')
 
@@ -61,7 +63,7 @@
     try {
       // @ts-ignore
       await window.backend.sffs.js__backend_run_migration()
-      migrationOutput.innerText = 'Migration complete!'
+      migrationOutput.innerText = 'Taşıma tamamlandı!'
     } catch (error) {
       console.error(error)
       migrationOutput.innerText = error
@@ -153,12 +155,12 @@
     window.api.deanonymizeUser()
 
     const { closeType: confirmed } = await openDialog({
-      title: 'Share your email with us',
+      title: 'E-postanı bizimle paylaş',
       message:
-        'Accepting will share your email with us, and allow us to contact you based on your Nitorel Surf usage. No spam, we promise.<br><br> (Nitorel Surf will restart after accepting)',
+        'Kabul edersen e-postanı bizimle paylaşır ve Nitorel Surf kullanımına göre seninle iletişime geçmemize izin verirsin. Spam yok, söz.<br><br> (Kabul ettikten sonra Nitorel Surf yeniden başlar)',
       actions: [
-        { title: 'Cancel', type: 'reset' },
-        { title: 'Accept', type: 'submit' }
+        { title: 'İptal', type: 'reset' },
+        { title: 'Kabul Et', type: 'submit' }
       ]
     })
     if (confirmed) {
@@ -264,16 +266,6 @@
       <h1>Genel</h1>
     </div>
 
-    <div
-      on:click={() => activeTab.set('ai')}
-      role="tab"
-      tabindex="0"
-      class="tab no-drag"
-      class:active={$activeTab === 'ai'}
-    >
-      <Icon name="sparkles" size="20" />
-      <h1>Yapay zekâ</h1>
-    </div>
 
     <!-- <div
       on:click={() => activeTab.set('appearance')}
@@ -320,8 +312,8 @@
 
         {#if isDev}
           <div class="dev-wrapper">
-            <h3>Migration</h3>
-            <button on:click={handleMigration} disabled={migrating}>Run Migration</button>
+            <h3>Taşıma</h3>
+            <button on:click={handleMigration} disabled={migrating}>Taşımayı Çalıştır</button>
             {#if migrating}
               <Icon name="spinner" size="22px" />
             {/if}

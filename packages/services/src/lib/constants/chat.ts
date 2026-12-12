@@ -16,8 +16,8 @@ export enum ContextItemTypes {
 
 export const NO_CONTEXT_MENTION = {
   id: 'general',
-  label: 'No Context',
-  suggestionLabel: 'No Context',
+  label: 'Bağlam Yok',
+  suggestionLabel: 'Bağlam Yok',
   aliases: ['general', 'none', 'no context'],
   icon: 'icon;;circle',
   type: MentionItemType.BUILT_IN
@@ -26,7 +26,7 @@ export const NO_CONTEXT_MENTION = {
 export const EVERYTHING_MENTION = {
   id: ContextItemTypes.EVERYTHING,
   label: 'Nitorel Surf',
-  suggestionLabel: 'All my Stuff',
+  suggestionLabel: 'Tüm Kitaplığım',
   aliases: ['everything', 'all my stuff', 'all your stuff', 'surf'],
   icon: 'icon;;save',
   type: MentionItemType.BUILT_IN
@@ -34,8 +34,8 @@ export const EVERYTHING_MENTION = {
 
 export const INBOX_MENTION = {
   id: ContextItemTypes.INBOX,
-  label: 'Inbox',
-  suggestionLabel: 'Inbox',
+  label: 'Gelen Kutusu',
+  suggestionLabel: 'Gelen Kutusu',
   aliases: ['inbox', 'home', 'stuff', 'surf', 'recent'],
   icon: 'icon;;circle-dot',
   type: MentionItemType.BUILT_IN
@@ -43,16 +43,16 @@ export const INBOX_MENTION = {
 
 export const ACTIVE_CONTEXT_MENTION = {
   id: ContextItemTypes.ACTIVE_SPACE,
-  label: 'Active',
-  suggestionLabel: 'Active Context',
+  label: 'Etkin',
+  suggestionLabel: 'Etkin Defter',
   icon: 'icon;;sparkles',
   type: MentionItemType.BUILT_IN
 } as MentionItem
 
 export const ACTIVE_TAB_MENTION = {
   id: ContextItemTypes.ACTIVE_TAB,
-  label: 'Active Tab',
-  suggestionLabel: 'Active Tab',
+  label: 'Etkin Sekme',
+  suggestionLabel: 'Etkin Sekme',
   aliases: ['tab', 'active'],
   icon: 'icon;;sparkles',
   type: MentionItemType.BUILT_IN
@@ -60,8 +60,8 @@ export const ACTIVE_TAB_MENTION = {
 
 export const TABS_MENTION = {
   id: 'tabs',
-  label: 'Tabs',
-  suggestionLabel: 'Open Tabs',
+  label: 'Sekmeler',
+  suggestionLabel: 'Açık Sekmeler',
   aliases: ['tabs', 'context', 'active'],
   icon: 'icon;;world',
   type: MentionItemType.BUILT_IN
@@ -70,7 +70,7 @@ export const TABS_MENTION = {
 export const WIKIPEDIA_SEARCH_MENTION = {
   id: ContextItemTypes.WIKIPEDIA,
   label: 'Wikipedia',
-  suggestionLabel: 'Ask Wikipedia',
+  suggestionLabel: 'Wikipedia’ya Sor',
   aliases: ['wiki'],
   icon: 'image;;https://en.wikipedia.org/static/favicon/wikipedia.ico',
   type: MentionItemType.BUILT_IN
@@ -78,8 +78,8 @@ export const WIKIPEDIA_SEARCH_MENTION = {
 
 export const BROWSER_HISTORY_MENTION = {
   id: ContextItemTypes.BROWSING_HISTORY,
-  label: 'Browsing History',
-  suggestionLabel: 'Browsing History',
+  label: 'Gezinme Geçmişi',
+  suggestionLabel: 'Gezinme Geçmişi',
   aliases: ['history', 'browser history', 'tabs'],
   icon: 'icon;;history',
   type: MentionItemType.BUILT_IN
@@ -87,8 +87,8 @@ export const BROWSER_HISTORY_MENTION = {
 
 export const WEB_SEARCH_MENTION = {
   id: ContextItemTypes.WEB_SEARCH,
-  label: 'Web Search',
-  suggestionLabel: 'Web Search',
+  label: 'Web Araması',
+  suggestionLabel: 'Web Araması',
   aliases: ['web', 'web search'],
   icon: 'icon;;world',
   type: MentionItemType.BUILT_IN
@@ -97,7 +97,7 @@ export const WEB_SEARCH_MENTION = {
 export const MODEL_CLAUDE_MENTION = {
   id: 'model-anthropic',
   label: 'Claude',
-  suggestionLabel: 'Ask Claude',
+  suggestionLabel: 'Claude’a Sor',
   aliases: ['anthropic', 'claude', 'sonnet'],
   icon: 'icon;;claude',
   type: MentionItemType.MODEL,
@@ -107,7 +107,7 @@ export const MODEL_CLAUDE_MENTION = {
 export const MODEL_GPT_MENTION = {
   id: 'model-openai',
   label: 'ChatGPT',
-  suggestionLabel: 'Ask ChatGPT',
+  suggestionLabel: 'ChatGPT’ye Sor',
   aliases: ['openai', 'gpt', 'gpt-4o'],
   icon: 'icon;;open-ai',
   type: MentionItemType.MODEL,
@@ -117,7 +117,7 @@ export const MODEL_GPT_MENTION = {
 export const MODEL_GEMINI_MENTION = {
   id: 'model-gemini',
   label: 'Gemini',
-  suggestionLabel: 'Ask Gemini',
+  suggestionLabel: 'Gemini’ye Sor',
   aliases: ['gemini', 'flash'],
   icon: 'icon;;gemini',
   type: MentionItemType.MODEL,
@@ -126,8 +126,8 @@ export const MODEL_GEMINI_MENTION = {
 
 export const NOTE_MENTION = {
   id: 'note',
-  label: 'Note',
-  suggestionLabel: 'This Note',
+  label: 'Not',
+  suggestionLabel: 'Bu Not',
   aliases: ['this', 'myself', 'active'],
   icon: 'icon;;docs',
   type: MentionItemType.BUILT_IN

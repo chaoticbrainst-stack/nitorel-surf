@@ -40,24 +40,24 @@
     <div class="span flex flex-col">
       <span class="headline">
         {#if $isDefault}
-          Thanks for using Nitorel Surf as your default browser!
+          Nitorel Surf’ü varsayılan tarayıcın yaptığın için teşekkürler!
         {:else}
-          Nitorel Surf gets even better the more you use it.
+          Nitorel Surf’ü kullandıkça daha iyi hale gelir.
         {/if}
       </span>
       <span class="message">
         {#if $isDefault}
-          Follow <a href="https://nitorel.com">nitorel.com</a> to get early access to new features and
-          to get help with any issues you may have.
+          Yeni özelliklere erken erişim ve yaşayabileceğin sorunlarda yardım için
+          <a href="https://nitorel.com">nitorel.com</a> adresini takip et.
         {:else}
           <div class="flex flex-row gap-2">
             <Icon name="face" />
-            Make it your default browser.
+            Varsayılan tarayıcın yap.
           </div>
         {/if}
       </span>
     </div>
-    <Button text={$isDefault ? 'Yaaay!' : 'Set as Default'} onClick={handleSetAsDefault} />
+    <Button text={$isDefault ? 'Yaşasın!' : 'Varsayılan Yap'} onClick={handleSetAsDefault} />
   </div>
 </div>
 

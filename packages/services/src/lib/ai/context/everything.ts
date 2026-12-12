@@ -12,7 +12,7 @@ export class ContextItemEverything extends ContextItemBase {
   constructor(service: ContextService) {
     super(service, 'everything', 'save')
 
-    this.label = writable('All my Stuff')
+    this.label = writable('Tüm Kitaplığım')
   }
 
   async getResourceIds(_prompt?: string) {

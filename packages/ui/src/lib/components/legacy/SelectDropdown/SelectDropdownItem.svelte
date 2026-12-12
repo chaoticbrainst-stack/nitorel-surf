@@ -12,9 +12,9 @@
     const contextItem = item.data
 
     if (contextItem.value === `context-item;;active-context`) {
-      return 'Active Context'
+      return 'Etkin Defter'
     } else if (contextItem.value === `context-item;;active-tab`) {
-      return 'Active Tab'
+      return 'Etkin Sekme'
     } else {
       return undefined
     }

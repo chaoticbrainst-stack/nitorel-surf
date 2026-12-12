@@ -37,11 +37,11 @@
   // Context Menu Functions
   const handleDeleteNotebook = async (notebook: any) => {
     const { closeType: confirmed } = await openDialog({
-      title: `Delete <i>${truncate(notebook.nameValue, 26)}</i>`,
-      message: `This can't be undone. <br>Your resources won't be deleted.`,
+      title: `Sil: <i>${truncate(notebook.nameValue, 26)}</i>`,
+      message: `Bu işlem geri alınamaz. <br>Kaynakların silinmeyecek.`,
       actions: [
-        { title: 'Cancel', type: 'reset' },
-        { title: 'Delete', type: 'submit', kind: 'danger' }
+        { title: 'İptal', type: 'reset' },
+        { title: 'Sil', type: 'submit', kind: 'danger' }
       ]
     })
     if (!confirmed) return
@@ -71,11 +71,11 @@
 
   const handleDeleteResource = async (resource: Resource) => {
     const { closeType: confirmed } = await openDialog({
-      title: `Delete Note?`,
-      message: `This can't be undone.`,
+      title: `Not silinsin mi?`,
+      message: `Bu işlem geri alınamaz.`,
       actions: [
-        { title: 'Cancel', type: 'reset' },
-        { title: 'Delete', type: 'submit', kind: 'danger' }
+        { title: 'İptal', type: 'reset' },
+        { title: 'Sil', type: 'submit', kind: 'danger' }
       ]
     })
     if (!confirmed) return
@@ -91,13 +91,13 @@
       return [
         {
           type: 'action',
-          text: 'Open',
+          text: 'Aç',
           icon: 'eye',
           action: () => openNotebook('drafts', { target: 'auto', from_notebook_tree_sidebar: true })
         },
         {
           type: 'action',
-          text: 'Open in Background',
+          text: 'Arka Planda Aç',
           icon: 'arrow.up.right',
           action: () =>
             openNotebook('drafts', { target: 'background_tab', from_notebook_tree_sidebar: true })
@@ -110,21 +110,21 @@
     return [
       {
         type: 'action',
-        text: 'Open',
+        text: 'Aç',
         icon: 'eye',
         action: () =>
           openNotebook(notebook.id, { target: 'auto', from_notebook_tree_sidebar: true })
       },
       {
         type: 'action',
-        text: 'Open in Background',
+        text: 'Arka Planda Aç',
         icon: 'arrow.up.right',
         action: () =>
           openNotebook(notebook.id, { target: 'background_tab', from_notebook_tree_sidebar: true })
       },
       {
         type: 'action',
-        text: 'Customize',
+        text: 'Özelleştir',
         icon: 'edit',
         action: () => onCustomizeNotebook?.(notebook)
       },
@@ -141,7 +141,7 @@
       {
         type: 'action',
         kind: 'danger',
-        text: 'Delete',
+        text: 'Sil',
         icon: 'trash',
         action: () => handleDeleteNotebook(notebook)
       }
@@ -189,7 +189,7 @@
       const resource = await resourceManager.createResourceNote(
         '', // empty content
         {
-          name: 'Untitled Note'
+          name: 'Adsız Not'
         }
       )
 
@@ -344,7 +344,7 @@
   // Define actions for tree nodes
   const actions: TreeNodeAction[] = [
     {
-      label: 'Add Note',
+      label: 'Not Ekle',
       icon: 'add',
       action: handleCreateNoteInNotebook,
       disabled: (node) => node.meta.type !== 'notebook'
@@ -373,7 +373,7 @@
     // Add Drafts notebook as first node
     const draftsNode: NotebookTreeNode = {
       id: 'drafts',
-      label: 'Drafts',
+      label: 'Taslaklar',
       meta: {
         type: 'notebook' as const,
         notebook: null // Special virtual notebook
@@ -497,7 +497,7 @@
   function createNoteNodesFromEntries(noteEntries: any[], notebook: any): NotebookTreeNode[] {
     return noteEntries.map((entry, index) => ({
       id: entry.entry_id,
-      label: 'Loading...', // Will be replaced by ResourceLoader
+      label: 'Yükleniyor...', // Will be replaced by ResourceLoader
       meta: {
         type: 'note' as const,
         entryId: entry.entry_id,
@@ -584,7 +584,7 @@
         <div class="notebook-cover-mini">
           {#if node.id === 'drafts'}
             <NotebookCover
-              title="Drafts"
+              title="Taslaklar"
               height="0.9rem"
               fontSize="0.09rem"
               readonly={true}
@@ -619,23 +619,23 @@
         <!-- Use ResourceLoader for reactive note display -->
         <ResourceLoader resource={node.meta.entryId}>
           {#snippet loading()}
-            <button type="button" class="node-content loading" aria-label="Loading note...">
+            <button type="button" class="node-content loading" aria-label="Not yükleniyor...">
               <Icon name="file-text" size="14" />
-              <span class="node-label">Loading...</span>
+              <span class="node-label">Yükleniyor...</span>
             </button>
           {/snippet}
           {#snippet children(resource: Resource)}
             <button
               type="button"
               class="node-content note-content"
-              aria-label={`Note: ${resource.metadata.name || 'Untitled Note'}`}
+              aria-label={`Not: ${resource.metadata.name || 'Adsız Not'}`}
               {@attach contextMenu({
                 canOpen: true,
                 items: getNoteCtxItems(node)
               })}
             >
               <Icon name="file-text" size="14" />
-              <span class="node-label">{resource.metadata.name || 'Untitled Note'}</span>
+              <span class="node-label">{resource.metadata.name || 'Adsız Not'}</span>
             </button>
           {/snippet}
         </ResourceLoader>
@@ -644,7 +644,7 @@
           class="node-content notebook-content"
           role="button"
           tabindex="0"
-          aria-label={`${node.meta.type}: ${node.label}${node.count ? ` (${node.count} items)` : ''}`}
+          aria-label={`${node.meta.type}: ${node.label}${node.count ? ` (${node.count} öğe)` : ''}`}
           onkeydown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault()
@@ -663,7 +663,7 @@
         <button
           type="button"
           class="node-content"
-          aria-label={`${node.meta.type}: ${node.label}${node.count ? ` (${node.count} items)` : ''}`}
+          aria-label={`${node.meta.type}: ${node.label}${node.count ? ` (${node.count} öğe)` : ''}`}
         >
           <span class="node-label">{node.label}</span>
         </button>
@@ -672,7 +672,7 @@
   </Tree>
 {:else}
   <div class="loading-placeholder">
-    <span>Loading notebooks...</span>
+    <span>Defterler yükleniyor...</span>
   </div>
 {/if}
 

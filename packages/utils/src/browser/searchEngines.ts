@@ -8,7 +8,7 @@ export const SEARCH_ENGINES: {
 }[] = [
   {
     key: 'google',
-    title: 'Search with Google',
+    title: 'Google ile Ara',
     shortcuts: ['gg', 'google'],
     getUrl: (query: string) => `https://www.google.com/search?q=${query}`,
     getCompletions: async (query: string) => {
@@ -30,92 +30,92 @@ export const SEARCH_ENGINES: {
   },
   {
     key: 'perplexity',
-    title: 'Use Perplexity',
+    title: 'Perplexity Kullan',
     shortcuts: ['ppx', 'perplexity'],
     getUrl: (query: string) => `https://www.perplexity.ai/?q=${query}`
   },
   {
     key: 'bing',
-    title: 'Search with Bing',
+    title: 'Bing ile Ara',
     shortcuts: ['bing'],
     getUrl: (query: string) => `https://www.bing.com/search?q=${query}`
   },
   {
     key: 'copilot',
-    title: 'Use Bing Copilot',
+    title: 'Bing Copilot Kullan',
     shortcuts: ['bing', 'copilot'],
     getUrl: (query: string) =>
       `https://www.bing.com/search?q=${query}&qs=SYC&showconv=1&sendquery=1&FORM=ASCHT2&sp=2&lq=0`
   },
   {
     key: 'duckduckgo',
-    title: 'Search with Duckduckgo',
+    title: 'DuckDuckGo ile Ara',
     shortcuts: ['ddgo', 'duckduckgo'],
     getUrl: (query: string) => `https://duckduckgo.com/?q=${query}`
   },
   {
     key: 'ecosia',
-    title: 'Search with Ecosia',
+    title: 'Ecosia ile Ara',
     shortcuts: ['ecosia'],
     getUrl: (query: string) => `https://www.ecosia.org/search?method=index&q=${query}`
   },
   {
     key: 'brave',
-    title: 'Search with Brave',
+    title: 'Brave ile Ara',
     shortcuts: ['brave'],
     getUrl: (query: string) => `https://search.brave.com/search?source=web&q=${query}`
   },
   /*{
         key: 'startpage',
-        title: 'Search with Startpage',
+        title: 'Startpage ile Ara',
         shortcuts: ['startpage'],
         getUrl: (query: string) => `https://www.startpage.com/sp/search?query=${query}`
       },*/
   {
     key: 'wolframalpha',
-    title: 'Search WolframAlpha',
+    title: 'WolframAlpha’da Ara',
     shortcuts: ['wolframalpha'],
     getUrl: (query: string) => `https://www.wolframalpha.com/input?i=${query}`
   },
   {
     key: 'twitter',
-    title: 'Search X (Twitter)',
+    title: 'X’te (Twitter) Ara',
     shortcuts: ['tw', 'x.com', 'twitter'],
     getUrl: (query: string) => `https://twitter.com/search?q=${query}&src=typed_query`
   },
   {
     key: 'reddit',
-    title: 'Search Reddit',
+    title: 'Reddit’te Ara',
     shortcuts: ['reddit'],
     getUrl: (query: string) => `https://www.reddit.com/search/?q=${query}`
   },
   {
     key: 'unsplash',
-    title: 'Search Unsplash',
+    title: 'Unsplash’te Ara',
     shortcuts: ['unsplash'],
     getUrl: (query: string) => `https://unsplash.com/s/photos/${query}`
   },
   {
     key: 'pinterest',
-    title: 'Search Pinterest',
+    title: 'Pinterest’te Ara',
     shortcuts: ['pinterest'],
     getUrl: (query: string) => `https://www.pinterest.com/search/pins/?q=${query}&rs=typed`
   },
   {
     key: 'youtube',
-    title: 'Search YouTube',
+    title: 'YouTube’da Ara',
     shortcuts: ['yt', 'youtube'],
     getUrl: (query: string) => `https://www.youtube.com/results?search_query=${query}`
   },
   {
     key: 'gmail',
-    title: 'Search Gmail',
+    title: 'Gmail’de Ara',
     shortcuts: ['gmail', 'googlemail', 'mail'],
     getUrl: (query: string) => `https://mail.google.com/mail/u/0/#search/${query}`
   },
   {
     key: 'kagi',
-    title: 'Search with Kagi',
+    title: 'Kagi ile Ara',
     shortcuts: ['kagi'],
     getUrl: (query: string) => `https://kagi.com/search?q=${query}`
   }

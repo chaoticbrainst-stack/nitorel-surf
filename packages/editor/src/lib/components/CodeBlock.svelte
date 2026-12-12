@@ -237,7 +237,7 @@
               : 'text-gray-400 hover:text-white hover:bg-gray-700'}"
             on:click={() => (showPreview = false)}
           >
-            Code
+            Kod
           </button>
           <button
             class="px-3 py-1 text-sm {showPreview
@@ -247,7 +247,7 @@
             disabled={!isHTMLComplete}
           >
             <div class="flex items-center gap-2">
-              Preview
+              Önizleme
               {#if !isHTMLComplete}
                 <Icon name="spinner" size="12px" class="animate-spin" color="white" />
               {/if}
@@ -259,7 +259,7 @@
       <div class="flex items-center gap-2">
         {#if isJS}
           <button
-            use:tooltip={{ text: 'Execute Code', position: 'left' }}
+            use:tooltip={{ text: 'Kodu Çalıştır', position: 'left' }}
             class="flex items-center text-gray-500 p-1 rounded-md hover:bg-gray-600 hover:text-white transition-colors"
             on:click={() => executeJavaScript()}
             disabled={isExecuting}
@@ -274,7 +274,7 @@
           </button>
         {:else if showPreview}
           <button
-            use:tooltip={{ text: 'Reload App', position: 'left' }}
+            use:tooltip={{ text: 'Uygulamayı Yenile', position: 'left' }}
             class="flex items-center text-gray-500 p-1 rounded-md hover:bg-gray-600 hover:text-white transition-colors"
             on:click={() => reloadApp()}
           >
@@ -289,7 +289,7 @@
         {/if}
 
         <button
-          use:tooltip={{ text: 'Copy Code', position: 'left' }}
+          use:tooltip={{ text: 'Kodu Kopyala', position: 'left' }}
           class="flex items-center text-gray-500 p-1 rounded-md hover:bg-gray-600 hover:text-white transition-colors"
           on:click={handleCopyClick}
         >
@@ -297,7 +297,7 @@
         </button>
 
         <button
-          use:tooltip={{ text: 'Save to Stuff', position: 'left' }}
+          use:tooltip={{ text: 'Kitaplığa Kaydet', position: 'left' }}
           class="flex items-center text-gray-500 p-1 rounded-md hover:bg-gray-600 hover:text-white transition-colors"
           on:click={handleSaveApp}
         >

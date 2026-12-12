@@ -18,14 +18,14 @@
 
     const { closeType: confirmed } = await openDialog({
       icon: 'sidebar.right',
-      title: value ? 'Enable Notes Sidebar' : 'Disable Notes Sidebar',
+      title: value ? 'Not Kenar Çubuğunu Aç' : 'Not Kenar Çubuğunu Kapat',
       message: value
-        ? 'To use the experimental notes sidebar Nitorel Surf needs to restart.'
-        : 'To use the chat sidebar again Nitorel Surf needs to restart.',
+        ? 'Deneysel not kenar çubuğunu kullanmak için Nitorel Surf’ün yeniden başlaması gerekiyor.'
+        : 'Sohbet kenar çubuğunu tekrar kullanmak için Nitorel Surf’ün yeniden başlaması gerekiyor.',
       actions: [
-        { title: 'Cancel', type: 'reset' },
+        { title: 'İptal', type: 'reset' },
         {
-          title: value ? 'Enable and Restart' : 'Disable and Restart',
+          title: value ? 'Aç ve Yeniden Başlat' : 'Kapat ve Yeniden Başlat',
           type: 'submit',
           kind: value ? 'submit' : 'danger'
         }
@@ -44,12 +44,12 @@
   $: localUseSidebar = userConfigSettings.experimental_notes_chat_sidebar
 </script>
 
-<SettingsOption icon="file-text-ai" title="Nitorel Surf Notes" on:update>
+<SettingsOption icon="file-text-ai" title="Nitorel Surf Notları" on:update>
   <p slot="description">
-    Access context-aware Nitorel Surf AI features like auto completion, citation generation, and
-    more from within your Nitorel Surf notes. <a
+    Otomatik tamamlama, kaynak gösterme ve daha fazlası gibi bağlama duyarlı Nitorel Surf AI
+    özelliklerine Nitorel Surf notlarının içinden eriş. <a
       href="https://github.com/chaoticbrainst-stack/nitorel-surf/blob/main/docs/SMART_NOTES.md"
-      target="_blank">More information</a
+      target="_blank">Daha fazla bilgi</a
     >
   </p>
 
@@ -57,9 +57,9 @@
     <div class="info">
       <div class="title">
         <Icon name="sidebar.right" size="20px" stroke-width="2" />
-        <h3>Notes Sidebar</h3>
+        <h3>Not Kenar Çubuğu</h3>
       </div>
-      <p>Create and view Nitorel Surf notes in the sidebar replacing the old chat interface.</p>
+      <p>Eski sohbet arayüzü yerine kenar çubuğunda Nitorel Surf notları oluştur ve görüntüle.</p>
     </div>
 
     <Switch color="#ff4eed" bind:checked={localUseSidebar} on:update={handleToggleNotesSidebar} />
@@ -70,9 +70,9 @@
       <div class="info">
         <div class="title">
           <Icon name="chat" size="20px" stroke-width="2" />
-          <h3>Sidebar Chat Input (experimental)</h3>
+          <h3>Kenar Çubuğu Sohbet Girişi (deneysel)</h3>
         </div>
-        <p>Show a traditional chat input in the notes sidebar.</p>
+        <p>Not kenar çubuğunda klasik bir sohbet girişi göster.</p>
       </div>
 
       <Switch

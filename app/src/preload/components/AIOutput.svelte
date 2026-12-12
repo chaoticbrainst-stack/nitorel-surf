@@ -30,11 +30,11 @@
 </div>
 
 <div class="actions">
-  <Button on:click={handleBookmark} tooltip="Save to My Stuff as a comment">
+  <Button on:click={handleBookmark} tooltip="Kitaplığıma yorum olarak kaydet">
     <IconConfirmation bind:this={bookmarkingIcon} name="save" />
   </Button>
 
-  <Button on:click={() => copy(output)} tooltip="Copy to Clipboard">
+  <Button on:click={() => copy(output)} tooltip="Panoya Kopyala">
     {#if $copied}
       <Icon name="check" />
     {:else}
@@ -42,7 +42,7 @@
     {/if}
   </Button>
 
-  <Button on:click={handleInsert} tooltip="Replace Selection with Text">
+  <Button on:click={handleInsert} tooltip="Seçimi Metinle Değiştir">
     <IconConfirmation bind:this={insertingIcon} name="textInsert" />
   </Button>
 </div>

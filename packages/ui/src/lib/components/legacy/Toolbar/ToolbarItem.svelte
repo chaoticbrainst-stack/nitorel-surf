@@ -92,7 +92,7 @@
         </div>
       </div>
       <div class="right">
-        <div class="service">Open Directly</div>
+        <div class="service">Doğrudan Aç</div>
         <div class="icon-wrapper">
           <Icon name="arrow" color={active ? '#FFFFFF' : '#e173a8'} />
         </div>

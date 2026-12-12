@@ -116,7 +116,7 @@
     try {
       const notebook = await notebookManager.createNotebook(
         {
-          name: 'Untitled Notebook'
+          name: 'Adsız Defter'
         },
         true
       )
@@ -135,11 +135,11 @@
 
   const handleDeleteNotebook = async (notebook: Notebook) => {
     const { closeType: confirmed } = await openDialog({
-      title: `Delete <i>${truncate(notebook.nameValue, 26)}</i>`,
-      message: `This can't be undone. <br>Your resources won't be deleted.`,
+      title: `Sil: <i>${truncate(notebook.nameValue, 26)}</i>`,
+      message: `Bu işlem geri alınamaz. <br>Kaynakların silinmeyecek.`,
       actions: [
-        { title: 'Cancel', type: 'reset' },
-        { title: 'Delete', type: 'submit', kind: 'danger' }
+        { title: 'İptal', type: 'reset' },
+        { title: 'Sil', type: 'submit', kind: 'danger' }
       ]
     })
     if (!confirmed) return
@@ -152,11 +152,11 @@
 
   const onDeleteResource = async (resource: Resource) => {
     const { closeType: confirmed } = await openDialog({
-      title: `Delete <i>${truncate(resource.metadata.name, 26)}</i>`,
-      message: `This can't be undone.`,
+      title: `Sil: <i>${truncate(resource.metadata.name, 26)}</i>`,
+      message: `Bu işlem geri alınamaz.`,
       actions: [
-        { title: 'Cancel', type: 'reset' },
-        { title: 'Delete', type: 'submit', kind: 'danger' }
+        { title: 'İptal', type: 'reset' },
+        { title: 'Sil', type: 'submit', kind: 'danger' }
       ]
     })
     if (!confirmed) return
@@ -209,7 +209,7 @@
   const categories = $derived([
     ...conditionalArrayItem(notebookId === undefined, {
       id: 'notebooks',
-      label: 'Notebooks',
+      label: 'Defterler',
       icon: {
         main: 'notebook',
         add: 'add'
@@ -217,7 +217,7 @@
     }),
     {
       id: 'notes',
-      label: 'Notes',
+      label: 'Notlar',
       icon: {
         main: 'note',
         add: 'add'
@@ -225,7 +225,7 @@
     },
     {
       id: 'sources',
-      label: 'Media',
+      label: 'Medya',
       icon: {
         main: 'link',
         add: 'folder.open'
@@ -240,9 +240,9 @@
   }
 
   const getAddButtonTooltip = (categoryId: string) => {
-    if (categoryId === 'notebooks') return 'Create Notebook'
-    if (categoryId === 'notes') return 'Create Note'
-    if (categoryId === 'sources') return 'Import Media'
+    if (categoryId === 'notebooks') return 'Defter Oluştur'
+    if (categoryId === 'notes') return 'Not Oluştur'
+    if (categoryId === 'sources') return 'Medya İçe Aktar'
   }
 
   const toggleCategoryCollapse = (categoryId: string) => {
@@ -279,29 +279,29 @@
 
 {#snippet noResultsSnippet(categoryLabel: string)}
   <section class="empty">
-    <p>No {categoryLabel} found for "{searchQuery}"</p>
+    <p>"{searchQuery}" için {categoryLabel} bulunamadı</p>
   </section>
 {/snippet}
 
 {#snippet notesList({ resources, searchResults, pagination, loadMore })}
   {#if searchQuery && searchResults?.length === 0}
-    {@render noResultsSnippet('notes')}
+    {@render noResultsSnippet('not')}
   {:else if resources.length <= 0}
     {#if searchQuery.length > 0}
-      {@render noResultsSnippet('notes')}
+      {@render noResultsSnippet('not')}
     {:else}
       <div class="px py">
         <section class="empty">
-          <h1>What are Nitorel Surf Notes?</h1>
+          <h1>Nitorel Surf Notları nedir?</h1>
 
           <p style="max-width: 50ch;">
-            Nitorel Surf notes are rich text documents that you can create manually or generate
-            using Nitorel Surf's AI from your personal media.<br />
+            Nitorel Surf notları, elle oluşturabileceğin ya da kişisel medyandan Nitorel Surf’ün
+            yapay zekâsıyla üretebileceğin zengin metin belgeleridir.<br />
           </p>
 
           <p style="max-width: 48ch;">
-            Jump start a new note by asking Nitorel Surf's AI something in the input box above or
-            create a blank note using the button.
+            Yukarıdaki kutuya Nitorel Surf’ün yapay zekâsına bir şey sorarak yeni bir nota hızlıca başla
+            ya da düğmeyle boş bir not oluştur.
           </p>
         </section>
       </div>
@@ -334,20 +334,20 @@
 
 {#snippet sourcesList({ resources, searchResults, pagination, loadMore })}
   {#if searchQuery && searchResults?.length === 0}
-    {@render noResultsSnippet('media')}
+    {@render noResultsSnippet('medya')}
   {:else if resources.length === 0}
     <div class="px py">
       <div class="empty">
-        <h1>Nitorel Surf Media</h1>
+        <h1>Nitorel Surf Medyası</h1>
 
         <p style="max-width: 55ch;">
-          Add media from across the web or your system to your notebook and to use it together with
-          Nitorel Surf Notes to turn them into something great.
+          Web’den ya da bilgisayarından defterine medya ekle ve Nitorel Surf Notlarıyla birlikte
+          kullanarak harika bir şeye dönüştür.
         </p>
 
         <p style="max-width: 57ch;">
-          Save web pages using the "Save" button while browsing, import local files or add existing
-          media from other notebooks by right-clicking them.
+          Gezinirken "Kaydet" düğmesiyle web sayfalarını kaydet, yerel dosyaları içe aktar ya da diğer
+          defterlerdeki medyaya sağ tıklayarak ekle.
         </p>
       </div>
     </div>
@@ -413,7 +413,7 @@
 <div class="library-container">
   <header class="library-header">
     <h3 class="library-title">
-      {notebookId ? 'Your Notebook' : 'Your Library'}
+      {notebookId ? 'Defterin' : 'Kitaplığın'}
     </h3>
     <SearchInput bind:value={searchQuery} />
   </header>
@@ -446,7 +446,7 @@
             <div class={'category-content'}>
               {#if category.id === 'notebooks'}
                 {#if notebooksList.length <= 0 && searchQuery.length > 0}
-                  {@render noResultsSnippet('notebooks')}
+                  {@render noResultsSnippet('defter')}
                 {/if}
                 <div class="notebook-grid">
                   {#each notebooksList as notebook, i (notebook.id + i)}
@@ -469,26 +469,26 @@
                             !notebook.data?.pinned
                               ? {
                                   type: 'action',
-                                  text: 'Add to Favorites',
+                                  text: 'Favorilere Ekle',
                                   icon: 'heart',
                                   action: () => handlePinNotebook(notebook.id)
                                 }
                               : {
                                   type: 'action',
-                                  text: 'Remove from Favorites',
+                                  text: 'Favorilerden Çıkar',
                                   icon: 'heart.off',
                                   action: () => handleUnPinNotebook(notebook.id)
                                 },
                             {
                               type: 'action',
-                              text: 'Customize',
+                              text: 'Özelleştir',
                               icon: 'edit',
                               action: () => (isCustomizingNotebook = notebook)
                             },
                             {
                               type: 'action',
                               kind: 'danger',
-                              text: 'Delete',
+                              text: 'Sil',
                               icon: 'trash',
                               action: () => handleDeleteNotebook(notebook)
                             }

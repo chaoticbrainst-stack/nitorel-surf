@@ -63,10 +63,10 @@
       return [
         {
           label: hasActiveTabMention
-            ? 'Analyzing Page'
+            ? 'Sayfa analiz ediliyor'
             : hasMentions
-              ? 'Analyzing Mentions'
-              : 'Generating Prompts',
+              ? 'Bahsedilenler analiz ediliyor'
+              : 'İstemler oluşturuluyor',
           prompt: '',
           loading: true
         }
@@ -97,7 +97,7 @@
     const note = await resourceManager.createResourceNote(
       '',
       {
-        name: 'Untitled Note'
+        name: 'Adsız Not'
       },
       undefined,
       true
@@ -114,11 +114,11 @@
 
   const handleDeleteNotebook = async (notebook: Notebook) => {
     const { closeType: confirmed } = await openDialog({
-      title: `Delete <i>${truncate(notebook.nameValue, 26)}</i>`,
-      message: `This can't be undone. <br>Your resources won't be deleted.`,
+      title: `Sil: <i>${truncate(notebook.nameValue, 26)}</i>`,
+      message: `Bu işlem geri alınamaz. <br>Kaynakların silinmeyecek.`,
       actions: [
-        { title: 'Cancel', type: 'reset' },
-        { title: 'Delete', type: 'submit', kind: 'danger' }
+        { title: 'İptal', type: 'reset' },
+        { title: 'Sil', type: 'submit', kind: 'danger' }
       ]
     })
     if (!confirmed) return
@@ -175,7 +175,7 @@
         if (hasMentions) {
           contextManager.getPrompts({ mentions: $mentions })
         } /*else {
-          contextManager.getPrompts({ text: 'generate prompts that are useful for the user to kick off a new research session. make them insightful and relevant' })
+          contextManager.getPrompts({ text: 'kullanıcının yeni bir araştırma oturumuna başlaması için faydalı istemler üret. istemler Türkçe, içgörülü ve alakalı olsun' })
         }*/
       }),
 
@@ -238,7 +238,7 @@
                 items: [
                   {
                     type: 'action',
-                    text: 'Customize',
+                    text: 'Özelleştir',
                     icon: 'edit',
                     action: () => (isCustomizingNotebook = notebook)
                   },
@@ -246,7 +246,7 @@
                   {
                     type: 'action',
                     kind: 'danger',
-                    text: 'Delete',
+                    text: 'Sil',
                     icon: 'trash',
                     action: () => handleDeleteNotebook(notebook)
                   }

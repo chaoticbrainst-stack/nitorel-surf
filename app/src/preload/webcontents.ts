@@ -694,7 +694,7 @@ window.addEventListener('submit', (e: Event) => {
     if (protocol === 'http:' && window.location.protocol === 'https:') {
       if (
         !confirm(
-          'Warning: You are submitting a form via an insecure connection which could reveal the data you are sending to others. Are you sure you want to continue?'
+          'Uyarı: Bu formu güvenli olmayan bir bağlantı üzerinden gönderiyorsun; gönderdiğin veriler başkaları tarafından görülebilir. Devam etmek istediğine emin misin?'
         )
       ) {
         e.stopPropagation()

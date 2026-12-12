@@ -25,7 +25,7 @@
     )}
   >
     <Tooltip>
-      <p class="whitespace-nowrap">Page Thumbnails</p>
+      <p class="whitespace-nowrap">Sayfa Küçük Resimleri</p>
     </Tooltip>
     <iconify-icon height={16} icon="codicon:versions" />
   </button>
@@ -40,7 +40,7 @@
     on:click={() => tab.set('outline')}
   >
     <Tooltip>
-      <p class="whitespace-nowrap">Document Outline</p>
+      <p class="whitespace-nowrap">Belge Ana Hattı</p>
     </Tooltip>
     <iconify-icon height={16} icon="codicon:list-tree" />
   </button>
@@ -55,7 +55,7 @@
     on:click={() => tab.set('attachments')}
   >
     <Tooltip>
-      <p class="whitespace-nowrap">Attachments</p>
+      <p class="whitespace-nowrap">Ekler</p>
     </Tooltip>
     <iconify-icon height={16} icon="codicon:save-all" />
   </button>

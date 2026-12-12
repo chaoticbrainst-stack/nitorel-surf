@@ -258,23 +258,23 @@
           >
             {#if showMinorBrowsers}
               <Icon name="minus" size="24px" />
-              <div class="browser-name">Show Less</div>
+              <div class="browser-name">Daha Az Göster</div>
             {:else}
               <Icon name="add" size="24px" />
-              <div class="browser-name">Show More</div>
+              <div class="browser-name">Daha Fazla Göster</div>
             {/if}
           </button>
         </div>
 
         <!-- <p class="hint">
-          Pick a browser and in the next step decide what to import.
+          Bir tarayıcı seç, sonraki adımda neyi içe aktaracağına karar ver.
         </p> -->
       </div>
     {:else if currentStepIdx === 1 || currentStepIdx === 2}
       <div class="step-wrapper">
         <div class="data-list">
           <ImportDataItem
-            label="Bookmarks"
+            label="Yer İmleri"
             icon="bookmark"
             status={importStatuses.bookmarks}
             count={importDataCount.bookmarks}
@@ -283,7 +283,7 @@
           />
 
           <ImportDataItem
-            label="Browsing History"
+            label="Gezinme Geçmişi"
             icon="history"
             status={importStatuses.history}
             count={importDataCount.history}
@@ -291,7 +291,7 @@
             disabled={!selectedBrowser?.supports.history}
           />
 
-          <ImportDataItem label="Extensions" icon="puzzle" disabled />
+          <ImportDataItem label="Uzantılar" icon="puzzle" disabled />
         </div>
       </div>
     {:else if currentStepIdx === 3}
@@ -299,7 +299,7 @@
         <div class="data-list">
           {#if selectedData.bookmarks}
             <ImportInstructionsItem
-              label="Bookmarks"
+              label="Yer İmleri"
               icon="bookmark"
               shortcut={[isMac() ? 'cmd' : 'ctrl', 'O']}
             />
@@ -307,7 +307,7 @@
 
           {#if selectedData.history}
             <ImportInstructionsItem
-              label="Browsing History"
+              label="Gezinme Geçmişi"
               icon="history"
               shortcut={[isMac() ? 'cmd' : 'ctrl', 'Y']}
             />

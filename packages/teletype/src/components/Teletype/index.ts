@@ -47,7 +47,7 @@ class TeletypeCore {
       open: false,
       loading: false,
       captureKeys: true,
-      placeholder: 'Type a command or search',
+      placeholder: 'Bir komut yaz ya da ara',
       nestedSearch: false,
       iconComponent: undefined,
       localSearch: true,
@@ -148,8 +148,8 @@ class TeletypeCore {
 
   showConfirmationPrompt(confirmation: Confirmation) {
     const confirmationPrompt = {
-      title: confirmation.title || 'Are you sure you want to do this?',
-      message: confirmation.message || 'This action cannot be done.',
+      title: confirmation.title || 'Bunu yapmak istediğine emin misin?',
+      message: confirmation.message || 'Bu işlem geri alınamaz.',
       showInput: confirmation.showInput || false,
       inputRequired: confirmation.inputRequired || false,
       placeholder: confirmation.placeholder || '',

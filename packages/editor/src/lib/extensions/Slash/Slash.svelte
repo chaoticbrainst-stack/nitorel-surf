@@ -124,11 +124,11 @@
         <div class="slash-item-icon">
           <DynamicIcon name="spinner" size="16px" />
         </div>
-        <p class="slash-item-title">Searching your stuff…</p>
+        <p class="slash-item-title">Kitaplığında aranıyor…</p>
       </div>
     {:else}
       <div class="slash-item">
-        <p class="slash-item-title">Nothing found</p>
+        <p class="slash-item-title">Hiçbir şey bulunamadı</p>
       </div>
     {/if}
   </div>

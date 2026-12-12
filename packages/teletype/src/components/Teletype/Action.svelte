@@ -397,7 +397,7 @@
           <div
             class="shortcut"
             style="--tag-color: var(--background-accent)"
-            title="Press {modKeyShortcut} + {action.shortcut.toUpperCase()}"
+            title="{modKeyShortcut} + {action.shortcut.toUpperCase()} tuşlarına bas"
             in:fade={{ duration: 200 }}
           >
             {modKeyShortcut}
@@ -407,7 +407,7 @@
           <div
             class="shortcut"
             style="--tag-color: var(--background-accent)"
-            title="Press Enter"
+            title="Enter’a bas"
             in:fade={{ duration: 200 }}
           >
             ⏎
@@ -416,7 +416,7 @@
           <div
             class="shortcut"
             style="--tag-color: var(--background-accent)"
-            title="Press Shift + Enter"
+            title="Shift + Enter’a bas"
             in:fade={{ duration: 200 }}
           >
             Shift + ⏎
@@ -425,7 +425,7 @@
           <div
             class="shortcut"
             style="--tag-color: var(--background-accent)"
-            title="Press {modKeyShortcut} + Enter"
+            title="{modKeyShortcut} + Enter’a bas"
             in:fade={{ duration: 200 }}
           >
             {modKeyShortcut}

@@ -4,8 +4,8 @@ export const BUILT_IN_SLASH_COMMANDS = [
   {
     id: 'plain-text',
     icon: 'paragraph',
-    title: 'Plain Text',
-    section: 'Insert',
+    title: 'Düz Metin',
+    section: 'Ekle',
     keywords: ['plain', 'text', 'paragraph', 'p'],
     command: (_, editor, range) => {
       editor.chain().focus().deleteRange(range).setParagraph().run()
@@ -14,8 +14,8 @@ export const BUILT_IN_SLASH_COMMANDS = [
   {
     id: 'heading-1',
     icon: 'h1',
-    title: 'Heading 1',
-    section: 'Insert',
+    title: 'Başlık 1',
+    section: 'Ekle',
     keywords: ['1', 'first', 'heading', 'title', 'header', '#'],
     tagline: '#',
     command: (_, editor, range) => {
@@ -25,8 +25,8 @@ export const BUILT_IN_SLASH_COMMANDS = [
   {
     id: 'heading-2',
     icon: 'h2',
-    title: 'Heading 2',
-    section: 'Insert',
+    title: 'Başlık 2',
+    section: 'Ekle',
     keywords: ['2', 'second', 'heading', 'title', 'header', '##'],
     tagline: '##',
     command: (_, editor, range) => {
@@ -36,8 +36,8 @@ export const BUILT_IN_SLASH_COMMANDS = [
   {
     id: 'heading-3',
     icon: 'h3',
-    title: 'Heading 3',
-    section: 'Insert',
+    title: 'Başlık 3',
+    section: 'Ekle',
     keywords: ['3', 'third', 'heading', 'title', 'header', '###'],
     tagline: '###',
     command: (_, editor, range) => {
@@ -47,8 +47,8 @@ export const BUILT_IN_SLASH_COMMANDS = [
   {
     id: 'list-bulleted',
     icon: 'list',
-    title: 'Bulleted List',
-    section: 'Insert',
+    title: 'Madde İşaretli Liste',
+    section: 'Ekle',
     keywords: ['list', 'bullet', '-', 'unordered', '•'],
     tagline: '‒',
     command: (_, editor, range) => {
@@ -58,8 +58,8 @@ export const BUILT_IN_SLASH_COMMANDS = [
   {
     id: 'list-numbered',
     icon: 'list-numbered',
-    title: 'Numbered List',
-    section: 'Insert',
+    title: 'Numaralı Liste',
+    section: 'Ekle',
     keywords: [
       'list',
       'numbered',
@@ -83,8 +83,8 @@ export const BUILT_IN_SLASH_COMMANDS = [
   {
     id: 'list-tasks',
     icon: 'list-check',
-    title: 'To-Do List',
-    section: 'Insert',
+    title: 'Yapılacaklar Listesi',
+    section: 'Ekle',
     keywords: ['list', 'tasks', 'to do', 'checked', 'unchecked', '[]'],
     tagline: '[]',
     command: (_, editor, range) => {
@@ -94,8 +94,8 @@ export const BUILT_IN_SLASH_COMMANDS = [
   {
     id: 'details-block',
     icon: 'list-details',
-    title: 'Toggle List',
-    section: 'Insert',
+    title: 'Açılır Liste',
+    section: 'Ekle',
     keywords: ['list', 'block', '>', 'details', 'summary'],
     tagline: '>',
     command: (_, editor, range) => {
@@ -105,8 +105,8 @@ export const BUILT_IN_SLASH_COMMANDS = [
   {
     id: 'table-block',
     icon: 'table',
-    title: 'Table',
-    section: 'Insert',
+    title: 'Tablo',
+    section: 'Ekle',
     keywords: ['table', 'grid', '|'],
     tagline: '',
     command: (_, editor, range) => {
@@ -116,8 +116,8 @@ export const BUILT_IN_SLASH_COMMANDS = [
   {
     id: 'blockquote',
     icon: 'quote',
-    title: 'Blockquote',
-    section: 'Insert',
+    title: 'Alıntı',
+    section: 'Ekle',
     keywords: ['quote', '|'],
     tagline: '|',
     command: (_, editor, range) => {
@@ -127,8 +127,8 @@ export const BUILT_IN_SLASH_COMMANDS = [
   {
     id: 'code-block',
     icon: 'code-block',
-    title: 'Code Block',
-    section: 'Insert',
+    title: 'Kod Bloğu',
+    section: 'Ekle',
     keywords: ['code', 'block', '```'],
     tagline: '```',
     command: (_, editor, range) => {
@@ -138,8 +138,8 @@ export const BUILT_IN_SLASH_COMMANDS = [
   {
     id: 'divider',
     icon: 'minus',
-    title: 'Divider',
-    section: 'Insert',
+    title: 'Ayırıcı',
+    section: 'Ekle',
     keywords: ['divider', 'horizontal rule', 'line', '---'],
     tagline: '---',
     command: (_, editor, range) => {

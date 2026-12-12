@@ -142,13 +142,13 @@ export class SyncService {
         return
       }
 
-      toast = this.toasts.loading('Checking for links to sync…')
+      toast = this.toasts.loading('Senkronlanacak bağlantılar kontrol ediliyor…')
       const links = await this.get<SyncLinkItem[]>('/links')
 
       this.log.debug('links', links)
 
       if (links.length === 0) {
-        toast.success('Sync complete!')
+        toast.success('Senkron tamamlandı!')
         return
       }
 
@@ -168,7 +168,7 @@ export class SyncService {
 
       queue.on('completed', () => {
         toast?.update({
-          message: `Syncing links (${++count}/${links.length})…`
+          message: `Bağlantılar senkronlanıyor (${++count}/${links.length})…`
         })
       })
 
@@ -192,25 +192,25 @@ export class SyncService {
 
       await queue.onIdle()
       this.log.debug('queue finished')
-      toast.update({ message: 'Imported all links' })
+      toast.update({ message: 'Tüm bağlantılar içe aktarıldı' })
 
       if (processedItems.length > 0) {
         this.log.debug('marking links as synced', processedItems)
-        toast.update({ message: 'Finishing up sync…' })
+        toast.update({ message: 'Senkron tamamlanıyor…' })
         await this.post('/synced', {
           ids: processedItems.map((link) => link.id)
         })
       }
 
       this.log.debug('sync complete')
-      toast.success('Sync complete!')
+      toast.success('Senkron tamamlandı!')
     } catch (e) {
       this.log.error('sync error', e)
-      const message = e instanceof Error ? e.message : 'unknown error'
+      const message = e instanceof Error ? e.message : 'bilinmeyen hata'
       if (toast) {
-        toast.error('Sync failed: ' + message)
+        toast.error('Senkron başarısız: ' + message)
       } else {
-        this.toasts.error('Sync failed: ' + message)
+        this.toasts.error('Senkron başarısız: ' + message)
       }
     }
   }

@@ -164,7 +164,7 @@
       if (!url) {
         if (!resource) {
           log.error('Failed to open citation: no URL or resource')
-          toasts.error('Failed to open citation')
+          toasts.error('Kaynak açılamadı')
           return
         }
 
@@ -218,7 +218,7 @@
     log.debug('Citation clicked', citationID)
 
     if (citationType === 'image') {
-      toasts.info(`Image citations don't support jumping to the source yet`)
+      toasts.info(`Görsel kaynaklar henüz kaynağa atlamayı desteklemiyor`)
       return
     }
 
@@ -274,7 +274,7 @@
     if (!url) return
 
     copyToClipboard(url)
-    toasts.success('Source URL copied to clipboard')
+    toasts.success('Kaynak adresi panoya kopyalandı')
   }
 
   const isURL = (url: string) => {
@@ -375,7 +375,7 @@
       {#if source?.metadata?.timestamp !== undefined && source.metadata.timestamp !== null}
         <img
           src="https://www.google.com/s2/favicons?domain=https://youtube.com&sz=40"
-          alt="YouTube icon"
+          alt="YouTube simgesi"
         />
         {#if !hideText}
           <div class="select-none">
@@ -393,7 +393,7 @@
           <img
             src="https://www.google.com/s2/favicons?domain={canonicalUrl ||
               source.metadata.url}&sz=40"
-            alt="source icon"
+            alt="kaynak simgesi"
           />
         {:else if resource?.type}
           <DynamicIcon name="file;;{getFileKind(resource.type)}" width="1em" height="1em" />
@@ -442,7 +442,7 @@
       {#if source?.metadata?.timestamp !== undefined && source.metadata.timestamp !== null}
         <img
           src="https://www.google.com/s2/favicons?domain=https://youtube.com&sz=40"
-          alt="YouTube icon"
+          alt="YouTube simgesi"
         />
         {#if !hideText}
           <div class="select-none">
@@ -460,7 +460,7 @@
           <img
             src="https://www.google.com/s2/favicons?domain={canonicalUrl ||
               source.metadata.url}&sz=40"
-            alt="source icon"
+            alt="kaynak simgesi"
           />
         {:else if resource?.type}
           <DynamicIcon name="file;;{getFileKind(resource.type)}" width="1em" height="1em" />

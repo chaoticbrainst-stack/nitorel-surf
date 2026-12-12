@@ -34,7 +34,7 @@ export class ContextItemActiveTab extends ContextItemBase {
       if (item) {
         return item.labelValue
       } else {
-        return 'Active Tab'
+        return 'Etkin Sekme'
       }
     })
 

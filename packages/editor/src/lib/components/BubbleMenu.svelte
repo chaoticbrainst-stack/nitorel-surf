@@ -238,7 +238,7 @@
       <div class="bubble-menu">
         <div class="loading">
           <Icon name="spinner" size="16px" />
-          <div>Thinking…</div>
+          <div>Düşünüyor…</div>
         </div>
       </div>
     {:else if $inputShown}
@@ -249,7 +249,7 @@
             <input
               bind:this={inputElem}
               bind:value={inputValue}
-              placeholder="Enter a URL or search your stuff"
+              placeholder="Adres gir ya da kitaplığında ara"
               on:keydown={handleKeydown}
             />
 
@@ -274,7 +274,7 @@
             bind:this={editorElem}
             bind:content={inputValue}
             {mentionItemsFetcher}
-            placeholder="How do you want to rewrite it?"
+            placeholder="Nasıl yeniden yazılsın?"
             autofocus={true}
             parseMentions
           />
@@ -325,7 +325,7 @@
           <button
             class:active={isActive('code')}
             on:click={() => $editor.chain().focus().toggleCode().run()}
-            use:tooltip={{ text: `Code`, position: 'bottom' }}
+            use:tooltip={{ text: `Kod`, position: 'bottom' }}
           >
             <Icon name="code" />
           </button>
@@ -347,7 +347,7 @@
               <button
                 on:click={handleShowRewrite}
                 id="editor-bubble-rewrite-btn"
-                use:tooltip={{ text: `Rewrite`, position: 'bottom' }}
+                use:tooltip={{ text: `Yeniden Yaz`, position: 'bottom' }}
               >
                 <Icon name="wand" size="17px" />
               </button>
@@ -357,7 +357,7 @@
               <button
                 on:click={() => handleFindSimilar()}
                 id="editor-bubble-similarity-btn"
-                use:tooltip={{ text: `Find Similar Resources`, position: 'bottom' }}
+                use:tooltip={{ text: `Benzer Kaynakları Bul`, position: 'bottom' }}
               >
                 <Icon name="file-text-ai" size="17px" />
               </button>

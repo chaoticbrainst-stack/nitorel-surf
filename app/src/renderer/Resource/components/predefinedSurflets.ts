@@ -8,11 +8,11 @@
 export const predefinedSurfletCode = `\`\`\`javascript
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Double Pendulum Simulation</title>
+    <title>Çift Sarkaç Simülasyonu</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         * {
@@ -131,34 +131,34 @@ export const predefinedSurfletCode = `\`\`\`javascript
         <canvas id="pendulumCanvas" width="420" height="350"></canvas>
         <div class="controls">
             <div class="control">
-                <label>Gravity</label>
+                <label>Yerçekimi</label>
                 <input type="range" id="gravity" min="0.1" max="2" step="0.1" value="0.8">
             </div>
             <div class="control">
-                <label>Length 1</label>
+                <label>Uzunluk 1</label>
                 <input type="range" id="length1" min="50" max="120" value="80">
             </div>
             <div class="control">
-                <label>Length 2</label>
+                <label>Uzunluk 2</label>
                 <input type="range" id="length2" min="50" max="120" value="80">
             </div>
             <div class="control">
-                <label>Mass 1</label>
+                <label>Kütle 1</label>
                 <input type="range" id="mass1" min="5" max="30" value="10">
             </div>
             <div class="control">
-                <label>Mass 2</label>
+                <label>Kütle 2</label>
                 <input type="range" id="mass2" min="5" max="30" value="10">
             </div>
             <div class="control trail-color">
-                <label>Trail</label>
+                <label>İz</label>
                 <input type="color" id="trailColor" value="#ff9a76">
             </div>
         </div>
         <div class="buttons">
             <button id="playBtn" title="Play/Pause"><span id="playIcon">▶</span></button>
-            <button id="resetBtn" title="Reset">↻</button>
-            <button id="clearTrailBtn" title="Clear Trails">✖</button>
+            <button id="resetBtn" title="Sıfırla">↻</button>
+            <button id="clearTrailBtn" title="İzleri Temizle">✖</button>
         </div>
     </div>
 

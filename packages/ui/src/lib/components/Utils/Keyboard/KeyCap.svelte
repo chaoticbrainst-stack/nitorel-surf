@@ -61,7 +61,7 @@
     --custom-shadow: ${colorVariants.shadow};
   ` : ''}
   role="img"
-  aria-label="{keySymbol} key"
+  aria-label="{keySymbol} tuşu"
 >
   <div class="key-cap">
     {displayText}

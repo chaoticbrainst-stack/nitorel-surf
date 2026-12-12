@@ -33,11 +33,11 @@ export class CurrentQueryProvider implements ActionProvider {
       id: `search-${generateUUID()}`,
       name: query,
       icon: 'search',
-      section: 'Search Suggestions',
+      section: 'Arama Önerileri',
       priority: 90, // Highest priority to appear at top
       keywords: ['search', 'current', 'query'],
       description: ``,
-      buttonText: 'Search Web',
+      buttonText: 'Web’de Ara',
       handler: async () => {
         await this.service.navigateToUrlOrSearch(query)
       }

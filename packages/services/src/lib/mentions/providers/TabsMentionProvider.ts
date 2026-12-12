@@ -42,9 +42,9 @@ export class TabsMentionProvider implements MentionProvider {
       const activeTabItem: MentionItem = {
         id: 'active_tab',
         type: MentionTypes.ACTIVE_TAB,
-        name: `Active Tab`,
+        name: `Etkin Sekme`,
         icon: 'sparkles',
-        description: `Currently active tab`,
+        description: `Şu an etkin olan sekme`,
         priority: 200,
         keywords: ['active', 'tab', 'current', 'focused'],
         metadata: {
@@ -56,9 +56,9 @@ export class TabsMentionProvider implements MentionProvider {
       const allTabsItem: MentionItem = {
         id: 'all_tabs',
         type: MentionTypes.ALL_TABS,
-        name: `All Tabs (${tabs.length})`,
+        name: `Tüm Sekmeler (${tabs.length})`,
         icon: 'world',
-        description: `All ${tabs.length} open tabs`,
+        description: `Açık ${tabs.length} sekmenin tümü`,
         priority: 200,
         keywords: ['all', 'tabs', 'every', 'everything', 'surf'],
         metadata: {
@@ -72,12 +72,12 @@ export class TabsMentionProvider implements MentionProvider {
         allTabsItem,
         ...tabs
           .filter((tab: TabItem) => {
-            const title = tab.view.titleValue || 'Untitled Tab'
-            return title !== 'Untitled Tab'
+            const title = tab.view.titleValue || 'Adsız Sekme'
+            return title !== 'Adsız Sekme'
           })
           .map((tab: TabItem) => {
             const isActive = activeTab?.id === tab.id
-            const title = tab.view.titleValue || 'Untitled Tab'
+            const title = tab.view.titleValue || 'Adsız Sekme'
             const url = tab.view.urlValue || ''
             const favicon = tab.view.faviconURLValue || ''
 

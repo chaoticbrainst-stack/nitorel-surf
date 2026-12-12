@@ -46,7 +46,7 @@
     <button
       class="close"
       on:click|stopPropagation={onRemove}
-      aria-label="delete notification"
+      aria-label="bildirimi sil"
       out:fade={{ duration: 200 }}
     >
       &times;

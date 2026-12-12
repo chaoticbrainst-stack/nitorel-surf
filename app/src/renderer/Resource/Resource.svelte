@@ -202,7 +202,7 @@
         onmousedown={startResize}
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize sidebar"
+        aria-label="Kenar çubuğunu yeniden boyutlandır"
       ></div>
     </aside>
   {/if}

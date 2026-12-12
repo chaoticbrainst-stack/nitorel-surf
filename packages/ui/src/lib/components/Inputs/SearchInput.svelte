@@ -4,7 +4,7 @@
   import { onMount, tick } from 'svelte'
 
   let {
-    placeholder = 'Search',
+    placeholder = 'Ara',
     value = $bindable(''),
     collapsed = false,
     onsearchinput,

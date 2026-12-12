@@ -103,8 +103,8 @@
         <Icon name="close" size="1.085rem" />
       </Button>
     {:else if mode === 'create'}
-      <Button onclick={handleClose}>Cancel</Button>
-      <Button onclick={handleCreate} class="create-button">Create</Button>
+      <Button onclick={handleClose}>İptal</Button>
+      <Button onclick={handleCreate} class="create-button">Oluştur</Button>
     {/if}
   </header>
 
@@ -125,7 +125,7 @@
 
   <div class="body">
     <section>
-      <header><span class="typo-title-sm">Color</span></header>
+      <header><span class="typo-title-sm">Renk</span></header>
       <ColorPicker
         colors={colors.map((e) => [e[0][0], e[0][1]])}
         selected={notebook.colorValue[0][0]}
@@ -141,8 +141,8 @@
       />
     </section>
     <section>
-      <header><span class="typo-title-sm">Scribbles <!--and Stickers--></span></header>
-      <p>You can add scribbles on the cover to make this notebook your own.</p>
+      <header><span class="typo-title-sm">Karalamalar <!--and Stickers--></span></header>
+      <p>Bu defteri kendine ait kılmak için kapağa karalamalar ekleyebilirsin.</p>
       {#if notebook?.data?.customization?.coverScribble && notebook?.data?.customization?.coverScribble.length > 0}
         <div class="ctrls">
           <button
@@ -153,7 +153,7 @@
                   coverScribble: []
                 }
               })
-            }}>Clear Scribbles</button
+            }}>Karalamaları Temizle</button
           >
           <!--<button>Clear Stickers</button>-->
         </div>

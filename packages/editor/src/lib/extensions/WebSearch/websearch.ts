@@ -67,7 +67,7 @@ export const WebSearch = Node.create<WebSearchOptions>({
         }
       },
       name: {
-        default: 'Web Search',
+        default: 'Web Araması',
         parseHTML: (element) => {
           return element.getAttribute('data-name')
         },

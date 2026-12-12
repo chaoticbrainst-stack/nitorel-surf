@@ -1,4 +1,5 @@
 import { format, formatDistanceToNow, isToday } from 'date-fns'
+import { tr } from 'date-fns/locale'
 import { writable } from 'svelte/store'
 
 export const diffToNow = (timestamp: number | string) => {
@@ -8,22 +9,22 @@ export const diffToNow = (timestamp: number | string) => {
 }
 
 const formatDistanceLocale = {
-  lessThanXSeconds: 'just now',
-  xSeconds: 'just now',
-  halfAMinute: 'just now',
-  lessThanXMinutes: '{{count}}m',
-  xMinutes: '{{count}}m',
-  aboutXHours: '{{count}}h',
-  xHours: '{{count}}h',
-  xDays: '{{count}}d',
-  aboutXWeeks: '{{count}}w',
-  xWeeks: '{{count}}w',
-  aboutXMonths: '{{count}}mo',
-  xMonths: '{{count}}mo',
-  aboutXYears: '{{count}}y',
-  xYears: '{{count}}y',
-  overXYears: '{{count}}y',
-  almostXYears: '{{count}}y'
+  lessThanXSeconds: 'az önce',
+  xSeconds: 'az önce',
+  halfAMinute: 'az önce',
+  lessThanXMinutes: '{{count}} dk',
+  xMinutes: '{{count}} dk',
+  aboutXHours: '{{count}} sa',
+  xHours: '{{count}} sa',
+  xDays: '{{count}} g',
+  aboutXWeeks: '{{count}} hf',
+  xWeeks: '{{count}} hf',
+  aboutXMonths: '{{count}} ay',
+  xMonths: '{{count}} ay',
+  aboutXYears: '{{count}} yıl',
+  xYears: '{{count}} yıl',
+  overXYears: '{{count}} yıl',
+  almostXYears: '{{count}} yıl'
 }
 
 const formatDistance = (
@@ -41,11 +42,11 @@ const formatDistance = (
   if (options.addSuffix) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     if (options.comparison > 0) {
-      return 'in ' + result
-    } else if (result === 'just now') {
+      return result + ' sonra'
+    } else if (result === 'az önce') {
       return result
     } else {
-      return result + ' ago'
+      return result + ' önce'
     }
   }
 
@@ -56,7 +57,7 @@ export const getHumanDistanceToNow = (timestamp: number | string) => {
   const ms = typeof timestamp === 'string' ? new Date(timestamp).getTime() : timestamp
 
   if (timestamp === '0001-01-01T00:00:00Z') {
-    return 'long ago'
+    return 'uzun zaman önce'
   }
 
   return formatDistanceToNow(ms, {
@@ -77,7 +78,7 @@ export const getFormattedTime = (timestamp: number | string, exact = true) => {
 export const getFormattedDate = (timestamp: number | string) => {
   const ms = typeof timestamp === 'string' ? new Date(timestamp).getTime() : timestamp
 
-  return format(ms, 'MMMM dd, yyyy')
+  return format(ms, 'dd MMMM yyyy', { locale: tr })
 }
 
 export const isDateToday = (timestamp: number | string) => {

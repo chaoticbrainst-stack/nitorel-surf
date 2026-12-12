@@ -67,7 +67,7 @@
               style:height={`${height + 2}px`}
             >
               {#if src}
-                <img {...{ src, width, height }} alt={`Page ${pageNumber}`} />
+                <img {...{ src, width, height }} alt={`Sayfa ${pageNumber}`} />
               {/if}
             </div>
           </button>

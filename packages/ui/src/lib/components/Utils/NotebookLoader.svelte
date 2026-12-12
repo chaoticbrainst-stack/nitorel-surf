@@ -176,7 +176,7 @@
 {/if}
 
 {#snippet failed(error, reset)}
-        <b>crash!?</b>
+        <b>çöktü!?</b>
         <p>{error}</p>
-        <button onclick={reset}>reload</button>
+        <button onclick={reset}>yeniden yükle</button>
 {/snippet}

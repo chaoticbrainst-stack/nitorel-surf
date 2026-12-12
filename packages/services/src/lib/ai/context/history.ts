@@ -31,7 +31,7 @@ export class ContextItemBrowsingHistory extends ContextItemBase {
       data: 'history'
     })
 
-    this.label = writable('Browsing History')
+    this.label = writable('Gezinme Geçmişi')
 
     this.resourceManager = service.resourceManager
   }

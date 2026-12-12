@@ -80,8 +80,8 @@
       <img src={`surf://surf/resource/${resource.id}?raw`} />
     {:else}
       <div>
-        <p><strong>Name:</strong> {resource.metadata.name}</p>
-        <p><strong>Description:</strong> {resource.type}</p>
+        <p><strong>Ad:</strong> {resource.metadata.name}</p>
+        <p><strong>Açıklama:</strong> {resource.type}</p>
       </div>
     {/if}
   {:else}

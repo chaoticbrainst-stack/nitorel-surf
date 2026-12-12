@@ -67,15 +67,15 @@
   const getSectionTitle = (type: MentionItemType) => {
     switch (type) {
       case MentionItemType.BUILT_IN:
-        return 'Built-In'
+        return 'Yerleşik'
       case MentionItemType.MODEL:
-        return 'Models'
+        return 'Modeller'
       case MentionItemType.CONTEXT:
-        return 'Contexts'
+        return 'Defterler'
       case MentionItemType.RESOURCE:
-        return 'My Stuff'
+        return 'Kitaplığım'
       default:
-        return 'Others'
+        return 'Diğer'
     }
   }
 </script>
@@ -135,10 +135,10 @@
   {:else if loading}
     <div class="item">
       <DynamicIcon name="spinner" size="16px" />
-      <div class="item-text">Searching…</div>
+      <div class="item-text">Aranıyor…</div>
     </div>
   {:else if !hideEmpty}
-    <div class="item">Nothing found</div>
+    <div class="item">Hiçbir şey bulunamadı</div>
   {/if}
 </div>
 

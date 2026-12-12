@@ -15,7 +15,7 @@
     {#if downloadState === 'completed'}
       <div class="download-indicator-label">
         <Icon name="check" />
-        Download completed
+        İndirme tamamlandı
       </div>
     {:else if downloadState === 'progressing'}
       <div class="download-indicator-label">

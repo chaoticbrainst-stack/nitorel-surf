@@ -94,20 +94,20 @@
     tab !== undefined
       ? {
           type: 'action',
-          text: 'Open in Sidebar',
+          text: 'Kenar Çubuğunda Aç',
           icon: 'sidebar.right',
           action: () => browser.moveTabToSidebar(tab)
         }
       : {
           type: 'action',
-          text: 'Open as Tab',
+          text: 'Sekme Olarak Aç',
           icon: 'arrow.up.right',
           action: () => browser.moveSidebarViewToTab()
         },
 
     {
       type: 'action',
-      text: 'Copy URL',
+      text: 'Adresi Kopyala',
       icon: 'copy',
       action: () => (tab ? tab.copyURL() : view.copyURL())
     },
@@ -116,19 +116,19 @@
       { type: 'separator' },
       {
         type: 'action',
-        text: 'Reload Page',
+        text: 'Sayfayı Yenile',
         icon: 'reload',
         action: () => view.webContents.reload()
       },
       {
         type: 'action',
-        text: 'Go Back',
+        text: 'Geri Git',
         icon: 'arrow.left',
         action: () => view.webContents.goBack()
       },
       {
         type: 'action',
-        text: 'Go Forward',
+        text: 'İleri Git',
         icon: 'arrow.right',
         action: () => view.webContents.goForward()
       }
@@ -140,13 +140,13 @@
       $viewType === ViewType.Resource
         ? {
             type: 'action',
-            text: 'View Live Version',
+            text: 'Canlı Sürümü Görüntüle',
             icon: 'world',
             action: () => handleOpenResource(false)
           }
         : {
             type: 'action',
-            text: 'View Offline Version',
+            text: 'Çevrimdışı Sürümü Görüntüle',
             icon: 'save',
             action: () => handleOpenResource(true)
           }
@@ -154,14 +154,14 @@
 
     ...conditionalArrayItem<CtxItem>(!!resource, {
       type: 'action',
-      text: isMac() ? 'Reveal in Finder' : 'Show in Explorer',
+      text: isMac() ? 'Finder’da Göster' : 'Dosya Yöneticisinde Göster',
       icon: 'folder.open',
       action: () => handleOpenAsFile()
     }),
 
     ...conditionalArrayItem<CtxItem>(resource?.type === ResourceTypes.DOCUMENT_SPACE_NOTE, {
       type: 'action',
-      text: 'Export as Markdown',
+      text: 'Markdown Olarak Dışa Aktar',
       icon: 'save',
       action: () => handleExport()
     }),
@@ -170,7 +170,7 @@
       {
         type: 'action',
         kind: 'danger',
-        text: 'Delete from Nitorel Surf',
+        text: 'Nitorel Surf’ten Sil',
         icon: 'trash',
         action: onDeleteResource
       }

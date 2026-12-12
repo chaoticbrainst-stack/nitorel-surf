@@ -93,12 +93,12 @@
 {:else if loading}
   <div class="loading">
     <Icon name="spinner" />
-    Loading...
+    Yükleniyor...
   </div>
 {:else}
   <div class="loading">
     <Icon name="alert-triangle" />
-    Embedded resource not found
+    Gömülü kaynak bulunamadı
   </div>
 {/if}
 

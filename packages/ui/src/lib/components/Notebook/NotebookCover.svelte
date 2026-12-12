@@ -13,7 +13,7 @@
     scribble,
 
     title,
-    placeholder = 'Untitled Notebook',
+    placeholder = 'Adsız Defter',
     color,
     textured = true,
 

@@ -19,7 +19,7 @@
     query: string
   ) => void
   export let onLinkClick: LinkClickHandler
-  export let name: string = 'Web Search'
+  export let name: string = 'Web Araması'
   export let query: string = ''
   export let results: Array<{ title: string; url: string }> = []
   export let done: string = 'false'
@@ -64,19 +64,19 @@
   const getUserFriendlyErrorMessage = (type: ErrorType): string => {
     switch (type) {
       case 'search_error':
-        return 'Unable to perform the search right now. Please try again in a moment.'
+        return 'Arama şu anda yapılamıyor. Lütfen birazdan tekrar dene.'
       case 'initialization':
-        return 'Something went wrong while setting up. Please refresh and try again.'
+        return 'Kurulum sırasında bir sorun oluştu. Lütfen yenileyip tekrar dene.'
       case 'network':
-        return 'Connection issue detected. Please check your internet connection and try again.'
+        return 'Bağlantı sorunu algılandı. İnternet bağlantını kontrol edip tekrar dene.'
       default:
-        return 'Something unexpected happened. Please try again.'
+        return 'Beklenmedik bir şey oldu. Lütfen tekrar dene.'
     }
   }
 
   const performSearch = async (searchQuery: string = query) => {
     if (!searchQuery?.trim()) {
-      setError('search_error', 'Empty search query', 'Please provide a search query.', false)
+      setError('search_error', 'Boş arama sorgusu', 'Lütfen bir arama sorgusu gir.', false)
       return
     }
 
@@ -90,8 +90,8 @@
       if (!results || results.length === 0) {
         setError(
           'search_error',
-          'No results found',
-          'No results were found for your search query.',
+          'Sonuç bulunamadı',
+          'Arama sorgun için sonuç bulunamadı.',
           true
         )
         return
@@ -122,7 +122,7 @@
         }
       }
     } catch (error: any) {
-      const errorMessage = error?.message || 'Search failed'
+      const errorMessage = error?.message || 'Arama başarısız oldu'
       setError('search_error', errorMessage, getUserFriendlyErrorMessage('search_error'), true)
     } finally {
       isSearching.set(false)
@@ -151,7 +151,7 @@
   }
 
   $: statusText = (() => {
-    if ($isSearching) return 'Searching the web...'
+    if ($isSearching) return 'Web’de aranıyor...'
     if ($error) return 'Error'
     if ($doneSearching && $searchResults.length > 0) {
       const hostnames = $searchResults.map((result) => {
@@ -160,8 +160,8 @@
       })
       return `Read though ${hostnames.join(', ')}`
     }
-    if ($doneSearching && $searchResults.length === 0) return 'No results'
-    return 'Web search'
+    if ($doneSearching && $searchResults.length === 0) return 'Sonuç yok'
+    return 'Web araması'
   })()
 
   onMount(async () => {
@@ -183,7 +183,7 @@
         await performSearch(query)
       }
     } catch (error: any) {
-      const errorMessage = error?.message || 'Initialization failed'
+      const errorMessage = error?.message || 'Başlatma başarısız oldu'
       setError('initialization', errorMessage, getUserFriendlyErrorMessage('initialization'), true)
     }
   })
@@ -206,7 +206,7 @@
           <line x1="12" y1="16" x2="12.01" y2="16" />
         </svg>
       </div>
-      <h3 class="websearch-error-title">Search Error</h3>
+      <h3 class="websearch-error-title">Arama Hatası</h3>
       <p class="websearch-error-message">{$error.userMessage}</p>
       {#if $error.canRetry}
         <button class="websearch-retry-button" on:click={retryOperation}>
@@ -223,7 +223,7 @@
             <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
             <path d="M3 21v-5h5" />
           </svg>
-          Try Again
+          Tekrar Dene
         </button>
       {/if}
     </div>
@@ -272,7 +272,7 @@
               <path d="m21 21-4.35-4.35" />
             </svg>
           </div>
-          <p>No results found for <strong>"{query}"</strong></p>
+          <p><strong>"{query}"</strong> için sonuç bulunamadı</p>
           <button class="websearch-retry-button" on:click={() => performSearch()}>
             <svg
               width="16"
@@ -287,7 +287,7 @@
               <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
               <path d="M3 21v-5h5" />
             </svg>
-            Try Again
+            Tekrar Dene
           </button>
         </div>
       {/if}
