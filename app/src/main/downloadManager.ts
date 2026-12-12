@@ -6,15 +6,14 @@ import path from 'path'
 import mime from 'mime-types'
 import { IPC_EVENTS_MAIN } from '@deta/services/ipc'
 import type { DownloadPathResponseMessage, SFFSResource } from '@deta/types'
-import { isPathSafe, checkFileExists } from './utils'
+import { isPathSafe, PDFViewerEntryPoint } from './utils'
+import { isTopFrame, isCoreDocument, isExpectedDocument } from './ipcSenderPolicy'
+import { isSafeDownloadName, isResourceDownloadDestination } from './downloadPolicy'
 import { htmlToMarkdown, useLogScope } from '@deta/utils'
 import { useSFFSMain } from './sffs'
 import { getUserConfig, updateUserConfigSettings } from './config'
 
 const log = useLogScope('Download Manager')
-
-const PDFViewerEntryPoint =
-  process.argv.find((arg) => arg.startsWith('--pdf-viewer-entry-point='))?.split('=')[1] || ''
 
 export function initDownloadManager(partition: string) {
   const targetSession = session.fromPartition(partition)
@@ -28,19 +27,22 @@ export function initDownloadManager(partition: string) {
 
     const downloadId = randomUUID()
     const filename = downloadItem.getFilename()
+    if (!isSafeDownloadName(filename)) {
+      downloadItem.cancel()
+      return
+    }
     const tempDownloadPath = path.join(app.getPath('temp'), `${downloadId}-${filename}`)
 
     const fileExtension = path.extname(filename).toLowerCase()
     const mimeType = mime.lookup(fileExtension) || downloadItem.getMimeType()
     const url = downloadItem.getURL()
 
-    log.debug('will-download', url.startsWith('http') ? url : mimeType, filename)
+    log.debug('will-download', mimeType)
 
     const sourcePageUrl = sourceWebContents ? sourceWebContents.getURL() : null
-    log.debug('sourceWebContents', sourcePageUrl)
 
     const sourceIsPDFViewer =
-      (sourcePageUrl && sourcePageUrl.startsWith(PDFViewerEntryPoint) && url.startsWith('blob:')) ||
+      (sourcePageUrl && isExpectedDocument(sourcePageUrl, PDFViewerEntryPoint) && url.startsWith('blob:')) ||
       false
 
     log.debug('source is PDF viewer:', sourceIsPDFViewer)
@@ -57,6 +59,7 @@ export function initDownloadManager(partition: string) {
     const webContents = mainWindow?.webContents
     if (!webContents) {
       log.error('No main window found')
+      downloadItem.cancel()
       return
     }
 
@@ -73,57 +76,42 @@ export function initDownloadManager(partition: string) {
       downloadItem.setSavePath(tempDownloadPath)
     }
 
-    const moveTempFile = async (finalPath: string) => {
-      // copy to downloads folder
-      if (!downloadFilePath) {
-        const downloadsPath = app.getPath('downloads')
-        let downloadFileName = filename
-        downloadFilePath = path.join(downloadsPath, downloadFileName)
-        if (await checkFileExists(downloadFilePath)) {
-          const ext = path.extname(downloadFileName)
-          const base = path.basename(downloadFileName, ext)
-          let i = 1
-          while (await checkFileExists(downloadFilePath)) {
-            downloadFileName = `${base} (${i})${ext}`
-            downloadFilePath = path.join(downloadsPath, downloadFileName)
-            i++
+    const moveTempFile = async (destination: string): Promise<boolean> => {
+      try {
+        // A native Save dialog is the only source of an external destination.
+        if (copyToUserDownloadsDirectory && downloadFilePath) {
+          await fsp.copyFile(tempDownloadPath, downloadFilePath)
+          if (path.resolve(destination) === path.resolve(downloadFilePath)) {
+            await fsp.unlink(tempDownloadPath)
+            return true
           }
         }
-      }
-
-      if (copyToUserDownloadsDirectory) {
-        log.debug('saving download to system downloads', downloadFilePath)
-        try {
-          await fsp.copyFile(tempDownloadPath, downloadFilePath)
-        } catch (err) {
-          log.error(`error copying file to downloads: ${err}`)
-          return
-        }
-      } else {
-        log.debug('skip saving download to system downloads')
-      }
-
-      log.debug('moving download to oasis directory', finalPath)
-      try {
-        await fsp.rename(tempDownloadPath, finalPath)
-      } catch (err) {
-        log.error(`error moving file: ${err}`)
-        return
+        // The renderer-provided resource path was checked at response time;
+        // check it again immediately before promoting the finished download.
+        if (!(await isResourceDownloadDestination(
+          path.join(app.getPath('userData'), 'sffs_backend', 'resources'), destination
+        ))) return false
+        await fsp.rename(tempDownloadPath, destination)
+        return true
+      } catch {
+        log.error('Could not promote completed download')
+        return false
       }
     }
 
+    let terminalReported = false
     const handleDownloadComplete = async (state: 'interrupted' | 'completed' | 'cancelled') => {
-      let path: string
-
-      log.debug('handling completed download', state, downloadItem.getFilename())
-
-      if (finalPath) {
-        path = finalPath
-        await moveTempFile(finalPath)
-      } else {
-        log.debug('final path not set, using temp path')
-        path = tempDownloadPath
+      if (terminalReported) return
+      terminalReported = true
+      let savePath = tempDownloadPath
+      if (state === 'completed') {
+        if (finalPath && await moveTempFile(finalPath)) savePath = finalPath
+        else state = 'interrupted'
+      } else if (state === 'cancelled') {
+        await fsp.unlink(tempDownloadPath).catch(() => {})
+        savePath = ''
       }
+      if (webContents.isDestroyed()) return
 
       IPC_EVENTS_MAIN.downloadDone.sendToWebContents(webContents, {
         id: downloadId,
@@ -137,16 +125,35 @@ export function initDownloadManager(partition: string) {
         urlChain: downloadItem.getURLChain(),
         lastModifiedTime: downloadItem.getLastModifiedTime(),
         eTag: downloadItem.getETag(),
-        savePath: path
+        savePath: savePath
       })
     }
 
-    ipcMain.once(
-      `download-path-response-${downloadId}`,
-      async (_event, data: DownloadPathResponseMessage) => {
-        const { path, copyToDownloads } = data
+    const responseChannel = `download-path-response-${downloadId}`
+    const onDownloadPath = async (event: Electron.IpcMainEvent, data: DownloadPathResponseMessage) => {
+        // Ignore unrelated renderers without consuming the legitimate response.
+        if (webContents.isDestroyed() || event.sender.id !== webContents.id ||
+            !isTopFrame(event.senderFrame, webContents.mainFrame) ||
+            !event.senderFrame || !isCoreDocument(event.senderFrame.url)) return
+        ipcMain.removeListener(responseChannel, onDownloadPath)
+        if (!data || typeof data.copyToDownloads !== 'boolean' ||
+            (data.path != null && typeof data.path !== 'string')) {
+          downloadItem.cancel()
+          return
+        }
+        const { path: resourcePath, copyToDownloads } = data
+        if (resourcePath && !(await isResourceDownloadDestination(
+          path.join(app.getPath('userData'), 'sffs_backend', 'resources'), resourcePath
+        ))) {
+          downloadItem.cancel()
+          return
+        }
+        if (!resourcePath && !copyToDownloads) {
+          downloadItem.cancel()
+          return
+        }
 
-        log.debug(`download-path-response-${downloadId}`, path)
+        log.debug('download destination received')
 
         // if (!path) {
         //   log.error('No path received')
@@ -166,50 +173,21 @@ export function initDownloadManager(partition: string) {
             log.debug('User canceled save dialog')
             downloadItem.cancel()
 
-            // clean up temp file
-            try {
-              if (fs.existsSync(tempDownloadPath)) {
-                await fsp.unlink(tempDownloadPath)
-              }
-            } catch (err) {
-              log.error(`error deleting temp file: ${err}`)
-            }
-
-            IPC_EVENTS_MAIN.downloadDone.sendToWebContents(webContents, {
-              id: downloadId,
-              state: 'cancelled',
-              filename: downloadItem.getFilename(),
-              mimeType: mimeType,
-              totalBytes: downloadItem.getTotalBytes(),
-              contentDisposition: downloadItem.getContentDisposition(),
-              startTime: downloadItem.getStartTime(),
-              endTime: Date.now(),
-              urlChain: downloadItem.getURLChain(),
-              lastModifiedTime: downloadItem.getLastModifiedTime(),
-              eTag: downloadItem.getETag(),
-              savePath: finalPath
-            })
-
             return
           }
 
-          log.debug('User selected save path:', filePath)
           downloadFilePath = filePath
         }
 
-        if (path) {
-          finalPath = path
+        if (resourcePath) {
+          finalPath = resourcePath
         } else if (downloadFilePath) {
           finalPath = downloadFilePath
         }
 
-        downloadItem.resume()
-
-        if (downloadItem.getState() === 'completed') {
-          await handleDownloadComplete('completed')
-        }
+        if (!terminalReported) downloadItem.resume()
       }
-    )
+    ipcMain.on(responseChannel, onDownloadPath)
 
     IPC_EVENTS_MAIN.downloadRequest.sendToWebContents(webContents, {
       id: downloadId,
@@ -242,13 +220,10 @@ export function initDownloadManager(partition: string) {
     })
 
     downloadItem.once('done', async (_event, state) => {
+      ipcMain.removeListener(responseChannel, onDownloadPath)
       log.debug('download-done', state, downloadItem.getFilename())
 
-      if (finalPath) {
-        await handleDownloadComplete(state)
-      } else {
-        log.debug('final path not set, waiting for path response')
-      }
+      await handleDownloadComplete(state)
     })
   })
 }
