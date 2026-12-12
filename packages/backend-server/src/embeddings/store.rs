@@ -1,3 +1,4 @@
+use super::filter_keys::FilterKeys;
 use crate::{BackendError, BackendResult};
 use serde::{Deserialize, Serialize};
 use tracing::{error, instrument, warn};
@@ -130,9 +131,10 @@ impl EmbeddingsStore {
         filter_keys: &[u64],
         threshold: &Option<f32>,
     ) -> BackendResult<Vec<u64>> {
+        let filter = FilterKeys::new(filter_keys);
         let prefiltered_results = self
             .index
-            .filtered_search(embedding, num_docs, |key| filter_keys.contains(&key))?;
+            .filtered_search(embedding, num_docs, |key| filter.contains(key))?;
 
         let mut results = vec![];
         for (key, distance) in prefiltered_results
@@ -240,6 +242,43 @@ mod tests {
         assert_eq!(results.len(), 2);
         for r in results.iter() {
             assert!(r.similarity <= 0.5);
+        }
+    }
+
+    #[test]
+    #[serial]
+    fn test_filtered_search_matches_linear_reference() {
+        let test_db = ".test_adaptive_filter.usearch";
+        let _cleanup = NeedsCleanup::new(test_db);
+        let store = EmbeddingsStore::new(test_db, &2).unwrap();
+
+        let ids: Vec<u64> = (1..=80).collect();
+        let embeddings: Vec<Vec<f32>> = ids
+            .iter()
+            .map(|id| vec![1.0, *id as f32 / 80.0])
+            .collect();
+        store.batch_add(ids.clone(), &embeddings).unwrap();
+        let query = vec![1.0, 0.1];
+
+        for keys in [vec![1, 8, 16, 32], ids.iter().copied().filter(|id| id % 2 == 0).collect()] {
+            for threshold in [None, Some(0.05)] {
+                let legacy = store
+                    .index
+                    .filtered_search(&query, 8, |key| keys.contains(&key))
+                    .unwrap();
+                let mut expected: Vec<_> = legacy
+                    .keys
+                    .iter()
+                    .copied()
+                    .zip(legacy.distances.iter().copied())
+                    .filter(|(_, distance)| threshold.is_none_or(|t| *distance <= t))
+                    .collect();
+                expected.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap());
+                assert_eq!(
+                    store.filtered_search(&query, 8, &keys, &threshold).unwrap(),
+                    expected.into_iter().map(|(key, _)| key).collect::<Vec<_>>()
+                );
+            }
         }
     }
 
