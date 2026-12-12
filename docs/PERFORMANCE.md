@@ -262,3 +262,29 @@ responding, failure, source preparation, note chat, app streaming, and
 resource search with a disposable profile. Confirm blockers persist until
 all observed work settles. Test separate notebook/overlay renderers before
 any future discard policy. This diagnostic does not establish RAM savings.
+
+
+### Native renderer replacement lifecycle
+
+Native event unsubscription now belongs to the WebContents instance that
+registered the listener. Teardown drains a snapshot of the tracked
+callbacks, including when individual callbacks unsubscribe or throw. Old
+release functions are idempotent and cannot unregister replacement
+listeners. The existing native close path shares this teardown.
+
+When switching page/resource preload types, explicitly detach an attached
+old WebContentsView before closing it. Restore the previous attachment
+state instead of unconditionally adding the new view to the window, and
+retain the originally requested session partition (default persist:horizon).
+The existing URL and navigation-history restoration behavior is retained.
+This is renderer replacement hygiene, not a new suspension API; automatic
+discard remains disabled.
+
+On a disposable Omarchy profile, repeatedly navigate between ordinary and
+internal resource pages in foreground and background tabs. Verify the
+old view is detached, the new view remains hidden if previously hidden,
+session partition and back/forward history, message-port and extension
+behavior, sidebar/overlay ordering, and normal close. Compare actual
+renderer count, listener retention and PSS over at least 30 cycles.
+The isolated listener tests use Node EventEmitter; they do not establish
+native Electron teardown, renderer identity rebinding or measured savings.
