@@ -144,8 +144,9 @@
     }
   }
 
-  async function handleAskInSidebar() {
-    await browser.openAskInSidebar()
+  // Kenar çubuğunu ana sayfada açar; AppSidebar orada Marks haftalık ajandasını gösterir.
+  function handleOpenAgenda() {
+    browser.navigateToUrl('surf://surf/notebook', { target: 'sidebar' })
   }
 </script>
 
@@ -242,6 +243,17 @@
       </ResourceLoader>
     {/if}
 
+    {#if !viewManager.sidebarViewOpen}
+      <Button
+        size="md"
+        class="nitorel-agenda"
+        onclick={handleOpenAgenda}
+        style="padding-block: 6px;padding-inline: 8px;"
+      >
+        <Icon name="list-check" size="1.1rem" />
+        <span>Ajanda</span>
+      </Button>
+    {/if}
   </NavigationBarGroup>
 
   <!--{#if false && !hideSearch}
