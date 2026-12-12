@@ -24,6 +24,8 @@ import {
 import { ResourceManager, useResourceManager } from '../resources'
 import { tick } from 'svelte'
 import { TabLifecycle, inspectTabLifecycle } from './tabLifecycle'
+import { hasPendingDownload } from './downloadProtection'
+import { useDownloadsManager } from '../downloads.svelte'
 
 /**
  * Represents a single tab in the browser window. Each TabItem is associated with a WebContentsView
@@ -807,6 +809,11 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
   /** Read-only local diagnostics; no polling, page inspection or discard actions. */
   getTabLifecycleSnapshot() {
     const now = performance.now()
+    const downloads = useDownloadsManager()
+    // Download records lack a source tab identity; protect every tab for now.
+    const pendingDownload = downloads
+      ? hasPendingDownload(downloads.downloads.values(), downloads.downloadInterceptors.size)
+      : false
     const protectedIds = new Set<string>()
     for (const [parent, overlay] of this.viewManager.viewOverlays) {
       protectedIds.add(parent)
@@ -828,7 +835,9 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
             this.viewManager.shouldHideViewsValue || protectedIds.has(view.id),
           loading: view.isLoadingValue,
           mediaReported: view.isMediaPlayingValue,
-          formActivityObserved: view.hasObservedFormActivity
+          formActivityObserved: view.hasObservedFormActivity,
+          mediaActivityObserved: view.hasObservedMediaActivity,
+          pendingDownload
         })
       }
     })
