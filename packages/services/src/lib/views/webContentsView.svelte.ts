@@ -1692,9 +1692,10 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
 
     this.log.debug('Creating WebContents with options:', options)
 
-    await this.ensureNativeContents(options, domElement)
-    if (this.isPermanentlyClosed || !this.webContents) {
-      throw new Error('View was closed during mount')
+    const created = await this.ensureNativeContents(options, domElement)
+    if (this.isPermanentlyClosed || !this.webContents ||
+        this.webContents.webContentsId !== created.webContentsId) {
+      throw new Error('View was closed or superseded during mount')
     }
 
     this.uiLocation.set(location)
