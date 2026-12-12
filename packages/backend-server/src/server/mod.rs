@@ -5,7 +5,8 @@ use std::fs;
 #[cfg(not(target_os = "windows"))]
 use std::os::unix::net::UnixListener;
 use std::path::{Path, PathBuf};
-use tracing::{error, info, instrument};
+use std::time::Duration;
+use tracing::{error, info, instrument, warn};
 #[cfg(target_os = "windows")]
 use uds_windows::UnixListener;
 
@@ -116,7 +117,44 @@ impl LocalAIServer {
         }
     }
 
+    fn start_model_eviction(&self) {
+        // Opt in until real-device memory and reload latency have been measured.
+        let seconds = match std::env::var("NITOREL_EMBEDDING_IDLE_SECONDS") {
+            Ok(value) => match value.parse::<u64>() {
+                Ok(seconds) => seconds,
+                Err(_) => {
+                    warn!("invalid embedding idle timeout; eviction disabled");
+                    return;
+                }
+            },
+            Err(_) => return,
+        };
+        if seconds == 0 {
+            return;
+        }
+
+        let idle = Duration::from_secs(seconds);
+        let interval = idle.min(Duration::from_secs(30));
+        let model = Arc::downgrade(&self.embedding_model);
+        let result = std::thread::Builder::new()
+            .name("embedding-idle".to_string())
+            .spawn(move || loop {
+                std::thread::sleep(interval);
+                let Some(model) = model.upgrade() else {
+                    break;
+                };
+                if model.evict_if_idle(idle) {
+                    info!("idle embedding model released");
+                }
+            });
+        match result {
+            Ok(_) => info!(idle_seconds = seconds, "embedding idle eviction enabled"),
+            Err(error) => warn!(?error, "could not start embedding eviction worker"),
+        }
+    }
+
     pub fn listen(&self) {
+        self.start_model_eviction();
         info!(socket_path = ?self.socket_path, "server starting");
         let (tx, rx) = mpsc::channel();
 

@@ -4,6 +4,7 @@ use crate::{BackendError, BackendResult};
 use fastembed::{InitOptions, TextEmbedding};
 use std::path::{Path, PathBuf};
 use std::string::ToString;
+use std::time::Duration;
 use strum_macros::{Display, EnumString};
 use tracing::{error, info, instrument};
 
@@ -62,6 +63,10 @@ impl EmbeddingModel {
             cache_dir: cache_dir.to_path_buf(),
             chunker,
         })
+    }
+
+    pub(crate) fn evict_if_idle(&self, idle: Duration) -> bool {
+        self.model.evict_if_idle(idle)
     }
 
     pub fn get_embedding_dim(&self) -> usize {

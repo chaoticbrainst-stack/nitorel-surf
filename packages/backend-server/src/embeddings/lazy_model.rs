@@ -1,37 +1,82 @@
-use std::sync::{Mutex, OnceLock};
+use std::ops::Deref;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
-/// Initialize an expensive shared value only on demand. Failed initialization
-/// is not cached, so a later request can retry without restarting the server.
+struct State<T> {
+    value: Option<Arc<T>>,
+    last_used: Instant,
+}
+
+/// The cache owns one model. Leases keep it alive throughout inference.
 pub(super) struct LazyModel<T> {
-    value: OnceLock<T>,
-    initialize: Mutex<()>,
+    state: Mutex<State<T>>,
+}
+
+pub(super) struct ModelLease<'a, T> {
+    value: Arc<T>,
+    state: &'a Mutex<State<T>>,
+}
+
+impl<T> Deref for ModelLease<'_, T> {
+    type Target = T;
+
+    fn deref(&self) -> &T {
+        &self.value
+    }
+}
+
+impl<T> Drop for ModelLease<'_, T> {
+    fn drop(&mut self) {
+        let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        state.last_used = Instant::now();
+    }
 }
 
 impl<T> LazyModel<T> {
     pub(super) fn new() -> Self {
         Self {
-            value: OnceLock::new(),
-            initialize: Mutex::new(()),
+            state: Mutex::new(State {
+                value: None,
+                last_used: Instant::now(),
+            }),
         }
     }
 
-    pub(super) fn get_or_load<E>(&self, load: impl FnOnce() -> Result<T, E>) -> Result<&T, E> {
-        if let Some(value) = self.value.get() {
-            return Ok(value);
+    pub(super) fn get_or_load<E>(
+        &self,
+        load: impl FnOnce() -> Result<T, E>,
+    ) -> Result<ModelLease<'_, T>, E> {
+        let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let value = match &state.value {
+            Some(value) => Arc::clone(value),
+            None => {
+                let value = Arc::new(load()?);
+                state.value = Some(Arc::clone(&value));
+                value
+            }
+        };
+        state.last_used = Instant::now();
+        Ok(ModelLease {
+            value,
+            state: &self.state,
+        })
+    }
+
+    /// Skip eviction while loading or while any inference owns a lease.
+    pub(super) fn evict_if_idle(&self, idle: Duration) -> bool {
+        let Ok(mut state) = self.state.try_lock() else {
+            return false;
+        };
+        let Some(value) = &state.value else {
+            return false;
+        };
+        if Arc::strong_count(value) != 1 || state.last_used.elapsed() < idle {
+            return false;
         }
 
-        let _guard = self
-            .initialize
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-
-        // Another request may have initialized the model while we waited.
-        if let Some(value) = self.value.get() {
-            return Ok(value);
-        }
-
-        let value = load()?;
-        Ok(self.value.get_or_init(|| value))
+        // Drop under the lock: a replacement cannot load before release finishes.
+        drop(state.value.take());
+        true
     }
 }
 
@@ -44,7 +89,8 @@ mod tests {
     #[test]
     fn construction_does_not_load_the_model() {
         let model = LazyModel::<usize>::new();
-        assert!(model.value.get().is_none());
+        assert!(model.state.lock().unwrap().value.is_none());
+        assert!(!model.evict_if_idle(Duration::ZERO));
     }
 
     #[test]
@@ -73,12 +119,69 @@ mod tests {
     #[test]
     fn failed_load_can_retry_and_success_is_retained() {
         let model = LazyModel::new();
-        assert_eq!(model.get_or_load(|| Err::<usize, _>("offline")), Err("offline"));
-        assert!(model.value.get().is_none());
-        assert_eq!(model.get_or_load(|| Ok::<_, &str>(42)), Ok(&42));
+        assert!(matches!(
+            model.get_or_load(|| Err::<usize, _>("offline")),
+            Err("offline")
+        ));
+        assert!(model.state.lock().unwrap().value.is_none());
+        assert_eq!(*model.get_or_load(|| Ok::<_, &str>(42)).unwrap(), 42);
         assert_eq!(
-            model.get_or_load::<&str>(|| panic!("already initialized")),
-            Ok(&42)
+            *model.get_or_load::<&str>(|| panic!("already initialized")).unwrap(),
+            42
         );
+    }
+
+    #[test]
+    fn eviction_waits_for_all_active_leases() {
+        let model = LazyModel::new();
+        let a = model.get_or_load(|| Ok::<_, ()>(42)).unwrap();
+        let b = model.get_or_load::<()>(|| panic!("already initialized")).unwrap();
+        assert!(!model.evict_if_idle(Duration::ZERO));
+        drop(a);
+        assert!(!model.evict_if_idle(Duration::ZERO));
+        assert_eq!(*b, 42);
+        drop(b);
+        assert!(model.evict_if_idle(Duration::ZERO));
+        assert_eq!(*model.get_or_load(|| Ok::<_, ()>(43)).unwrap(), 43);
+    }
+
+    #[test]
+    fn release_refreshes_the_idle_clock() {
+        let model = LazyModel::new();
+        let lease = model.get_or_load(|| Ok::<_, ()>(42)).unwrap();
+        let before_release = Instant::now();
+        drop(lease);
+        assert!(model.state.lock().unwrap().last_used >= before_release);
+        assert!(!model.evict_if_idle(Duration::from_secs(60)));
+    }
+
+    #[test]
+    fn eviction_does_not_block_or_interrupt_initialization() {
+        let model = LazyModel::new();
+        let lease = model
+            .get_or_load(|| {
+                assert!(!model.evict_if_idle(Duration::ZERO));
+                Ok::<_, ()>(42)
+            })
+            .unwrap();
+        assert_eq!(*lease, 42);
+    }
+
+    #[test]
+    fn eviction_releases_the_cached_value_exactly_once() {
+        struct Counted<'a>(&'a AtomicUsize);
+        impl Drop for Counted<'_> {
+            fn drop(&mut self) {
+                self.0.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+        let drops = AtomicUsize::new(0);
+        let model = LazyModel::new();
+        let lease = model.get_or_load(|| Ok::<_, ()>(Counted(&drops))).unwrap();
+        drop(lease);
+        assert_eq!(drops.load(Ordering::SeqCst), 0);
+        assert!(model.evict_if_idle(Duration::ZERO));
+        assert!(!model.evict_if_idle(Duration::ZERO));
+        assert_eq!(drops.load(Ordering::SeqCst), 1);
     }
 }

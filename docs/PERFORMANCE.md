@@ -74,7 +74,8 @@ through the existing request error path and can be retried. The selected
 model, cache directory, vector dimension, batch size and persisted index
 format are unchanged. The readiness marker does not guarantee that the
 embedding weights are already loaded or that inference has succeeded.
-After first use, the model remains resident; this is not idle eviction.
+By default the model remains resident after first use. Optional idle eviction
+is described below.
 
 Measure backend readiness time and process PSS before the first embedding
 request, then measure the first and subsequent encode latencies and PSS.
@@ -84,3 +85,23 @@ client-side timeouts. If background indexing triggers inference immediately
 after launch, lazy initialization may only shift startup work rather than
 reduce settled RAM. Do not delete or rebuild the user's existing index for
 this test; use a disposable profile and verify search results and dimensions.
+
+
+### Optional embedding idle eviction
+
+For a dedicated test profile, launch Nitorel Surf with
+`NITOREL_EMBEDDING_IDLE_SECONDS=300` in the environment (fully exit the existing
+browser process first). The backend inherits the launch environment. Unset
+the variable or set it to 0 to disable eviction; invalid values disable it.
+The worker checks every min(timeout, 30 seconds), releases the cached model
+only after the last inference lease has finished and the idle timeout has
+elapsed, and loads the same model again on demand. It never deletes cached
+weights or touches the vector index. Restart required to change the setting.
+
+Use the same cached model and disposable profile for both modes. Record
+backend PSS before inference, after inference, after timeout plus 30 seconds,
+and after a second inference; record first/reload latency and concurrent
+inference behavior. Look for the backend log "idle embedding model released".
+ONNX or the allocator may retain native memory, so releasing the model
+object is not proof that PSS decreases. Leave eviction disabled by default
+until the real-device trade-off has been measured.
