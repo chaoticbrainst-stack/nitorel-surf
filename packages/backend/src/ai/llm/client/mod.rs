@@ -21,7 +21,10 @@ pub struct ChatCompletionStream {
 }
 
 pub struct LLMClient {
-    client: reqwest::blocking::Client,
+    // Built on the first request. Building a blocking client loads the TLS roots and starts
+    // its own runtime thread; every backend worker did that at startup in every renderer,
+    // although most workers never send an AI request.
+    client: once_cell::sync::OnceCell<reqwest::blocking::Client>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -605,9 +608,15 @@ impl Iterator for ChatCompletionStream {
 impl LLMClient {
     pub fn new() -> BackendResult<Self> {
         Ok(Self {
-            client: reqwest::blocking::Client::builder()
+            client: once_cell::sync::OnceCell::new(),
+        })
+    }
+
+    fn client(&self) -> BackendResult<&reqwest::blocking::Client> {
+        self.client.get_or_try_init(|| {
+            Ok(reqwest::blocking::Client::builder()
                 .timeout(std::time::Duration::from_secs(300))
-                .build()?,
+                .build()?)
         })
     }
 
@@ -669,7 +678,7 @@ impl LLMClient {
             response_format,
         )?;
 
-        let mut builder = self.client.post(&url);
+        let mut builder = self.client()?.post(&url);
         for (name, value) in headers.iter() {
             if let Ok(header_name) = header::HeaderName::from_bytes(name.as_bytes()) {
                 if let Ok(header_value) = header::HeaderValue::from_str(value) {

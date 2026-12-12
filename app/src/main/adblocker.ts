@@ -1,5 +1,6 @@
-import { ElectronBlocker } from '@ghostery/adblocker-electron'
-import fetch from 'cross-fetch'
+// Loaded on demand: requiring these at startup cost ~50 ms on the main process before the
+// window could be created, although the blocker is only set up afterwards.
+import type { ElectronBlocker } from '@ghostery/adblocker-electron'
 import { app, session } from 'electron'
 import { readFile, rename, stat, writeFile } from 'fs/promises'
 import { join } from 'path'
@@ -45,6 +46,7 @@ async function readCachedEngine(): Promise<{ engine: ElectronBlocker; stale: boo
   try {
     const [buffer, info] = await Promise.all([readFile(cachePath()), stat(cachePath())])
     // Throws on a corrupt file or one written by another engine version.
+    const { ElectronBlocker } = await import('@ghostery/adblocker-electron')
     const engine = ElectronBlocker.deserialize(new Uint8Array(buffer)) as ElectronBlocker
     return { engine, stale: Date.now() - info.mtimeMs > CACHE_MAX_AGE_MS }
   } catch {
@@ -53,6 +55,10 @@ async function readCachedEngine(): Promise<{ engine: ElectronBlocker; stale: boo
 }
 
 async function downloadEngine(): Promise<ElectronBlocker> {
+  const [{ ElectronBlocker }, { default: fetch }] = await Promise.all([
+    import('@ghostery/adblocker-electron'),
+    import('cross-fetch')
+  ])
   const engine = await ElectronBlocker.fromPrebuiltAdsOnly(fetch)
   try {
     // Write to a temporary file first so a crash never leaves a half-written cache.

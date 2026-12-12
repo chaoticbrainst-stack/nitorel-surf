@@ -98,7 +98,10 @@ const registerProtocols = () => {
         secure: true,
         corsEnabled: true,
         bypassCSP: true,
-        stream: true
+        stream: true,
+        // The app UI (several MB of JS) is served from this scheme. Without this V8 compiled
+        // it from scratch on every launch; with it, warm starts reuse the cached bytecode.
+        codeCache: true
       }
     },
     {
