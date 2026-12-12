@@ -30,6 +30,9 @@ module.exports = async function afterPack(context) {
     version: FuseVersion.V1,
     resetAdHocDarwinSignature:
       context.electronPlatformName === 'darwin' && context.arch === Arch.arm64,
-    [FuseV1Options.EnableCookieEncryption]: true
+    // Do not allow production Node inspector or environment-based Node injection.
+    [FuseV1Options.EnableCookieEncryption]: true,
+    [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
+    [FuseV1Options.EnableNodeCliInspectArguments]: false
   })
 }
