@@ -1,5 +1,6 @@
 import { app, BrowserWindow, protocol } from 'electron'
 import { runBareModeIfRequested } from './bareMode'
+import { UNSAFE_SECURITY_SWITCHES } from './httpsPolicy'
 import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import { readdir, unlink, stat } from 'fs/promises'
 import { join, dirname } from 'path'
@@ -286,6 +287,17 @@ const configureProxy = () => {
 }
 
 const setupApplication = () => {
+  // Chromium's built-in certificate validation remains authoritative. Never opt
+  // into an invalid certificate, including in the isolated diagnostic window.
+  if (app.isPackaged && UNSAFE_SECURITY_SWITCHES.some((flag) => app.commandLine.hasSwitch(flag))) {
+    console.error('Nitorel Surf: unsafe security switches are not supported in production.')
+    app.exit(1)
+    return
+  }
+  app.on('certificate-error', (event, _contents, _url, _error, _certificate, callback) => {
+    event.preventDefault()
+    callback(false)
+  })
   // Chromium arayüz dili (yerleşik diyaloglar, tarih seçiciler, PDF görüntüleyici) Türkçe olsun.
   if (!app.commandLine.hasSwitch('lang')) app.commandLine.appendSwitch('lang', 'tr')
   configureProxy()

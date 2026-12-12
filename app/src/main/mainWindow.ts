@@ -12,6 +12,7 @@ import { PDFViewerParams, parseURL } from '@deta/utils/formatting'
 import { IPC_EVENTS_MAIN } from '@deta/services/ipc'
 import { setupPermissionHandlers } from './permissionHandler'
 import { isBlockedGuestPopup } from './guestPopupPolicy'
+import { httpsNavigationDecision } from './httpsPolicy'
 import { applyCSPToSession } from './csp'
 import { safeRequestHost, isAuthDiagnosticHost, safeNetworkError } from './authDiagnostics'
 import {
@@ -204,6 +205,13 @@ export function createWindow() {
   }
 
   webRequestManager.addBeforeRequest(webviewSession, (details, callback) => {
+    if (process.env.NITOREL_SURF_HTTPS_ONLY === '1' && details.resourceType === 'mainFrame') {
+      const decision = httpsNavigationDecision(details.url, details.method)
+      if (decision.cancel || decision.redirectURL) {
+        callback(decision)
+        return
+      }
+    }
     // Fast path: regular web traffic never needs the internal-protocol checks below.
     if (details.url.startsWith('http')) {
       callback({})
