@@ -162,3 +162,29 @@ retention with Memory Saver off and on. Verify overlay, sidebar and
 fullscreen transitions, rapid switching, and preview capture after
 reactivation. This is not automatic tab suspension, and released
 JavaScript references do not guarantee immediate OS-level RAM reduction.
+
+
+### Tab lifecycle observation (pre-discard safety gate)
+
+The tab service now records actual foreground selection using a monotonic
+clock, independently of speculative renderer activation. The idle duration
+starts when a selected tab is left. Never-selected tabs have unknown idle
+time; closing a tab removes its activity state. No timers, persistent
+history, page-content collection or renderer discard are introduced.
+
+In a development build, inspect the read-only
+`window.tabs.getTabLifecycleSnapshot()` in the trusted core renderer
+DevTools console. It returns tab IDs, selection/background state, observed
+idle duration, observed blockers and unknown protection signals. Pinned,
+internal/notebook/resource, sidebar, overlay-associated, focused, fullscreen,
+loading and reported media state are observed. The current media signal
+does not reliably cover muted playback; unsaved forms, silent media,
+downloads, AI work and session state remain explicitly unknown.
+`discardAllowed` is always false in this phase. Do not call this method
+from arbitrary guest web pages.
+
+Validate initial restoration, background preloading, rapid selection,
+close/reopen, pinning, sidebar and overlay transitions on a disposable
+profile. A lifecycle snapshot is not proof of safe suspension. A dedicated
+renderer lifecycle with restore and explicit protection evidence is
+required before enabling any automatic discard.
