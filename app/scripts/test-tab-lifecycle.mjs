@@ -42,13 +42,13 @@ test('closed tab identities are forgotten and reopening starts fresh', () => {
   assert.equal(tracker.activity('a', 130).state, 'unobserved')
 })
 
-const ordinary = { pinned: false, mounted: true, externalPage: true, protectedView: false, loading: false, mediaReported: false }
+const ordinary = { pinned: false, mounted: true, externalPage: true, protectedView: false, loading: false, mediaReported: false, formActivityObserved: false }
 
 test('all observed protection conditions are represented', () => {
   const report = inspectTabLifecycle({ state: 'selected', idleMs: 0 }, {
-    pinned: true, mounted: false, externalPage: false, protectedView: true, loading: true, mediaReported: true
+    pinned: true, mounted: false, externalPage: false, protectedView: true, loading: true, mediaReported: true, formActivityObserved: true
   })
-  assert.deepEqual(report.observedBlockers, ['selected', 'pinned', 'not-mounted', 'not-external-page', 'protected-view', 'loading', 'media-reported'])
+  assert.deepEqual(report.observedBlockers, ['selected', 'pinned', 'not-mounted', 'not-external-page', 'protected-view', 'loading', 'media-reported', 'form-activity'])
   assert.equal(report.discardAllowed, false)
 })
 
@@ -58,4 +58,13 @@ test('even a long-idle ordinary tab cannot be discarded without safety evidence'
   assert.equal(report.discardAllowed, false)
   assert.ok(report.unknownProtection.includes('unsaved-form'))
   assert.ok(report.unknownProtection.includes('silent-media'))
+})
+
+test('observed form activity blocks even a long-idle background tab', () => {
+  const report = inspectTabLifecycle({ state: 'background', idleMs: 3600000 }, {
+    ...ordinary, formActivityObserved: true
+  })
+  assert.deepEqual(report.observedBlockers, ['form-activity'])
+  assert.ok(report.unknownProtection.includes('unsaved-form'))
+  assert.equal(report.discardAllowed, false)
 })
