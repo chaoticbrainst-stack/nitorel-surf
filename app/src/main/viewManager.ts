@@ -16,6 +16,7 @@ import { checkIfSurfProtocolUrl, PDFViewerEntryPoint } from './utils'
 import { MessageChannelMain } from 'electron/main'
 import { getUserConfig } from './config'
 import { ListenerScope } from './listenerScope'
+import { planNavigationRestore } from '@deta/services/dist/views/navigationRestore.js'
 
 /*
  * Diagnostics (Linux perf hunt):
@@ -95,24 +96,6 @@ export class WCView {
         opts.bounds
       )
       this.wcv.setBounds(opts.bounds)
-    }
-
-    if (
-      opts.navigationHistory &&
-      opts.navigationHistoryIndex !== undefined &&
-      opts.navigationHistory.length > 0 &&
-      opts.navigationHistoryIndex >= 0
-    ) {
-      log.log(
-        '[main] webcontentsview-create: setting navigation history for view with id',
-        this.id,
-        'to',
-        opts.navigationHistory
-      )
-      this.wcv.webContents.navigationHistory.restore({
-        index: opts.navigationHistoryIndex,
-        entries: opts.navigationHistory
-      })
     }
 
     log.log('[main] webcontentsview-create: view created successfully with id', this.id)
@@ -517,15 +500,11 @@ export class WCViewManager extends EventEmitterBase<WCViewManagerEvents> {
 
       const { navigationHistory, ...logOptions } = opts
 
-      const currentEntry =
-        opts.navigationHistory &&
-        opts.navigationHistoryIndex !== undefined &&
-        opts.navigationHistory.length > 0 &&
-        opts.navigationHistoryIndex >= 0
-          ? opts.navigationHistory[opts.navigationHistoryIndex]
-          : null
-
-      const url = currentEntry?.url ?? opts.url
+      const { url, history } = planNavigationRestore(
+        opts.url,
+        navigationHistory,
+        opts.navigationHistoryIndex
+      )
 
       const newIsSurfUrl = url ? checkIfSurfProtocolUrl(url) : false
 
@@ -578,18 +557,19 @@ export class WCViewManager extends EventEmitterBase<WCViewManagerEvents> {
 
       this.emit('create', view)
 
-      if (opts.url && (opts.navigationHistory ?? []).length === 0) {
-        log.log('[main] webcontentsview-create: loading URL', opts.url, 'for view with id', view.id)
-        view.loadURL(opts.url)
-      } /*else if (
-        opts.navigationHistory
-        && opts.navigationHistoryIndex !== undefined
-        && opts.navigationHistory.length > 0
-        && opts.navigationHistoryIndex >= 0
-      ) {
-        const currentEntry = opts.navigationHistory[opts.navigationHistoryIndex]
-        view.loadURL(currentEntry.url ?? opts.url)
-      }*/
+      if (history) {
+        // Restore before any loadURL, but after native event handlers are attached.
+        // Do not delay CREATE IPC until a network page finishes loading.
+        try {
+          void view.wcv.webContents.navigationHistory.restore(history).catch((error) => {
+            log.warn('[main] Navigation history restore failed for view:', view.id, error)
+          })
+        } catch (error) {
+          log.warn('[main] Navigation history restore could not start for view:', view.id, error)
+        }
+      } else if (url) {
+        void view.loadURL(url)
+      }
 
       this.positionOverlays()
 
