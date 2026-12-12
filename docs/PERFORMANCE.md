@@ -140,3 +140,25 @@ and query vectors with 4, 32, 33, 100, 1,000 and 10,000 filter keys, comparing
 returned IDs/order, query latency, CPU and peak PSS. Test small filters
 separately to detect allocation regressions. No measured speed or memory
 improvement is claimed before runtime benchmarking.
+
+
+### Inactive tab preview reclamation
+
+In Memory Saver mode, a successful foreground tab activation triggers
+reclamation of inactive tab UI screenshots. Active, sidebar, permanently
+active, overlay-associated, focused and fullscreen views are protected.
+A hidden overlay state also suppresses reclamation. Pending preview results
+are invalidated rather than allowed to restore a stale image. A later
+capture is allowed when a tab is used again.
+
+Only screenshot references are released. Live pages, media, form inputs,
+downloads, AI sessions and navigation state are not suspended or destroyed.
+Normal mode is unchanged. The next foreground activation applies this
+behavior after enabling Memory Saver.
+
+For a disposable profile, open 10 distinct test pages, open/close the
+overlay on each, switch tabs, and compare process PSS and screenshot
+retention with Memory Saver off and on. Verify overlay, sidebar and
+fullscreen transitions, rapid switching, and preview capture after
+reactivation. This is not automatic tab suspension, and released
+JavaScript references do not guarantee immediate OS-level RAM reduction.
