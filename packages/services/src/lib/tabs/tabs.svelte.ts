@@ -8,7 +8,7 @@ import {
   useLogScope
 } from '@deta/utils'
 import { KVStore, useKVTable } from '../kv'
-import { type Fn } from '@deta/types'
+import { ViewLocation, type Fn } from '@deta/types'
 import { useViewManager, WebContentsView, ViewManager } from '../views'
 import { derived, get, writable, type Readable } from 'svelte/store'
 import { ViewManagerEmitterNames, ViewType, WebContentsViewEmitterNames } from '../views/types'
@@ -23,6 +23,7 @@ import {
 } from './tabs.types'
 import { ResourceManager, useResourceManager } from '../resources'
 import { tick } from 'svelte'
+import { TabLifecycle, inspectTabLifecycle } from './tabLifecycle'
 
 /**
  * Represents a single tab in the browser window. Each TabItem is associated with a WebContentsView
@@ -164,6 +165,7 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
   private resourceManager: ResourceManager
   private kv: KVStore<KVTabItem>
   private closedTabs: ClosedTabs
+  private readonly lifecycle = new TabLifecycle()
 
   private _lastTabIndex = -1
   private unsubs: Fn[] = []
@@ -538,6 +540,7 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
         this.tabs = this.tabs.filter((t) => t.id !== id)
         this.closedTabs.push(tab.dataValue)
         this.activatedTabs = this.activatedTabs.filter((tabId) => tabId !== id)
+        this.lifecycle.forget(id)
 
         if (this.activeTabId === id) {
           // Set first tab as active if available
@@ -590,6 +593,7 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
       this.log.debug('Setting active tab to id:', id)
 
       this.activeTabId = id
+      this.lifecycle.select(id && this.tabs.some((tab) => tab.id === id) ? id : null, performance.now())
 
       if (id) {
         const tab = this.tabs.find((t) => t.id === id)
@@ -800,6 +804,35 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
     }
   }
 
+  /** Read-only local diagnostics; no polling, page inspection or discard actions. */
+  getTabLifecycleSnapshot() {
+    const now = performance.now()
+    const protectedIds = new Set<string>()
+    for (const [parent, overlay] of this.viewManager.viewOverlays) {
+      protectedIds.add(parent)
+      protectedIds.add(overlay)
+    }
+    if (this.viewManager.activeSidebarView) protectedIds.add(this.viewManager.activeSidebarView.id)
+
+    return this.tabs.map((tab) => {
+      const view = tab.view
+      return {
+        tabId: tab.id,
+        ...inspectTabLifecycle(this.lifecycle.activity(tab.id, now), {
+          pinned: tab.pinned,
+          mounted: !!view.webContents && !view.isPermanentlyClosed,
+          externalPage: view.typeValue === ViewType.Page,
+          protectedView: view.uiLocationValue !== ViewLocation.Tab ||
+            view.permanentlyActiveValue || view.isFocusedValue || view.isFullScreenValue ||
+            this.viewManager.activeViewIdValue === view.id ||
+            this.viewManager.shouldHideViewsValue || protectedIds.has(view.id),
+          loading: view.isLoadingValue,
+          mediaReported: view.isMediaPlayingValue
+        })
+      }
+    })
+  }
+
   getTabByViewId(viewId: string): TabItem | null {
     const tab = this.tabs.find((t) => t.view.id === viewId) || null
     return tab
@@ -812,6 +845,7 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
 
   onDestroy() {
     this.log.debug('Destroying TabsService')
+    this.lifecycle.clear()
     this.unsubs.forEach((unsub) => unsub())
   }
 
