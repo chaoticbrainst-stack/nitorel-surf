@@ -26,6 +26,8 @@ import { tick } from 'svelte'
 import { TabLifecycle, inspectTabLifecycle } from './tabLifecycle'
 import { hasPendingDownload } from './downloadProtection'
 import { useDownloadsManager } from '../downloads.svelte'
+import { aiWork } from '../ai/aiWork'
+import { getAIGenerationState } from '../ai/generationState'
 
 /**
  * Represents a single tab in the browser window. Each TabItem is associated with a WebContentsView
@@ -814,6 +816,7 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
     const pendingDownload = downloads
       ? hasPendingDownload(downloads.downloads.values(), downloads.downloadInterceptors.size)
       : false
+    const pendingAIWork = aiWork.hasPendingWork || getAIGenerationState().isGenerating
     const protectedIds = new Set<string>()
     for (const [parent, overlay] of this.viewManager.viewOverlays) {
       protectedIds.add(parent)
@@ -837,7 +840,8 @@ export class TabsService extends EventEmitterBase<TabsServiceEmitterEvents> {
           mediaReported: view.isMediaPlayingValue,
           formActivityObserved: view.hasObservedFormActivity,
           mediaActivityObserved: view.hasObservedMediaActivity,
-          pendingDownload
+          pendingDownload,
+          pendingAIWork
         })
       }
     })
