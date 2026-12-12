@@ -23,6 +23,8 @@ import { getAppMenu } from './appMenu'
 import fs from 'fs/promises'
 import tokenManager from './token'
 import { getAccount, signIn, signOut, syncRequest } from './nitorelAccount'
+import { saveToMarks, sendToDay, sendToDump } from './nitorelBridge'
+import { isNitorelApp, openNitorelApp } from './nitorelApps'
 import {
   clipToMarks,
   getClipperSettings,
@@ -359,6 +361,26 @@ function setupIpcHandlers(backendRootPath: string) {
   IPC_EVENTS_MAIN.nitorelClipOpenFolder.handle(async (event) => {
     if (!validateIPCSender(event)) return
     await openClipFolder()
+  })
+
+  // New-tab capture box: send text to Dump / Marks / Day (the main process holds the session).
+  IPC_EVENTS_MAIN.nitorelCapture.handle(async (event, { target, text }) => {
+    if (!validateIPCSender(event)) return { ok: false, reason: 'failed', detail: 'invalid_sender' }
+    if (typeof text !== 'string') return { ok: false, reason: 'failed', detail: 'empty' }
+    if (target === 'dump') return sendToDump(text)
+    if (target === 'day') return sendToDay(text)
+    if (target === 'marks') {
+      const match = text.match(/https?:\/\/\S+/i)
+      if (!match) return { ok: false, reason: 'failed', detail: 'no_link' }
+      const note = text.replace(match[0], ' ').replace(/\s+/g, ' ').trim()
+      return saveToMarks(match[0], note)
+    }
+    return { ok: false, reason: 'failed', detail: 'bad_target' }
+  })
+
+  IPC_EVENTS_MAIN.nitorelOpenApp.on((event, app) => {
+    if (!validateIPCSender(event) || !isNitorelApp(app)) return
+    openNitorelApp(app, (url) => ipcSenders.openURL(url, true))
   })
 
   IPC_EVENTS_MAIN.isDefaultBrowser.handle((event) => {

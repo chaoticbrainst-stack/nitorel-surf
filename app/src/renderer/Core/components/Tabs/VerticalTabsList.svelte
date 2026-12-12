@@ -190,12 +190,14 @@
         />
       {/if}
     {/each}
-  </div>
 
-  <div class="add-tab-btn-container">
-    <Button onclick={handleNewTab} size="md" square>
-      <Icon name="add" size="1.1rem" />
-    </Button>
+    <!-- Yeni sekme düğmesi son sekmenin hemen altında durur -->
+    <div class="add-tab-btn-container">
+      <Button onclick={handleNewTab} size="md">
+        <Icon name="add" size="1.1rem" />
+        <span>Yeni sekme</span>
+      </Button>
+    </div>
   </div>
 
   <div
@@ -333,10 +335,15 @@
 
   .add-tab-btn-container {
     flex-shrink: 0;
-    padding: 0.5rem;
+    padding: 0.125rem 0 0.5rem;
     app-region: no-drag;
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
+
+    :global(button) {
+      gap: 0.4rem;
+      opacity: 0.75;
+    }
 
     :global(button) {
       background: light-dark(rgba(255, 255, 255, 0.5), rgba(23, 32, 56, 0.4));

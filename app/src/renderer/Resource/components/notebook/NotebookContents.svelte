@@ -41,10 +41,12 @@
   } from '@deta/ui'
   import {
     handleNotebookClick,
+    determineClickOpenTarget,
     handleResourceClick,
     openResource
   } from '../../handlers/notebookOpenHandlers'
   import NotebookEditor from './NotebookEditor/NotebookEditor.svelte'
+  import NotebookContentsSelf from './NotebookContents.svelte'
   import { conditionalArrayItem, SearchResourceTags, truncate } from '@deta/utils'
   import { type OpenTarget, type Option, ResourceTypes, SpaceEntryOrigin } from '@deta/types'
   import NotebookSidebarNoteName from './NotebookSidebarNoteName.svelte'
@@ -58,6 +60,30 @@
   import { promptForFilesAndTurnIntoResources } from '@deta/services'
 
   let { notebookId }: { notebookId?: string } = $props()
+
+  // Ana sayfada defter tıklanınca yeni sekme yerine pop-up açılır.
+  // Ctrl/Cmd, Shift ya da orta tık eski davranışı (sekme / kenar çubuğu) korur.
+  let popupNotebook = $state<{ id: string; name: string } | null>(null)
+
+  const onNotebookClick = (notebook: { id: string; nameValue: string }, e: MouseEvent) => {
+    if (notebookId === undefined && determineClickOpenTarget(e) === 'auto') {
+      e.preventDefault()
+      popupNotebook = { id: notebook.id, name: notebook.nameValue }
+      return
+    }
+    handleNotebookClick(notebook.id, e)
+  }
+
+  const openPopupInTab = (e: MouseEvent) => {
+    if (!popupNotebook) return
+    const id = popupNotebook.id
+    popupNotebook = null
+    handleNotebookClick(id, e)
+  }
+
+  const onPopupKey = (e: KeyboardEvent) => {
+    if (popupNotebook && e.key === 'Escape') popupNotebook = null
+  }
 
   let isCustomizingNotebook = $state(undefined) as Notebook | undefined | null
   let isNewNotebook = $state(undefined) as Notebook | undefined | null
@@ -82,7 +108,7 @@
     (() => {
       const draftsNotebook = {
         id: 'drafts',
-        nameValue: 'Drafts',
+        nameValue: 'Taslaklar',
         colorValue: [
           ['#5d5d62', '5d5d62'],
           ['#2e2f34', '#2e2f34'],
@@ -215,14 +241,15 @@
         add: 'add'
       }
     }),
-    {
+    // Ana sayfada Notlar yok: kısa notlar Dump’a, okumalar Marks’a gidiyor.
+    ...conditionalArrayItem(notebookId !== undefined, {
       id: 'notes',
       label: 'Notlar',
       icon: {
         main: 'note',
         add: 'add'
       }
-    },
+    }),
     {
       id: 'sources',
       label: 'Medya',
@@ -410,6 +437,36 @@
   />
 {/if}
 
+<svelte:window onkeydown={onPopupKey} />
+
+{#if popupNotebook}
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <div class="notebook-popup-backdrop" onclick={() => (popupNotebook = null)}>
+    <div
+      class="notebook-popup"
+      role="dialog"
+      aria-modal="true"
+      aria-label={popupNotebook.name}
+      onclick={(e) => e.stopPropagation()}
+    >
+      <header class="notebook-popup-head">
+        <h2>{popupNotebook.name}</h2>
+        <div class="notebook-popup-actions">
+          <button onclick={openPopupInTab}>Sekmede aç</button>
+          <button class="close" aria-label="Kapat" onclick={() => (popupNotebook = null)}>
+            <Icon name="close" size="1rem" />
+          </button>
+        </div>
+      </header>
+      <div class="notebook-popup-body">
+        {#key popupNotebook.id}
+          <NotebookContentsSelf notebookId={popupNotebook.id} />
+        {/key}
+      </div>
+    </div>
+  </div>
+{/if}
+
 <div class="library-container">
   <header class="library-header">
     <h3 class="library-title">
@@ -459,7 +516,7 @@
                         {notebook}
                         height="17.25ch"
                         fontSize="0.85rem"
-                        onclick={(e) => handleNotebookClick(notebook.id, e)}
+                        onclick={(e) => onNotebookClick(notebook, e)}
                         canPin={notebook.id !== 'drafts'}
                         onpin={() => handlePinNotebook(notebook.id)}
                         onunpin={() => handleUnPinNotebook(notebook.id)}
@@ -770,5 +827,71 @@
       color: light-dark(rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.5));
       max-width: 60ch;
     }
+  }
+
+  .notebook-popup-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4vh 4vw;
+    background: rgba(27, 23, 18, 0.28);
+    backdrop-filter: blur(2px);
+  }
+
+  .notebook-popup {
+    width: min(64rem, 100%);
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: light-dark(#fbf6ec, #14161c);
+    border: 1.5px solid light-dark(#1b1712, #3a3c42);
+    border-radius: 16px;
+    box-shadow: 6px 6px 0 light-dark(#1b1712, #000);
+    overflow: hidden;
+  }
+
+  .notebook-popup-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid light-dark(rgba(27, 23, 18, 0.12), rgba(255, 255, 255, 0.08));
+
+    h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+  }
+
+  .notebook-popup-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid light-dark(rgba(27, 23, 18, 0.25), rgba(255, 255, 255, 0.15));
+      background: transparent;
+      font-size: 0.85rem;
+      cursor: pointer;
+
+      &:hover {
+        background: light-dark(rgba(27, 23, 18, 0.06), rgba(255, 255, 255, 0.06));
+      }
+    }
+  }
+
+  .notebook-popup-body {
+    overflow-y: auto;
+    padding: 0.5rem 0.5rem 1.5rem;
   }
 </style>
