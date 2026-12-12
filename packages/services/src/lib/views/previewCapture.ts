@@ -35,8 +35,12 @@ export class PreviewCapture {
     }
   }
 
+  invalidate(): void {
+    this.generation++
+  }
+
   dispose(): void {
     this.disposed = true
-    this.generation++
+    this.invalidate()
   }
 }

@@ -963,6 +963,11 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
     )
   }
 
+  releasePreview() {
+    this.previewCapture.invalidate()
+    this.view.screenshot.set(null)
+  }
+
   async refreshScreenshot() {
     await this.previewCapture.refresh(
       (quality) => this.takeViewScreenshot(quality),
