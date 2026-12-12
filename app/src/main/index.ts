@@ -215,8 +215,10 @@ const initializeApp = async () => {
   }
 
   markAppAsSetup()
-  await setupAdblocker()
   setAppMenu()
+  // Not awaited: the window must not wait for filter lists. Sessions created before the
+  // engine is ready are queued and get blocking as soon as it loads.
+  void setupAdblocker()
 
   createWindow()
 

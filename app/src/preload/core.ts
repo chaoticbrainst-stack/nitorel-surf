@@ -777,7 +777,9 @@ const api = {
   ...eventHandlers
 }
 
-const { sffs, resources } = initBackend()
+// Processor threads only run background text extraction; each one that handles an image
+// loads its own OCR models, so 12 of them mostly cost memory. Workers stay at the default.
+const { sffs, resources } = initBackend({ num_processor_threads: 4 })
 
 IPC_EVENTS_RENDERER.setSurfBackendHealth.on((_, state) => {
   // @ts-ignore

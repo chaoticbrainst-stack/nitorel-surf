@@ -105,7 +105,6 @@ pub struct Worker {
     pub backend_root_path: String,
     pub resources_path: String,
     pub language_setting: String,
-    pub async_runtime: tokio::runtime::Runtime,
     pub surf_backend_health: SurfBackendHealth,
     pub created_at: DateTime<Utc>,
 }
@@ -129,7 +128,6 @@ impl Worker {
             backend_root_path: config.path_config.backend_root_path.clone(),
             resources_path,
             language_setting: config.language_setting,
-            async_runtime: tokio::runtime::Runtime::new()?,
             surf_backend_health: config.surf_backend_health,
             created_at: current_time(),
         })

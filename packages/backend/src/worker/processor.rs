@@ -24,20 +24,32 @@ mod resource_types {
 
 pub struct Processor {
     tunnel: WorkerTunnel,
-    ocr_engine: Option<OcrEngine>,
+    app_path: String,
+    // Loaded on the first image that needs OCR. Every processor thread used to load both
+    // models at startup, in every renderer that opens the backend, which cost seconds of
+    // CPU and tens of MB per thread before any image was ever processed.
+    ocr_engine: once_cell::unsync::OnceCell<Option<OcrEngine>>,
     language: Option<String>,
 }
 
 impl Processor {
     pub fn new(tunnel: WorkerTunnel, app_path: String, language: Option<String>) -> Self {
-        let ocr_engine = create_ocr_engine(&app_path)
-            .map_err(|e| tracing::error!("failed to create the OCR engine: {e}"))
-            .ok();
         Self {
             tunnel,
-            ocr_engine,
+            app_path,
+            ocr_engine: once_cell::unsync::OnceCell::new(),
             language,
         }
+    }
+
+    fn ocr_engine(&self) -> Option<&OcrEngine> {
+        self.ocr_engine
+            .get_or_init(|| {
+                create_ocr_engine(&self.app_path)
+                    .map_err(|e| tracing::error!("failed to create the OCR engine: {e}"))
+                    .ok()
+            })
+            .as_ref()
     }
 
     pub fn run(&self) {
@@ -115,7 +127,7 @@ impl Processor {
         match resource.resource.resource_type.as_str() {
             t if t.starts_with("image/") => {
                 if let Some((content_type, content)) =
-                    process_resource_data(&resource, "", self.ocr_engine.as_ref())?
+                    process_resource_data(&resource, "", self.ocr_engine())?
                 {
                     result.insert(
                         content_type,
@@ -158,7 +170,8 @@ impl Processor {
             _ => {
                 let resource_data = std::fs::read_to_string(&resource.resource.resource_path)?;
                 if let Some((content_type, content)) =
-                    process_resource_data(&resource, &resource_data, self.ocr_engine.as_ref())?
+                    // image/* never reaches this branch, so OCR is never needed here.
+                    process_resource_data(&resource, &resource_data, None)?
                 {
                     result.insert(
                         content_type,
