@@ -149,9 +149,9 @@ mod tests {
     fn release_refreshes_the_idle_clock() {
         let model = LazyModel::new();
         let lease = model.get_or_load(|| Ok::<_, ()>(42)).unwrap();
-        model.state.lock().unwrap().last_used =
-            Instant::now().checked_sub(Duration::from_secs(120)).unwrap();
+        let before_release = Instant::now();
         drop(lease);
+        assert!(model.state.lock().unwrap().last_used >= before_release);
         assert!(!model.evict_if_idle(Duration::from_secs(60)));
     }
 
