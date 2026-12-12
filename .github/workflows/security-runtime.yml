@@ -1,0 +1,19 @@
+name: Security runtime configuration
+on:
+  pull_request:
+    paths:
+      - 'app/build/afterpack.js'
+      - 'app/scripts/test-production-fuses.mjs'
+      - '.github/workflows/security-runtime.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --check app/build/afterpack.js
+      - run: node --test app/scripts/test-production-fuses.mjs
