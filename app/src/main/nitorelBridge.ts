@@ -20,7 +20,9 @@ const BRIDGE_PAGE = 'https://nitorel.com/robots.txt'
 const AUTH_SESSION = 'https://auth.nitorel.com/api/auth/get-session'
 const DUMP_CAPTURE = 'https://dump.nitorel.com/api/dump/capture'
 const MARKS_CAPTURE = 'https://marks.nitorel.com/api/marks/capture'
+const DAY_ENTRIES = 'https://day.nitorel.com/api/one/entries'
 const TEXT_MAX = 2000
+const DAY_TEXT_MAX = 20_000
 const REQUEST_TIMEOUT_MS = 10_000
 
 export type BridgeResult =
@@ -172,6 +174,29 @@ export async function sendToDump(text: string): Promise<BridgeResult> {
     return { ok: false, reason: 'failed', detail: `http_${answer.status}` }
   } catch (err) {
     log.error('sendToDump failed', err)
+    return { ok: false, reason: 'failed', detail: String(err) }
+  }
+}
+
+/** Adds a new entry to today's Day log (local date). */
+export async function sendToDay(text: string): Promise<BridgeResult> {
+  const clean = text.trim().slice(0, DAY_TEXT_MAX)
+  if (!clean) return { ok: false, reason: 'failed', detail: 'empty' }
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  try {
+    const account = await getNitorelAccount()
+    if (!account) return { ok: false, reason: 'signed-out' }
+    const answer = await bridgeFetch(
+      `${DAY_ENTRIES}?${new URLSearchParams({ account: account.id, date })}`,
+      { method: 'POST', body: { id: randomUUID(), action: 'create', text: clean, mood: null } }
+    )
+    if (answer.status === 401) return { ok: false, reason: 'signed-out' }
+    if (answer.status >= 200 && answer.status < 300) return { ok: true, status: 'saved' }
+    return { ok: false, reason: 'failed', detail: `http_${answer.status}` }
+  } catch (err) {
+    log.error('sendToDay failed', err)
     return { ok: false, reason: 'failed', detail: String(err) }
   }
 }

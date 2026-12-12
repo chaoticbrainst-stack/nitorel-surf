@@ -119,6 +119,9 @@ const api = {
   },
 
   nitorelAccount: () => IPC_EVENTS_RENDERER.nitorelAccountGet.invoke(),
+  nitorelCapture: (target: 'dump' | 'marks' | 'day', text: string) =>
+    IPC_EVENTS_RENDERER.nitorelCapture.invoke({ target, text }),
+  nitorelOpenApp: (app: 'dump' | 'marks' | 'day') => IPC_EVENTS_RENDERER.nitorelOpenApp.send(app),
 
   openSettings: (tab?: SettingsWindowTab) => {
     IPC_EVENTS_RENDERER.openSettings.send(tab)

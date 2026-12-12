@@ -136,6 +136,17 @@ export interface NitorelSync extends IPCEvent {
   output: { status: number; etag: string | null; body: string }
 }
 
+export type NitorelCaptureTarget = 'dump' | 'marks' | 'day'
+
+export type NitorelCaptureResult =
+  | { ok: true; status: 'saved' | 'duplicate' }
+  | { ok: false; reason: 'signed-out' | 'failed'; detail?: string }
+
+export interface NitorelCapture extends IPCEvent {
+  payload: { target: NitorelCaptureTarget; text: string }
+  output: NitorelCaptureResult
+}
+
 export type SpaceBasicData = {
   id: string
   name: string
@@ -233,6 +244,8 @@ const IPC_EVENTS = ipcService.registerEvents({
   nitorelSignIn: ipcService.addEventWithReturn<NitorelSignIn>('nitorel-sign-in'),
   nitorelSignOut: ipcService.addEventWithReturn<NitorelSignOut>('nitorel-sign-out'),
   nitorelSync: ipcService.addEventWithReturn<NitorelSync>('nitorel-sync'),
+  nitorelCapture: ipcService.addEventWithReturn<NitorelCapture>('nitorel-capture'),
+  nitorelOpenApp: ipcService.addEvent<NitorelCaptureTarget>('nitorel-open-app'),
   showOpenDialog: ipcService.addEventWithReturn<ShowOpenDialog>('show-open-dialog'),
 
   // WebContentsView events

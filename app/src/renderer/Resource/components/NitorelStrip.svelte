@@ -3,7 +3,8 @@
 
   /*
    * New-tab greeting and shortcuts to the Nitorel apps. No counts: those would need extra
-   * read scopes on the Surf token; the apps open in a tab with the shared .nitorel.com session.
+   * read scopes on the Surf token; the apps open in their own window with the shared
+   * .nitorel.com session.
    */
 
   type Account = { signedIn: false } | { signedIn: true; email: string; name: string }
@@ -50,7 +51,12 @@
     } catch {}
   })
 
-  const open = (url: string) => window.api.openURL(url, true)
+  // Each app opens in its own window, like an installed app; a tab only as a fallback.
+  const open = (id: string, url: string) => {
+    const api = window.api as unknown as { nitorelOpenApp?: (app: string) => void }
+    if (api.nitorelOpenApp) api.nitorelOpenApp(id)
+    else window.api.openURL(url, true)
+  }
 </script>
 
 <section class="nitorel-strip">
@@ -66,7 +72,7 @@
   </h2>
   <div class="apps">
     {#each APPS as app (app.id)}
-      <button class="app" style="--tint: {app.tint}" onclick={() => open(app.url)}>
+      <button class="app" style="--tint: {app.tint}" onclick={() => open(app.id, app.url)}>
         <b>{app.name}</b>
         <span>{app.hint}</span>
       </button>

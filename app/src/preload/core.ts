@@ -704,6 +704,9 @@ const api = {
   },
 
   nitorelAccount: () => IPC_EVENTS_RENDERER.nitorelAccountGet.invoke(),
+  nitorelCapture: (target: 'dump' | 'marks' | 'day', text: string) =>
+    IPC_EVENTS_RENDERER.nitorelCapture.invoke({ target, text }),
+  nitorelOpenApp: (app: 'dump' | 'marks' | 'day') => IPC_EVENTS_RENDERER.nitorelOpenApp.send(app),
   nitorelSignIn: () => IPC_EVENTS_RENDERER.nitorelSignIn.invoke(),
   nitorelSignOut: () => IPC_EVENTS_RENDERER.nitorelSignOut.invoke(),
   nitorelSync: (req: NitorelSyncRequestPayload) => IPC_EVENTS_RENDERER.nitorelSync.invoke(req),
