@@ -1,0 +1,12 @@
+{
+  // surf.nitorel.com landing. Files in public/ are bundled into src/worker.js.
+  "name": "nitorel-surf-web",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html", "**/*.svg"], "fallthrough": false },
+    { "type": "Data", "globs": ["**/*.webp", "**/*.woff2"], "fallthrough": false }
+  ],
+  "routes": [{ "pattern": "surf.nitorel.com", "custom_domain": true }],
+  "workers_dev": false
+}

@@ -46,3 +46,4 @@ database.sqlite
 /app/external-deps
 __pycache__
 .fastembed_cache
+site/.wrangler/

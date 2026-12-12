@@ -1,9 +1,15 @@
 # surf.nitorel.com landing
 
-Statik, bağımlılıksız tek sayfa (`index.html` + `fonts/` + `img/`). Derleme yok.
+Statik, bağımlılıksız tek sayfa (`public/index.html` + `fonts/` + `img/`). Derleme yok.
 
 - Tasarım dili dump.nitorel.com ile aynı (koyu tuval, Fraunces/Inter/JetBrains Mono, glass kartlar); Surf rengi gökyüzü mavisi.
 - Fontlar nitorel `public/fonts` kopyası, Google Fonts yok.
 - "Yolda" listesi plan; bir madde yayına girince "Bugün çalışan" tablosuna taşı ve `docs/NITOREL.md` ile eş tut.
 
-Önizleme: `npx serve site` veya dosyayı tarayıcıda aç.
+Önizleme: `npx serve site/public` veya dosyayı tarayıcıda aç.
+
+Yayın: Worker `nitorel-surf-web` (dosyalar `src/worker.js` içine gömülü; yeni dosya eklersen oraya da ekle), özel alan adı surf.nitorel.com:
+
+```bash
+cd site && npx wrangler deploy
+```
