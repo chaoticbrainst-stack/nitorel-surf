@@ -307,3 +307,26 @@ preload handoff, close while creation is pending, moving views between
 hosts, duplicate IPC requests and retries on a disposable Omarchy profile.
 Temporary unmount and attachMounted paths still need separate lifecycle
 verification. No suspension or automatic discard is enabled.
+
+
+### Temporary renderer release and generation ordering
+
+Temporary unmount now releases the native renderer without unsubscribing
+the logical view's data persistence notifications. Permanent close and pool
+disposal still clean up logical subscriptions. Renderer destruction is
+idempotent per wrapper; the manager removes only the matching registered
+wrapper instead of issuing another native DESTROY. Transient readiness,
+loading, focus, fullscreen and media indicator state are reset.
+
+Unmount invalidates pending creation. A stale CREATE result is released
+before a replacement generation can begin. Remount waits for the previous
+DESTROY IPC promise to settle; this is not proof that Electron has reclaimed
+the native process or its memory. The main process duplicate-ID guard
+remains in place. No new suspension policy or automatic discard is enabled.
+
+Validate temporary unmount/remount, host transfer, rapid selection, close
+during CREATE, native DESTROY failure, navigation data updates after remount,
+and renderer counts in a disposable Omarchy profile. The isolated
+generation tests do not verify actual Electron destruction, attachMounted
+handoff, complete session restoration, or protection coverage. Record peak
+and settled PSS plus remount latency before enabling discard.
