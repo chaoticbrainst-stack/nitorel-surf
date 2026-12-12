@@ -66,3 +66,15 @@ test('capture rejection is handled by the refresh error callback', async () => {
   await preview.refresh(async () => { throw new Error('capture failed') }, () => true, error => errors.push(error.message))
   assert.deepEqual(errors, ['capture failed'])
 })
+
+test('reclaim invalidates pending image but permits fresh capture after reactivation', async () => {
+  const preview = new PreviewCapture()
+  const pending = deferred()
+  const results = []
+  const stale = preview.take('low', () => pending.promise, value => results.push(value))
+  preview.invalidate()
+  pending.resolve('old')
+  assert.equal(await stale, false)
+  assert.equal(await preview.take('low', async () => 'fresh', value => results.push(value)), true)
+  assert.deepEqual(results, [{ image: 'fresh', quality: 'low' }])
+})
