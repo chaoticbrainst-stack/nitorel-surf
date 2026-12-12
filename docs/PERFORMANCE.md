@@ -188,3 +188,25 @@ close/reopen, pinning, sidebar and overlay transitions on a disposable
 profile. A lifecycle snapshot is not proof of safe suspension. A dedicated
 renderer lifecycle with restore and explicit protection evidence is
 required before enabling any automatic discard.
+
+
+### Positive-only form activity protection
+
+The isolated web-page preload observes trusted beforeinput, input and
+change events in capture phase. On the first observed event it removes its
+three listeners and sends one boolean IPC signal. No new field content,
+name, DOM target, keystroke or URL is collected by this observer. Synthetic
+events are ignored. This is an edit/activity signal, not a form-save
+detector. The logical view retains positive evidence for its lifetime
+(including navigation and wrapper replacement); closing the logical view
+ends that observation. No persistent storage or telemetry is introduced.
+
+The lifecycle snapshot now reports a form-activity blocker when the signal
+has been observed. Missing evidence never means clean: iframe and shadow
+DOM coverage, programmatic edits, autofill, early events, saves, custom
+editors and session restoration may be unobserved. The unsaved-form safety
+signal therefore remains unknown and discardAllowed remains false.
+Test a disposable profile with ordinary fields, checkbox/select, rich
+text, repeated input, synthetic dispatch, reload, back/forward and close/
+reopen. Verify the boolean-only IPC, no new input content collection, and
+no suspension. No RAM improvement is claimed from this safety layer.
