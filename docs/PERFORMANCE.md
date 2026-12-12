@@ -210,3 +210,29 @@ Test a disposable profile with ordinary fields, checkbox/select, rich
 text, repeated input, synthetic dispatch, reload, back/forward and close/
 reopen. Verify the boolean-only IPC, no new input content collection, and
 no suspension. No RAM improvement is claimed from this safety layer.
+
+
+### Media and download protection evidence
+
+Native media-started-playing notifications now mark sticky media activity
+on the logical view before querying audibility. The existing audible media
+indicator is unchanged. Pause, mute and navigation do not clear positive
+evidence. This adds no new media IPC channel or polling. Missing native
+notifications, muted autoplay, WebAudio, frame coverage and capture or
+streaming sessions still require real-device verification; absence of
+evidence is not proof that playback is safe to interrupt.
+
+The on-demand lifecycle snapshot checks all current download records,
+including silent/intercepted downloads, once per snapshot. Idle, progressing,
+paused, interrupted and unknown states are conservatively blocking; completed
+and cancelled records are terminal. Pending interceptors also block. Because
+the current download records do not identify a source tab, observed pending
+work blocks all tabs. Native PDF save paths and unreported or not-yet-tracked
+downloads are not fully represented; download safety remains unknown.
+
+Validate muted and audible playback, simultaneous media, pause/resume,
+picture-in-picture, download save dialogs, silent PDF extraction, interrupted
+and completed downloads in a disposable Omarchy profile. Confirm the observed
+blockers in the trusted core lifecycle snapshot. No tab is suspended; the
+discardAllowed flag remains false. No performance gain is claimed from
+these protection diagnostics.
