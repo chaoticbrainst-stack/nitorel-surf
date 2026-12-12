@@ -1685,7 +1685,7 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
 
     this.log.debug('Creating WebContents with options:', options)
 
-    const created = await this.ensureNativeContents(options, domElement)
+    await this.ensureNativeContents(options, domElement)
     if (this.isPermanentlyClosed || !this.webContents) {
       throw new Error('View was closed during mount')
     }
@@ -1697,7 +1697,7 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
     let webContents = this.webContents
     if (webContents.wrapperElement !== domElement) {
       webContents.cleanup()
-      webContents = new WebContents(this, created.webContentsId, options, domElement)
+      webContents = new WebContents(this, webContents.webContentsId, options, domElement)
       this.webContents = webContents
     }
 
