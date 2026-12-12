@@ -20,6 +20,7 @@ const BRIDGE_PAGE = 'https://nitorel.com/robots.txt'
 const AUTH_SESSION = 'https://auth.nitorel.com/api/auth/get-session'
 const DUMP_CAPTURE = 'https://dump.nitorel.com/api/dump/capture'
 const MARKS_CAPTURE = 'https://marks.nitorel.com/api/marks/capture'
+const MARKS_PROJECTS = 'https://marks.nitorel.com/api/marks/one/projects'
 const DAY_ENTRIES = 'https://day.nitorel.com/api/one/entries'
 const TEXT_MAX = 2000
 const DAY_TEXT_MAX = 20_000
@@ -202,6 +203,106 @@ export async function sendToDay(text: string): Promise<BridgeResult> {
 }
 
 /** Builds a Dump note from a selection: quote, then where it came from. */
+export type MarksAgendaTask = {
+  id: string
+  project_id: string
+  project: string
+  title: string
+  due_date: string | null
+  done: boolean
+}
+
+export type MarksAgendaResult =
+  | { ok: true; version: number; tasks: MarksAgendaTask[] }
+  | { ok: false; reason: 'signed-out' | 'disabled' | 'failed' }
+
+const isDay = (v: unknown) => v === null || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v))
+
+/** Marks tasks of the signed-in user, for the sidebar agenda. */
+export async function getMarksAgenda(): Promise<MarksAgendaResult> {
+  try {
+    const account = await getNitorelAccount()
+    if (!account) return { ok: false, reason: 'signed-out' }
+    const answer = await bridgeFetch(
+      `${MARKS_PROJECTS}?${new URLSearchParams({ account: account.id })}`,
+      { method: 'GET' }
+    )
+    if (answer.status === 401 || answer.status === 409) return { ok: false, reason: 'signed-out' }
+    if (answer.status === 404) return { ok: false, reason: 'disabled' }
+    const body = answer.body as { version?: unknown; projects?: unknown; tasks?: unknown } | null
+    if (
+      answer.status !== 200 ||
+      !body ||
+      !Number.isSafeInteger(body.version) ||
+      !Array.isArray(body.projects) ||
+      !Array.isArray(body.tasks)
+    )
+      return { ok: false, reason: 'failed' }
+
+    const projects = new Map<string, string>()
+    for (const p of body.projects as Array<Record<string, unknown>>) {
+      if (p && typeof p.id === 'string' && typeof p.title === 'string') projects.set(p.id, p.title)
+    }
+    const tasks: MarksAgendaTask[] = []
+    for (const t of body.tasks as Array<Record<string, unknown>>) {
+      if (
+        !t ||
+        typeof t.id !== 'string' ||
+        typeof t.project_id !== 'string' ||
+        typeof t.title !== 'string' ||
+        typeof t.done !== 'boolean' ||
+        !isDay(t.due_date)
+      )
+        continue
+      tasks.push({
+        id: t.id,
+        project_id: t.project_id,
+        project: projects.get(t.project_id) ?? '',
+        title: t.title,
+        due_date: (t.due_date as string | null) ?? null,
+        done: t.done
+      })
+    }
+    return { ok: true, version: body.version as number, tasks }
+  } catch (err) {
+    log.error('getMarksAgenda failed', err)
+    return { ok: false, reason: 'failed' }
+  }
+}
+
+/** Marks a Marks task done or not done. A stale version answers 'conflict'. */
+export async function setMarksTaskDone(input: {
+  version: number
+  project_id: string
+  id: string
+  done: boolean
+}): Promise<'ok' | 'conflict' | 'signed-out' | 'failed'> {
+  try {
+    const account = await getNitorelAccount()
+    if (!account) return 'signed-out'
+    const answer = await bridgeFetch(
+      `${MARKS_PROJECTS}?${new URLSearchParams({ account: account.id })}`,
+      {
+        method: 'POST',
+        body: {
+          action: 'set_task_done',
+          project_id: input.project_id,
+          id: input.id,
+          done: input.done,
+          version: input.version
+        }
+      }
+    )
+    if (answer.status === 409) return 'conflict'
+    if (answer.status === 401) return 'signed-out'
+    const ok = (answer.body as { ok?: unknown } | null)?.ok === true
+    return answer.status >= 200 && answer.status < 300 && ok ? 'ok' : 'failed'
+  } catch (err) {
+    log.error('setMarksTaskDone failed', err)
+    return 'failed'
+  }
+}
+
 export function selectionNote(selection: string, title: string, url: string): string {
   const source = [title.trim(), isWebUrl(url) ? url : ''].filter(Boolean).join(' · ')
   const tail = source ? `\n\nKaynak: ${source}` : ''

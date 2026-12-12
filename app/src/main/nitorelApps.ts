@@ -1,11 +1,14 @@
 import { BrowserWindow, session } from 'electron'
 import { getMainWindow } from './mainWindow'
+import { NITOREL_PROFILE, getNitorelAccount } from './nitorelBridge'
 
 /*
  * Dump, Marks and Day open in their own app windows (not tabs), in the same
  * `persist:horizon` session as Nitorel Surf's web tabs, so the nitorel.com sign-in is shared.
  * One window per app: opening it again brings the existing one to the front.
  * Only *.nitorel.com pages load inside; any other link opens as a Surf tab.
+ * Signed out: the window opens the Nitorel sign-in page first and switches to the app
+ * as soon as the session cookie appears.
  */
 
 export type NitorelApp = 'dump' | 'marks' | 'day'
@@ -97,5 +100,26 @@ export function openNitorelApp(app: NitorelApp, openInTab: (url: string) => void
     }
   })
 
-  win.loadURL(url)
+  void loadWhenSignedIn(win, url)
+}
+
+async function loadWhenSignedIn(win: BrowserWindow, url: string) {
+  const signedIn = await getNitorelAccount().catch(() => null)
+  if (win.isDestroyed()) return
+  if (signedIn) {
+    win.loadURL(url)
+    return
+  }
+
+  // Wait on the sign-in page; after each page load check the session again.
+  const contents = win.webContents
+  const recheck = async () => {
+    if (win.isDestroyed()) return
+    const account = await getNitorelAccount().catch(() => null)
+    if (!account || win.isDestroyed()) return
+    contents.off('did-finish-load', recheck)
+    win.loadURL(url)
+  }
+  contents.on('did-finish-load', recheck)
+  win.loadURL(NITOREL_PROFILE)
 }

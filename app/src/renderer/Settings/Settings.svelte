@@ -383,19 +383,6 @@
           </div>
         </div>
       </article>
-    {:else if $activeTab === 'ai'}
-      <article class="general">
-        {#if $models && $selectedModel}
-          <ModelSettings
-            selectedModelId={selectedModel}
-            {models}
-            on:select-model={handleSelectModel}
-            on:update-model={handleUpdateModel}
-            on:created-model={handleCreatedModel}
-            on:delete-model={handleDeleteModel}
-          />
-        {/if}
-      </article>
       <!-- {:else if $activeTab === 'appearance'}
       <article class="general">
         <LayoutPicker

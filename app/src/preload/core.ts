@@ -708,6 +708,9 @@ const api = {
   nitorelCapture: (target: 'dump' | 'marks' | 'day', text: string) =>
     IPC_EVENTS_RENDERER.nitorelCapture.invoke({ target, text }),
   nitorelOpenApp: (app: 'dump' | 'marks' | 'day') => IPC_EVENTS_RENDERER.nitorelOpenApp.send(app),
+  nitorelMarksAgenda: () => IPC_EVENTS_RENDERER.nitorelMarksAgenda.invoke(),
+  nitorelMarksTaskDone: (input: { version: number; project_id: string; id: string; done: boolean }) =>
+    IPC_EVENTS_RENDERER.nitorelMarksTaskDone.invoke(input),
   nitorelSignIn: () => IPC_EVENTS_RENDERER.nitorelSignIn.invoke(),
   nitorelSignOut: () => IPC_EVENTS_RENDERER.nitorelSignOut.invoke(),
   nitorelSync: (req: NitorelSyncRequestPayload) => IPC_EVENTS_RENDERER.nitorelSync.invoke(req),
