@@ -244,9 +244,22 @@ td small{display:block;color:var(--faint);font:400 .74rem/1.4 var(--mono);margin
 .note-line{margin-top:22px;font:400 .76rem/1.6 var(--mono);color:var(--faint)}
 
 /* install */
-.code{border-radius:20px;padding:22px 24px;font:400 .9rem/1.9 var(--mono);overflow-x:auto;white-space:pre}
-.code .c{color:var(--faint)}
-.code .p{color:var(--sky);user-select:none}
+.code{border-radius:20px;padding:8px;display:grid;gap:4px;font:400 .88rem/1.7 var(--mono)}
+.cmd{position:relative;border-radius:14px;padding:14px 56px 14px 16px;transition:background .2s}
+.cmd:hover,.cmd:focus-within{background:oklch(1 0 0 / 4%)}
+.cmd .c{display:block;color:var(--faint);margin-bottom:4px}
+.cmd code{display:block;font:inherit;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd code span{display:block;padding-left:1.4em;text-indent:-1.4em}
+.cmd code span::before{content:"$ ";color:var(--sky)}
+.copy{position:absolute;top:10px;right:10px;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:11px;border:1px solid var(--border);background:color-mix(in oklab,var(--card) 80%,transparent);color:var(--muted);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.copy:hover{color:var(--fg);border-color:color-mix(in oklab,var(--fg) 25%,transparent)}
+.copy:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.copy svg{width:16px;height:16px}
+.copy .ok{display:none;color:var(--teal)}
+.copy[data-done="true"]{border-color:color-mix(in oklab,var(--teal) 50%,transparent)}
+.copy[data-done="true"] .ok{display:block}
+.copy[data-done="true"] .cp{display:none}
+.copy-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .facts{display:grid;gap:12px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .fact{border:1px solid var(--border);border-radius:16px;padding:14px 16px}
 .fact b{display:block;font:500 1.5rem/1.1 var(--display);color:var(--fg)}
@@ -518,16 +531,12 @@ td small{display:block;color:var(--faint);font:400 .74rem/1.4 var(--mono);margin
         </div>
       </div>
       <div class="reveal">
-        <div class="glass code"><span class="c"># kaynak koddan kur</span>
-<span class="p">$ </span>git clone https://github.com/chaoticbrainst-stack/nitorel-surf.git
-<span class="p">$ </span>cd nitorel-surf
-<span class="p">$ </span>./scripts/omarchy/install.sh
-
-<span class="c"># güncelle</span>
-<span class="p">$ </span>git pull &amp;&amp; ./scripts/omarchy/install.sh
-
-<span class="c"># varsayılan tarayıcı yap</span>
-<span class="p">$ </span>./scripts/omarchy/install.sh --default</div>
+        <div class="glass code">
+          <div class="cmd"><span class="c"># kaynak koddan kur</span><code><span>git clone https://github.com/chaoticbrainst-stack/nitorel-surf.git</span><span>cd nitorel-surf</span><span>./scripts/omarchy/install.sh</span></code><button type="button" class="copy" aria-label="Kurulum komutlarını kopyala" title="Kopyala"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+          <div class="cmd"><span class="c"># güncelle</span><code><span>git pull &amp;&amp; ./scripts/omarchy/install.sh</span></code><button type="button" class="copy" aria-label="Güncelleme komutlarını kopyala" title="Kopyala"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+          <div class="cmd"><span class="c"># varsayılan tarayıcı yap</span><code><span>./scripts/omarchy/install.sh --default</span></code><button type="button" class="copy" aria-label="Varsayılan tarayıcı komutlarını kopyala" title="Kopyala"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+          <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+        </div>
         <p class="note-line">Diğer platformlar için kaynaktan derleme: CONTRIBUTING.md</p>
       </div>
     </div>
@@ -586,6 +595,26 @@ td small{display:block;color:var(--faint);font:400 .74rem/1.4 var(--mono);margin
     w = (w + 1) % rot.length;
     rot[w].dataset.on = "true";
   }, 2400);
+
+  // Install commands: copy a block's commands (one per line) to the clipboard.
+  const status = document.getElementById("copy-status");
+  document.querySelectorAll(".cmd .copy").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const text = [...btn.parentElement.querySelectorAll("code span")].map((l) => l.textContent).join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = Object.assign(document.createElement("textarea"), { value: text });
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove();
+      }
+      btn.dataset.done = "true";
+      btn.title = "Kopyalandı";
+      status.textContent = "Komutlar kopyalandı";
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => { btn.dataset.done = "false"; btn.title = "Kopyala"; status.textContent = ""; }, 1800);
+    });
+  });
 
   // Header capsule: scrolled state, burger menu, Escape and scrim close it.
   const hd = document.getElementById("hd"), burger = document.getElementById("hd-burger");
