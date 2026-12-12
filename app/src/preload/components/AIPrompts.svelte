@@ -16,7 +16,7 @@
   <button
     on:click|preventDefault|stopPropagation={() => runAIAction('summarize')}
     use:tooltip={{
-      text: 'Summarize',
+      text: 'Özetle',
       position: 'top'
     }}
   >
@@ -27,18 +27,18 @@
   <!-- <button
     on:click|preventDefault|stopPropagation={() => runAIAction('explain')}
     use:tooltip={{
-      text: 'Explain',
+      text: 'Açıkla',
       position: 'top'
     }}
   >
-    <div>Explain</div>
+    <div>Açıkla</div>
     <Icon name="search" />
   </button> -->
 
   <button
     on:click|preventDefault|stopPropagation={() => runAIAction('grammar')}
     use:tooltip={{
-      text: 'Improve Writing',
+      text: 'Yazımı İyileştir',
       position: 'top'
     }}
   >
@@ -49,7 +49,7 @@
   <button
     on:click|preventDefault|stopPropagation={() => runAIAction('translate')}
     use:tooltip={{
-      text: 'Translate',
+      text: 'Çevir',
       position: 'top'
     }}
   >

@@ -30,91 +30,91 @@ export const defaultShortcuts: Record<ShortcutActions, ShortcutDefinition<Shortc
   [ShortcutActions.TOGGLE_DEBUG_MODE]: {
     action: ShortcutActions.TOGGLE_DEBUG_MODE,
     defaultCombo: 'CmdOrCtrl+Shift+D',
-    description: 'Toggle Debug Mode',
+    description: 'Hata Ayıklama Modunu Aç/Kapat',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.CLOSE_TAB]: {
     action: ShortcutActions.CLOSE_TAB,
     defaultCombo: 'CmdOrCtrl+W',
-    description: 'Close the current tab',
+    description: 'Geçerli sekmeyi kapat',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.NEW_TAB]: {
     action: ShortcutActions.NEW_TAB,
     defaultCombo: 'CmdOrCtrl+T',
-    description: 'Create a new tab',
+    description: 'Yeni sekme oluştur',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.EDIT_TAB_URL]: {
     action: ShortcutActions.EDIT_TAB_URL,
     defaultCombo: 'CmdOrCtrl+l',
-    description: 'Edit Tab URL',
+    description: 'Sekme adresini düzenle',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.REOPEN_CLOSED_TAB]: {
     action: ShortcutActions.REOPEN_CLOSED_TAB,
     defaultCombo: 'CmdOrCtrl+Shift+T',
-    description: 'Reopen the last closed tab',
+    description: 'Son kapatılan sekmeyi yeniden aç',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.CLOSE_TELETYPE]: {
     action: ShortcutActions.CLOSE_TELETYPE,
     defaultCombo: 'Escape',
-    description: 'Close the current teletype',
+    description: 'Komut çubuğunu kapat',
     priority: ShortcutPriority.High
   },
   [ShortcutActions.SWITCH_TO_TAB_1]: {
     action: ShortcutActions.SWITCH_TO_TAB_1,
     defaultCombo: 'CmdOrCtrl+1',
-    description: 'Switch to tab 1',
+    description: '1. sekmeye geç',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.SWITCH_TO_TAB_2]: {
     action: ShortcutActions.SWITCH_TO_TAB_2,
     defaultCombo: 'CmdOrCtrl+2',
-    description: 'Switch to tab 2',
+    description: '2. sekmeye geç',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.SWITCH_TO_TAB_3]: {
     action: ShortcutActions.SWITCH_TO_TAB_3,
     defaultCombo: 'CmdOrCtrl+3',
-    description: 'Switch to tab 3',
+    description: '3. sekmeye geç',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.SWITCH_TO_TAB_4]: {
     action: ShortcutActions.SWITCH_TO_TAB_4,
     defaultCombo: 'CmdOrCtrl+4',
-    description: 'Switch to tab 4',
+    description: '4. sekmeye geç',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.SWITCH_TO_TAB_5]: {
     action: ShortcutActions.SWITCH_TO_TAB_5,
     defaultCombo: 'CmdOrCtrl+5',
-    description: 'Switch to tab 5',
+    description: '5. sekmeye geç',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.SWITCH_TO_TAB_6]: {
     action: ShortcutActions.SWITCH_TO_TAB_6,
     defaultCombo: 'CmdOrCtrl+6',
-    description: 'Switch to tab 6',
+    description: '6. sekmeye geç',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.SWITCH_TO_TAB_7]: {
     action: ShortcutActions.SWITCH_TO_TAB_7,
     defaultCombo: 'CmdOrCtrl+7',
-    description: 'Switch to tab 7',
+    description: '7. sekmeye geç',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.SWITCH_TO_TAB_8]: {
     action: ShortcutActions.SWITCH_TO_TAB_8,
     defaultCombo: 'CmdOrCtrl+8',
-    description: 'Switch to tab 8',
+    description: '8. sekmeye geç',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.SWITCH_TO_TAB_9]: {
     action: ShortcutActions.SWITCH_TO_TAB_9,
     defaultCombo: 'CmdOrCtrl+9',
-    description: 'Switch to tab 9',
+    description: '9. sekmeye geç',
     priority: ShortcutPriority.Normal
   },
   //[ShortcutActions.SWITCH_TO_LAST_TAB]: {
@@ -126,31 +126,31 @@ export const defaultShortcuts: Record<ShortcutActions, ShortcutDefinition<Shortc
   [ShortcutActions.TOGGLE_SIDEBAR]: {
     action: ShortcutActions.TOGGLE_SIDEBAR,
     defaultCombo: 'CmdOrCtrl+E',
-    description: 'Toggle Sidebar',
+    description: 'Kenar Çubuğunu Aç/Kapat',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.TOGGLE_TAB_ORIENTATION]: {
     action: ShortcutActions.TOGGLE_TAB_ORIENTATION,
     defaultCombo: 'CmdOrCtrl+O',
-    description: 'Toggle Tab Orientation (Horizontal/Vertical)',
+    description: 'Sekme Yönünü Değiştir (Yatay/Dikey)',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.INCREASE_PAGE_ZOOM]: {
     action: ShortcutActions.INCREASE_PAGE_ZOOM,
     defaultCombo: 'CmdOrCtrl++',
-    description: 'Increase tab Zoom',
+    description: 'Sekmeyi Yakınlaştır',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.DECREASE_PAGE_ZOOM]: {
     action: ShortcutActions.DECREASE_PAGE_ZOOM,
     defaultCombo: 'CmdOrCtrl+-',
-    description: 'Decrease Tab Zoom',
+    description: 'Sekmeyi Uzaklaştır',
     priority: ShortcutPriority.Normal
   },
   [ShortcutActions.RESET_PAGE_ZOOM]: {
     action: ShortcutActions.RESET_PAGE_ZOOM,
     defaultCombo: 'CmdOrCtrl+0',
-    description: 'Reset Tab Zoom',
+    description: 'Sekme Yakınlaştırmasını Sıfırla',
     priority: ShortcutPriority.Normal
   }
 } as const

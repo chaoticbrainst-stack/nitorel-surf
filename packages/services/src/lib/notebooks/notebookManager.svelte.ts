@@ -442,7 +442,7 @@ export class NotebookManager extends EventEmitterBase<NotebookManagerEventHandle
     this.log.debug('creating notebook', data)
 
     const defaults = {
-      name: 'New Notebook',
+      name: 'Yeni Defter',
       description: '',
       index: this.notebooks.size,
       pinned: false,

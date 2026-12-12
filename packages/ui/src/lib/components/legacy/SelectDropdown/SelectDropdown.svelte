@@ -14,7 +14,7 @@
   export let search: 'auto' | 'manual' | 'disabled' = 'disabled'
   export let searchValue = writable<string>('')
   export let inputPlaceholder = 'Filter...'
-  export let emptyPlaceholder = 'No items found'
+  export let emptyPlaceholder = 'Öğe bulunamadı'
   export let loadingPlaceholder = 'Loading...'
   export let open = writable(false)
   export let openOnHover: boolean | number = false

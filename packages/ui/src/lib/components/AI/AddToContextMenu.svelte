@@ -18,20 +18,20 @@
   const items = [
     {
       id: 'add-file',
-      label: 'Import Local File (PDFs, Images)',
+      label: 'Yerel Dosya İçe Aktar (PDF, Görsel)',
       icon: 'folder.open',
       action: onFileSelect
     },
     { type: 'separator' },
     {
       id: 'mentions',
-      label: 'Mention Tabs, Notebooks & Sources',
+      label: 'Sekmelerden, Defterlerden ve Kaynaklardan Bahset',
       icon: 'note',
       description:
-        'Type @ to mention your tabs, notebooks or saved sources and use them in the context.',
+        'Sekmelerinden, defterlerinden ya da kayıtlı kaynaklarından bahsetmek ve onları bağlamda kullanmak için @ yaz.',
       action: onMentionSelect
     }
   ] as DropdownItem[]
 </script>
 
-<Dropdown {items} triggerText="Add Context" triggerIcon="add" {side} {align} {disabled} />
+<Dropdown {items} triggerText="Bağlam Ekle" triggerIcon="add" {side} {align} {disabled} />

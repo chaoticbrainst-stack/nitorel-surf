@@ -557,7 +557,7 @@
 
   let focusInput: () => void
 
-  const editorPlaceholder = writable<string>(`Write or type / for commands…`)
+  const editorPlaceholder = writable<string>(`Yaz ya da komutlar için / yaz…`)
   const mentionItemsFetcher = createRemoteMentionsFetcher(resourceId) // createMentionsFetcher({ ai, resourceManager }, resourceId)
   const linkItemsFetcher = createResourcesMentionsFetcher(resourceManager, resourceId)
 
@@ -1230,7 +1230,7 @@
 
     // Update both local and global AI generation state
     isGeneratingAI.set(true)
-    startAIGeneration('text-resource', `Generating response to: ${query.substring(0, 30)}...`)
+    startAIGeneration('text-resource', `Yanıt oluşturuluyor: ${query.substring(0, 30)}...`)
     chatInputComp?.showStatus({
       type: 'status',
       value: loadingMessage || 'Thinking...'
@@ -1251,7 +1251,7 @@
 
       if (!chat || !query) {
         log.error('Failed to create chat')
-        updateAIGenerationProgress(100, 'Error generating AI output')
+        updateAIGenerationProgress(100, 'AI çıktısı oluşturulurken hata')
         return
       }
 
@@ -1265,7 +1265,7 @@
       let createdLoading = false
 
       // Update progress
-      updateAIGenerationProgress(25, 'Determining chat mode...')
+      updateAIGenerationProgress(25, 'Sohbet modu belirleniyor...')
 
       const textQuery = getEditorContentText(query)
 
@@ -1290,11 +1290,11 @@
           aiGeneration?.updateStatus('generating')
           chatInputComp?.showStatus({
             type: 'status',
-            value: 'Answering...'
+            value: 'Yanıtlanıyor...'
           })
 
           // Update progress
-          updateAIGenerationProgress(50, 'Generating response...')
+          updateAIGenerationProgress(50, 'Yanıt oluşturuluyor...')
 
           await tick()
 
@@ -1337,8 +1337,8 @@
 
       log.debug('autocomplete response', response)
       if (response.error) {
-        log.error('Error generating AI output', response.error)
-        let errorMsg = response.error.message || 'An unknown error occurred'
+        log.error('AI çıktısı oluşturulurken hata', response.error)
+        let errorMsg = response.error.message || 'Bilinmeyen bir hata oluştu'
         aiGeneration.updateStatus('failed')
         chatInputComp?.showStatus({
           type: 'error',
@@ -1350,7 +1350,7 @@
         aiGeneration.updateStatus('failed')
         chatInputComp?.showStatus({
           type: 'error',
-          value: 'Sorry, no response was generated for an unknown reason.'
+          value: 'Üzgünüm, bilinmeyen bir nedenle yanıt oluşturulamadı.'
         })
       } else {
         const content = await parseChatOutputToHtml(response.output)
@@ -1384,7 +1384,7 @@
         // })
       }
     } catch (err) {
-      log.error('Error generating AI output', err)
+      log.error('AI çıktısı oluşturulurken hata', err)
       aiGeneration?.updateStatus('failed')
       chatInputComp?.showStatus({
         type: 'error',
@@ -1392,7 +1392,7 @@
       })
 
       // Update global AI generation state to indicate error
-      updateAIGenerationProgress(100, 'Error generating AI output')
+      updateAIGenerationProgress(100, 'AI çıktısı oluşturulurken hata')
     } finally {
       // Reset both local and global generation state
       isGeneratingAI.set(false)
@@ -1499,7 +1499,7 @@
       showBubbleMenu.set(false)
 
       if (response.error) {
-        log.error('Error generating AI output', response.error)
+        log.error('AI çıktısı oluşturulurken hata', response.error)
 
         return
       }
@@ -1689,7 +1689,7 @@
         mentions,
         PageChatMessageSentEventTrigger.NoteWebSearch,
         undefined,
-        'Processing the results to answer your question...'
+        'Sorunu yanıtlamak için sonuçlar işleniyor...'
       )
     } catch (e) {
       log.error('Error handling web search completed', e)
@@ -1823,7 +1823,7 @@
 
           return {
             id: `resource-${resource.id}`,
-            section: 'My Stuff',
+            section: 'Kitaplığım',
             title:
               resource.metadata?.name ||
               (canonicalURL ? truncateURL(canonicalURL, 15) : getFileType(resource.type)),
@@ -1875,7 +1875,7 @@
   }
 
   const showSimilarityPopover = async () => {
-    showInfoPopover('output[data-id="similarity-selection"]', `Select Text`, 'left')
+    showInfoPopover('output[data-id="similarity-selection"]', `Metin Seç`, 'left')
   }
 
   let unsubs: Array<() => void> = []
@@ -2381,7 +2381,7 @@
       // Create content for the footer
       let content = [
         { type: 'paragraph', content: [{ type: 'text', text: ' ' }] }, // Use a space instead of empty string
-        { type: 'paragraph', content: [{ type: 'text', text: 'Useful resources:' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Faydalı kaynaklar:' }] },
         {
           type: 'bulletList',
           content: links.map((link) => ({

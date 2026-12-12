@@ -129,7 +129,7 @@ export const getResourceCtxItems = ({
   return [
     ...conditionalArrayItem<CtxItem>(!!onPin, {
       type: 'action',
-      text: 'Pin',
+      text: 'Sabitle',
       icon: 'pin',
       action: () => {}
     }),
@@ -138,14 +138,14 @@ export const getResourceCtxItems = ({
       {
         type: 'action',
         icon: 'eye',
-        text: 'Open in Tab',
+        text: 'Sekmede Aç',
         tagIcon: 'cursor-arrow-rays',
         action: () => onOpen?.('active_tab')
       },
       {
         type: 'action',
         icon: 'arrow.up.right',
-        text: 'Open in Background',
+        text: 'Arka Planda Aç',
         tagIcon: 'cursor-arrow-rays',
         tagText: isMac() ? '⌘ + ' : 'Ctrl + ',
         action: () => onOpen?.('background_tab')
@@ -153,7 +153,7 @@ export const getResourceCtxItems = ({
       {
         type: 'action',
         icon: 'sidebar.right',
-        text: 'Open in Sidebar',
+        text: 'Kenar Çubuğunda Aç',
         tagIcon: 'cursor-arrow-rays',
         tagText: 'shift + ',
         action: () => onOpen?.('sidebar')
@@ -164,7 +164,7 @@ export const getResourceCtxItems = ({
     {
       type: 'sub-menu',
       icon: 'add',
-      text: 'Add to Notebook',
+      text: 'Deftere Ekle',
       search: true,
       items: sortedNotebooks
         .filter((e) => e.data?.name?.toLowerCase() !== '.tempspace')
@@ -180,14 +180,14 @@ export const getResourceCtxItems = ({
     ...conditionalArrayItem<CtxItem>(!!resource.url, {
       type: 'action',
       icon: 'copy',
-      text: 'Copy URL',
+      text: 'Adresi Kopyala',
       action: () => copyToClipboard(resource.url)
     }),
 
     ...conditionalArrayItem<CtxItem>(isDev || (window as any).LOG_LEVEL === 'debug', {
       type: 'action',
       icon: 'code',
-      text: 'Copy Resource ID',
+      text: 'Kaynak Kimliğini Kopyala',
       action: () => copyToClipboard(resource.id)
     }),
 
@@ -196,7 +196,7 @@ export const getResourceCtxItems = ({
     ...conditionalArrayItem<CtxItem>(onOpenOffline !== undefined, [
       {
         type: 'action',
-        text: 'View Offline Version',
+        text: 'Çevrimdışı Sürümü Görüntüle',
         icon: 'save',
         action: () => onOpenOffline(resource.id)
       }
@@ -204,7 +204,7 @@ export const getResourceCtxItems = ({
 
     ...conditionalArrayItem<CtxItem>(onOpenAsFile !== undefined, {
       type: 'action',
-      text: isMac() ? 'Reveal in Finder' : 'Show in Explorer',
+      text: isMac() ? 'Finder’da Göster' : 'Dosya Yöneticisinde Göster',
       icon: 'folder.open',
       action: () => onOpenAsFile?.(resource.id)
     }),
@@ -213,7 +213,7 @@ export const getResourceCtxItems = ({
       onExport !== undefined && resource.type === ResourceTypes.DOCUMENT_SPACE_NOTE,
       {
         type: 'action',
-        text: 'Export as Markdown',
+        text: 'Markdown Olarak Dışa Aktar',
         icon: 'save',
         action: () => onExport?.(resource.id)
       }
@@ -223,7 +223,7 @@ export const getResourceCtxItems = ({
       type: 'action',
       disabled: resource.stateValue === 'extracting',
       icon: 'reload',
-      text: resource.canBeRefreshed.type === 'refresh' ? 'Refresh Content' : 'Reprocess Content',
+      text: resource.canBeRefreshed.type === 'refresh' ? 'İçeriği Yenile' : 'İçeriği Yeniden İşle',
       action: () => {
         try {
           resource.refreshExtractedData()
@@ -240,20 +240,20 @@ export const getResourceCtxItems = ({
           {
             type: 'sub-menu',
             icon: 'trash',
-            text: 'Remove',
+            text: 'Kaldır',
             kind: 'danger',
             items: [
               {
                 type: 'action',
                 icon: 'close',
-                text: 'Remove from Notebook',
+                text: 'Defterden Kaldır',
                 kind: 'danger',
                 action: () => onRemove(resource.id)
               },
               {
                 type: 'action',
                 icon: 'trash',
-                text: 'Delete from Nitorel Surf',
+                text: 'Nitorel Surf’ten Sil',
                 kind: 'danger',
                 action: () => onDeleteResource(resource.id)
               }
@@ -264,7 +264,7 @@ export const getResourceCtxItems = ({
           {
             type: 'action',
             kind: 'danger',
-            text: 'Delete',
+            text: 'Sil',
             icon: 'trash',
             action: () => onDeleteResource(resource.id)
           }
@@ -1549,7 +1549,7 @@ export class ResourceManager extends EventEmitterBase<ResourceManagerEventHandle
     //eventContext?: EventContext,
   ) {
     const defaultMetadata = {
-      name: `Note - ${getFormattedDate(Date.now())}`
+      name: `Not - ${getFormattedDate(Date.now())}`
     }
 
     const fullMetadata = Object.assign(defaultMetadata, metadata)

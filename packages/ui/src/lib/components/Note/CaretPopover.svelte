@@ -159,7 +159,7 @@
           </div>
 
           <div bind:this={pillElement} class="pill" class:visible={isHovering}>
-            <span>Ask Nitorel Surf {isMac() ? '⌘' : 'ctrl'} ↵</span>
+            <span>Nitorel Surf’e Sor {isMac() ? '⌘' : 'ctrl'} ↵</span>
           </div>
         </div>
       </div>

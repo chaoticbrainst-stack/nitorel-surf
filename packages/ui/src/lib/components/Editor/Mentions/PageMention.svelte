@@ -61,11 +61,11 @@
 
   const handleDeleteResource = async () => {
     const { closeType: confirmed } = await openDialog({
-      title: `Delete <i>${truncate('Note', 26)}</i>`, // note.metadata.name
-      message: `This can't be undone.`,
+      title: `Sil: <i>${truncate('Note', 26)}</i>`, // note.metadata.name
+      message: `Bu işlem geri alınamaz.`,
       actions: [
-        { title: 'Cancel', type: 'reset' },
-        { title: 'Delete', type: 'submit', kind: 'danger' }
+        { title: 'İptal', type: 'reset' },
+        { title: 'Sil', type: 'submit', kind: 'danger' }
       ]
     })
     if (!confirmed) return
@@ -89,7 +89,7 @@
     [
         {
           type: 'action',
-          text: 'Rename',
+          text: 'Yeniden Adlandır',
           icon: 'edit',
           action: () => onrename?.()
         },

@@ -196,7 +196,7 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
       return
     }
 
-    this.log.debug('Failed to load', event.errorCode, event.errorDescription, event.validatedURL)
+    this.log.debug('Yüklenemedi', event.errorCode, event.errorDescription, event.validatedURL)
 
     // Ignore errors that are not related to the webview itself or don't need an error page to be shown
     if (shouldIgnoreWebviewErrorCode(event.errorCode)) {
@@ -213,7 +213,7 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
     const parsedError = WEB_CONTENTS_ERRORS[error.code]
 
     this.view.error.set(parsedError)
-    this.view.title.set(parsedError.title || 'Failed to load')
+    this.view.title.set(parsedError.title || 'Yüklenemedi')
     this.view.url.set(event.validatedURL)
 
     this.hide()

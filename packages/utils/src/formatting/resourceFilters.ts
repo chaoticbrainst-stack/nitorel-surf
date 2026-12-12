@@ -36,12 +36,12 @@ export const filterGeneratedArtifactsTags = () => [SearchResourceTags.SavedWithA
 export const RESOURCE_FILTERS: FilterItem[] = [
   {
     id: 'links',
-    label: 'Links',
+    label: 'Bağlantılar',
     tags: [...filterSpaceResourcesTags('prefix')]
   },
   {
     id: 'media',
-    label: 'Media',
+    label: 'Medya',
     tags: [
       ...filterSpaceResourcesTags('neprefix'),
       ...filterApplicationFileTags('neprefix'),
@@ -50,7 +50,7 @@ export const RESOURCE_FILTERS: FilterItem[] = [
   },
   {
     id: 'notes',
-    label: 'Notes',
+    label: 'Notlar',
     tags: [SearchResourceTags.ResourceType(ResourceTypes.DOCUMENT_SPACE_NOTE, 'eq')]
   },
   // {
@@ -70,7 +70,7 @@ export const RESOURCE_FILTERS: FilterItem[] = [
   // },
   {
     id: 'files',
-    label: 'Files',
+    label: 'Dosyalar',
     tags: [...filterMediaTags('neprefix'), ...filterSpaceResourcesTags('neprefix')]
   }
 ]
@@ -78,7 +78,7 @@ export const RESOURCE_FILTERS: FilterItem[] = [
 export const CONTEXT_FILTERS: FilterItem[] = [
   {
     id: 'contexts',
-    label: 'Contexts',
+    label: 'Defterler',
     tags: []
   }
 ]

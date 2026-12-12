@@ -33,13 +33,13 @@
 
     const { title, message } = getDialogMessage
       ? getDialogMessage(newValue)
-      : { title: 'Are you Sure?', message: '' }
+      : { title: 'Emin misin?', message: '' }
     const { closeType: confirmed } = await openDialog({
       title: title,
       message: message,
       actions: [
-        { title: 'Cancel', type: 'reset' },
-        { title: 'Confirm', type: 'submit' }
+        { title: 'İptal', type: 'reset' },
+        { title: 'Onayla', type: 'submit' }
       ]
     })
 

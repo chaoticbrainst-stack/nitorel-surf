@@ -54,10 +54,10 @@
     {#snippet children()}
       <div class="sidecar-header">
         <Icon name="bolt" size="22px" />
-        <h1>Getting Started</h1>
+        <h1>Başlarken</h1>
       </div>
 
-      <p>Here are some ideas to get you started:</p>
+      <p>Başlaman için birkaç fikir:</p>
 
       <ul>
         {#each EXAMPLE_PROMPTS as item}
@@ -74,7 +74,7 @@
               <p>{item.description}</p>
 
               <Button size="md" onclick={() => handleSelect(item)} class="try-button">
-                Try it out
+                Dene
                 <Icon name="arrow.right" size="15px" />
               </Button>
             </div>

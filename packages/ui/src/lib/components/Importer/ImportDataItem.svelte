@@ -20,9 +20,9 @@
   {#if disabled}
     <div>
       {#if status === 'idle'}
-        Not supported yet
+        Henüz desteklenmiyor
       {:else}
-        Skipped
+        Atlandı
       {/if}
     </div>
   {:else if status === 'idle'}

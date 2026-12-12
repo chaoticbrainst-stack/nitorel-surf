@@ -190,7 +190,7 @@
           value={node.label}
           onConfirm={handleRenamableConfirm}
           onCancel={handleRenamableCancel}
-          placeholder="Enter name..."
+          placeholder="Ad gir..."
           disabled={true}
           class="tree-node-renamable"
         />

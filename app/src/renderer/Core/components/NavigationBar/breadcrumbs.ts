@@ -65,7 +65,7 @@ export async function constructBreadcrumbs(
           // Add notebook/drafts breadcrumb
           if (resource.spaceIdsValue.length === 0) {
             breadcrumbs.push({
-              title: 'Drafts',
+              title: 'Taslaklar',
               url: new URL('surf://surf/notebook/drafts').toString(),
               navigationIdx: currentHistory.findIndex((entry) =>
                 entry.url.includes('/notebook/drafts')
@@ -119,7 +119,7 @@ export async function constructBreadcrumbs(
           })
         } else if (spaceIds.length === 0) {
           breadcrumbs.push({
-            title: 'Drafts',
+            title: 'Taslaklar',
             url: 'surf://surf/notebook/drafts',
             navigationIdx: currentHistory.findIndex(
               (entry) => entry.url === 'surf://surf/notebook/drafts'

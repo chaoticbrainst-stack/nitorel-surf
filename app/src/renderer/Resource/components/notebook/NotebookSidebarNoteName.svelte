@@ -13,7 +13,7 @@
     sourceNotebookId,
     onclick,
     fallbackIcon = 'add',
-    fallbackText = 'Create new Note'
+    fallbackText = 'Yeni Not Oluştur'
   }: {
     resource: Resource
     sourceNotebookId?: string
@@ -59,11 +59,11 @@
           onAddToNotebook: (id: string) => handleAddToNotebook(id),
           onDeleteResource: async (resourceId: string) => {
             const { closeType: confirmed } = await openDialog({
-              title: `Delete Note?</i>`,
-              message: `This can't be undone..`,
+              title: `Not silinsin mi?`,
+              message: `Bu işlem geri alınamaz.`,
               actions: [
-                { title: 'Cancel', type: 'reset' },
-                { title: 'Delete', type: 'submit', kind: 'danger' }
+                { title: 'İptal', type: 'reset' },
+                { title: 'Sil', type: 'submit', kind: 'danger' }
               ]
             })
             if (!confirmed) return
@@ -93,21 +93,19 @@
     const normalizedYesterday = normalize(yesterday)
 
     if (normalizedDate.getTime() === normalizedToday.getTime()) {
-      return 'Today'
+      return 'Bugün'
     }
 
     if (normalizedDate.getTime() === normalizedYesterday.getTime()) {
-      return 'Yesterday'
+      return 'Dün'
     }
 
-    // Otherwise format like "Monday 27, September"
-    return new Intl.DateTimeFormat('en-US', {
+    // Aksi halde "27 Eyl Pazartesi" biçiminde
+    return new Intl.DateTimeFormat('tr-TR', {
       weekday: 'long',
       day: 'numeric',
       month: 'short'
-    })
-      .format(date)
-      .replace(/(\w+), (\w+) (\d+)/, '$1 $3, $2')
+    }).format(date)
   }
 </script>
 

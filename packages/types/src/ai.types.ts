@@ -346,15 +346,15 @@ export const DEFAULT_AI_MODEL = BuiltInModelIDs.GPT4_1
 export const RECOMMENDED_AI_MODELS = [
   {
     id: BuiltInModelIDs.GPT5,
-    description: 'Most capable model for general use cases'
+    description: 'Genel kullanım için en yetenekli model'
   },
   {
     id: BuiltInModelIDs.ClaudeSonnet45,
-    description: 'Excellent analysis and creative skills'
+    description: 'Mükemmel analiz ve yaratıcılık becerileri'
   },
   {
     id: BuiltInModelIDs.Gemini2Flash,
-    description: 'Quick responses with solid reliability'
+    description: 'Sağlam güvenilirlikte hızlı yanıtlar'
   }
 ]
 

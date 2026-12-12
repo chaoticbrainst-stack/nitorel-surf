@@ -15,7 +15,7 @@
     {#if hostname}
       <img
         src="https://www.google.com/s2/favicons?domain={url}&sz=40"
-        alt="source icon"
+        alt="kaynak simgesi"
         class="citation-icon"
       />
     {/if}

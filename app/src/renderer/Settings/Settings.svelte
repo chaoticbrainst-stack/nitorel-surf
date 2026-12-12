@@ -45,7 +45,9 @@
   ) as SettingsWindowTab | null
 
   const isDefaultBrowser = writable(false)
-  const activeTab = writable<SettingsWindowTab>(tabParam ?? 'general')
+  const activeTab = writable<SettingsWindowTab>(
+    tabParam && tabParam !== 'ai' ? tabParam : 'general'
+  )
   const models = writable<Model[]>([])
   const selectedModel = writable<string>('')
 
@@ -60,7 +62,7 @@
     try {
       // @ts-ignore
       await window.backend.sffs.js__backend_run_migration()
-      migrationOutput.innerText = 'Migration complete!'
+      migrationOutput.innerText = 'Taşıma tamamlandı!'
     } catch (error) {
       console.error(error)
       migrationOutput.innerText = error
@@ -152,12 +154,12 @@
     window.api.deanonymizeUser()
 
     const { closeType: confirmed } = await openDialog({
-      title: 'Share your email with us',
+      title: 'E-postanı bizimle paylaş',
       message:
-        'Accepting will share your email with us, and allow us to contact you based on your Nitorel Surf usage. No spam, we promise.<br><br> (Nitorel Surf will restart after accepting)',
+        'Kabul edersen e-postanı bizimle paylaşır ve Nitorel Surf kullanımına göre seninle iletişime geçmemize izin verirsin. Spam yok, söz.<br><br> (Kabul ettikten sonra Nitorel Surf yeniden başlar)',
       actions: [
-        { title: 'Cancel', type: 'reset' },
-        { title: 'Accept', type: 'submit' }
+        { title: 'İptal', type: 'reset' },
+        { title: 'Kabul Et', type: 'submit' }
       ]
     })
     if (confirmed) {
@@ -241,18 +243,7 @@
       class:active={$activeTab === 'general'}
     >
       <Icon name="settings" size="24" />
-      <h1>General</h1>
-    </div>
-
-    <div
-      on:click={() => activeTab.set('ai')}
-      role="tab"
-      tabindex="0"
-      class="tab no-drag"
-      class:active={$activeTab === 'ai'}
-    >
-      <Icon name="sparkles" size="24" />
-      <h1>AI</h1>
+      <h1>Genel</h1>
     </div>
 
     <!-- <div
@@ -283,7 +274,7 @@
   <div class="content-wrapper">
     {#if $activeTab === 'general'}
       <article class="general">
-        <img src={appIcon} alt="App Icon" />
+        <img src={appIcon} alt="Uygulama Simgesi" />
         <div class="app-id">
           <h1>Nitorel Surf</h1>
 
@@ -292,8 +283,8 @@
 
         {#if isDev}
           <div class="dev-wrapper">
-            <h3>Migration</h3>
-            <button on:click={handleMigration} disabled={migrating}>Run Migration</button>
+            <h3>Taşıma</h3>
+            <button on:click={handleMigration} disabled={migrating}>Taşımayı Çalıştır</button>
             {#if migrating}
               <Icon name="spinner" size="22px" />
             {/if}
@@ -306,16 +297,16 @@
           <div class="dark-mode-wrapper">
             <SettingsOption
               icon="moon"
-              title="Dark Mode"
-              description="Enable dark appearance for the application."
+              title="Karanlık Mod"
+              description="Uygulama için koyu görünümü etkinleştir."
               bind:value={isDarkMode}
               on:update={handleDarkModeToggle}
             />
           </div>
 
           <SettingsOption
-            title="Memory Saver"
-            description="Prepare new tabs and notebooks only when needed, and release inactive tab previews. Open tabs stay loaded; new tabs may open slightly slower."
+            title="Bellek Tasarrufu"
+            description="Yeni sekmeleri ve defterleri yalnızca gerektiğinde hazırla, etkin olmayan sekme önizlemelerini bellekten çıkar. Açık sekmeler yüklü kalır; yeni sekmeler biraz daha yavaş açılabilir."
             bind:value={userConfigSettings.memory_saver}
             on:update={handleSettingsUpdate}
           />
@@ -342,7 +333,7 @@
               <div class="license-icon" class:open={showLicenses}>
                 <Icon name="chevron.down" />
               </div>
-              Open Source Licenses And Notices
+              Açık Kaynak Lisansları ve Bildirimleri
             </div>
 
             {#if showLicenses}
@@ -359,7 +350,7 @@
             <div class="license-icon" class:open={showMiscInfo}>
               <Icon name="chevron.down" />
             </div>
-            Miscellaneous
+            Diğer
           </div>
         </div>
       </article>

@@ -148,7 +148,7 @@
       metadata?.info?.['Title'] ||
       metadata?.metadata?.get('dc:title') ||
       pdfSlick.filename ||
-      'Nitorel Surf PDF Viewer'
+      'Nitorel Surf PDF Görüntüleyici'
     )
   }
 
@@ -372,7 +372,7 @@
     class="fixed top-4 right-4 bg-black/80 text-white p-4 rounded-lg shadow-lg text-sm font-mono z-50 max-w-md"
     style="background: black; color: white; font-family: monospace;"
   >
-    <h3 class="text-xs uppercase tracking-wider mb-2">Debug Info</h3>
+    <h3 class="text-xs uppercase tracking-wider mb-2">Hata Ayıklama Bilgisi</h3>
     <div class="space-y-1">
       <div>anchor 0: <span class="text-yellow-400">{debugInfo.anchorWord}</span></div>
       <div>Target 0: <span class="text-blue-400">{debugInfo.targetText.slice(0, 40)}</span></div>
@@ -397,7 +397,7 @@
   style="background: light-dark(#ffffff, #0d1422); color: light-dark(rgba(0, 0, 0, 0.9), rgba(255, 255, 255, 0.9));"
 >
   <div class="row">
-    <span data-l10n-id="print_progress_message">Preparing document for printing…</span>
+    <span data-l10n-id="print_progress_message">Belge yazdırmaya hazırlanıyor…</span>
   </div>
   <div class="row">
     <progress value="0" max="100" />
@@ -412,7 +412,7 @@
       id="printCancel"
       class="dialogButton"
       style="background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.1)); color: light-dark(rgba(0, 0, 0, 0.85), rgba(255, 255, 255, 0.9));"
-      ><span data-l10n-id="print_progress_close">Cancel</span></button
+      ><span data-l10n-id="print_progress_close">İptal</span></button
     >
   </div>
 </dialog>

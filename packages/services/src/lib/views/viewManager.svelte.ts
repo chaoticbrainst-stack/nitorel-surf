@@ -229,7 +229,7 @@ export class ViewManager extends EventEmitterBase<ViewManagerEmitterEvents> {
             id: generateID(),
             partition: 'persist:horizon',
             url: type === 'surf' ? 'surf://surf/resource/blank' : 'about:blank',
-            title: 'New Tab',
+            title: 'Yeni Sekme',
             faviconUrl: '',
             navigationHistoryIndex: -1,
             navigationHistory: [],

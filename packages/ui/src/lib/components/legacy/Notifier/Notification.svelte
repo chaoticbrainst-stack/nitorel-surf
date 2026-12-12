@@ -3,17 +3,17 @@
 
   export const NOTIFICATION_CONTENTS: Record<string, { title: string; body: string }> = {
     default_browser: {
-      title: '🏄‍♂️ Having fun Surfing?',
-      body: `If you like Nitorel Surf, try setting it as your
-main browser so it follows you around throughout your daily workflows.`
+      title: '🏄‍♂️ Gezinmek keyifli mi?',
+      body: `Nitorel Surf’ü sevdiysen, gün boyu iş akışlarında seninle olması için
+ana tarayıcın yap.`
     },
     deanonymize_prompt: {
-      title: '👍 Help use improve Nitorel Surf!',
-      body: `It seems like you are using Nitorel Surf quite a lot!`
+      title: '👍 Nitorel Surf’ü geliştirmemize yardım et!',
+      body: `Görünüşe göre Nitorel Surf’ü epey kullanıyorsun!`
     },
     book_call: {
-      title: `✨ You're on a roll!`,
-      body: `We'd love to hear how you're using Nitorel Surf, what your favorite features are, and where we should improve. <br>Would you be up for a short call?`
+      title: `✨ Harika gidiyorsun!`,
+      body: `Nitorel Surf’ü nasıl kullandığını, en sevdiğin özellikleri ve neyi geliştirmemiz gerektiğini duymak isteriz. <br>Kısa bir görüşmeye var mısın?`
     }
   }
 

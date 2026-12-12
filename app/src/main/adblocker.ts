@@ -147,7 +147,7 @@ export function setAdblockerState(partition: string, state: boolean): void {
     pendingPartitions.add(partition)
     updateUserConfigSettings({ adblockerEnabled: state })
     ipcSenders.adBlockChanged(partition, state)
-    changeMenuItemLabel('adblocker', state ? 'Disable Adblocker' : 'Enable Adblocker')
+    changeMenuItemLabel('adblocker', state ? 'Reklam Engelleyiciyi Kapat' : 'Reklam Engelleyiciyi Aç')
     return
   }
 
@@ -196,7 +196,7 @@ export function setAdblockerState(partition: string, state: boolean): void {
   ipcSenders.adBlockChanged(partition, state)
 
   // Modify menu item status
-  changeMenuItemLabel('adblocker', state ? 'Disable Adblocker' : 'Enable Adblocker')
+  changeMenuItemLabel('adblocker', state ? 'Reklam Engelleyiciyi Kapat' : 'Reklam Engelleyiciyi Aç')
 }
 
 export function getAdblockerState(partition: string): boolean {

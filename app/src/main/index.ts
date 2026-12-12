@@ -286,6 +286,8 @@ const configureProxy = () => {
 }
 
 const setupApplication = () => {
+  // Chromium arayüz dili (yerleşik diyaloglar, tarih seçiciler, PDF görüntüleyici) Türkçe olsun.
+  if (!app.commandLine.hasSwitch('lang')) app.commandLine.appendSwitch('lang', 'tr')
   configureProxy()
   initializePaths()
   if (runBareModeIfRequested()) return

@@ -317,7 +317,7 @@
 
   let focusInput: () => void
 
-  const emptyPlaceholder = 'Start typing or hit space for suggestions…'
+  const emptyPlaceholder = 'Yazmaya başla ya da öneriler için boşluğa bas…'
 
   const editorPlaceholder = derived(
     [floatingMenuShown, showPrompts, generatingPrompts, autocompleting],
@@ -345,20 +345,20 @@
         if ($generatingPrompts) {
           const mentions = editorElem.getMentions()
           if (!contextName) {
-            return `Generating suggestions based on the mentioned contexts…`
+            return `Bahsedilen bağlamlara göre öneriler oluşturuluyor…`
           }
-          return `Generating suggestions based on "${contextName}"${mentions.length > 0 ? ' and the mentioned contexts' : ''}…`
+          return `"${contextName}"${mentions.length > 0 ? ' ve bahsedilen bağlamlara' : ''} göre öneriler oluşturuluyor…`
         } else if ($showPrompts) {
           if (!contextName) {
-            return `Select a suggestion or press ${isMac() ? '⌘' : 'ctrl'} + ↵ to let Nitorel Surf continue writing…`
+            return `Bir öneri seç ya da Nitorel Surf’ün yazmaya devam etmesi için ${isMac() ? '⌘' : 'ctrl'} + ↵ tuşlarına bas…`
           }
-          return `Select a suggestion or press ${isMac() ? '⌘' : 'ctrl'} + ↵ to let Nitorel Surf write based on ${contextName}`
+          return `Bir öneri seç ya da Nitorel Surf’ün ${contextName} temelinde yazması için ${isMac() ? '⌘' : 'ctrl'} + ↵ tuşlarına bas`
         } else {
-          return `Write or type / for commands…`
+          return `Yaz ya da komutlar için / yaz…`
         }
       }
 
-      return `Write or type / for commands…`
+      return `Yaz ya da komutlar için / yaz…`
     }
   )
 
@@ -488,7 +488,7 @@
       parsed = parsed.filter((e) => e.type === 'file')
       if (parsed.length <= 0) return
 
-      toast = toasts.loading('Importing pasted items…')
+      toast = toasts.loading('Yapıştırılan öğeler içe aktarılıyor…')
 
       const newResources = await createResourcesFromMediaItems(resourceManager, parsed, '', [
         ResourceTag.paste()
@@ -504,9 +504,9 @@
         await processDropResource(position, resource, true, { x: 0, y: 0 })
       }
 
-      toast.success('Items imported!')
+      toast.success('Öğeler içe aktarıldı!')
     } catch (e) {
-      toast?.error('Failed to import pasted items!')
+      toast?.error('Yapıştırılan öğeler içe aktarılamadı!')
 
       log.error(e)
     }
@@ -520,7 +520,7 @@
       true
     )
     // await tabsManager.openResourceAsTab(resource, { active: true })
-    toasts.success('Note created!')
+    toasts.success('Not oluşturuldu!')
   }
 
   const getLastNode = (type: string) => {
@@ -647,7 +647,7 @@
 
     // Update both local and global AI generation state
     isGeneratingAI.set(true)
-    startAIGeneration('text-resource', `Generating response to: ${query.substring(0, 30)}...`)
+    startAIGeneration('text-resource', `Yanıt oluşturuluyor: ${query.substring(0, 30)}...`)
 
     if (options.focusEnd) {
       editorElem.focusEnd()
@@ -664,7 +664,7 @@
 
       if (!query) {
         log.error('Failed to create chat')
-        updateAIGenerationProgress(100, 'Error generating AI output')
+        updateAIGenerationProgress(100, 'AI çıktısı oluşturulurken hata')
         return
       }
 
@@ -678,7 +678,7 @@
       let createdLoading = false
 
       // Update progress
-      updateAIGenerationProgress(25, 'Determining chat mode...')
+      updateAIGenerationProgress(25, 'Sohbet modu belirleniyor...')
 
       const textQuery = getEditorContentText(query)
 
@@ -703,7 +703,7 @@
           aiGeneration?.updateStatus('generating')
 
           // Update progress
-          updateAIGenerationProgress(50, 'Generating response...')
+          updateAIGenerationProgress(50, 'Yanıt oluşturuluyor...')
 
           await tick()
 
@@ -760,28 +760,28 @@
       // }
 
       if (response.error) {
-        log.error('Error generating AI output', response.error)
+        log.error('AI çıktısı oluşturulurken hata', response.error)
         if (response.error.type.startsWith(PageChatMessageSentEventError.QuotaExceeded)) {
           toasts.error(response.error.message)
         } else if (response.error.type === PageChatMessageSentEventError.TooManyRequests) {
-          toasts.error('Too many requests, please try again later')
+          toasts.error('Çok fazla istek, lütfen daha sonra tekrar dene')
         } else if (response.error.type === PageChatMessageSentEventError.BadRequest) {
           toasts.error(
-            'Sorry your query did not pass our content policy, please try again with a different query.'
+            'Üzgünüm, sorgun içerik politikamızdan geçemedi; lütfen farklı bir sorguyla tekrar dene.'
           )
         } else if (response.error.type === PageChatMessageSentEventError.RAGEmptyContext) {
           toasts.error(
-            'No relevant context found. Please add more resources or try a different query.'
+            'İlgili bağlam bulunamadı. Lütfen daha fazla kaynak ekle ya da farklı bir sorgu dene.'
           )
         } else {
-          toasts.error('Something went wrong generating the AI output. Please try again.')
+          toasts.error('AI çıktısı oluşturulurken bir sorun oluştu. Lütfen tekrar dene.')
         }
 
         aiGeneration.updateStatus('failed')
         cleanupCompletion()
       } else if (!response.output) {
         log.error('No output found')
-        toasts.error('Something went wrong generating the AI output. Please try again.')
+        toasts.error('AI çıktısı oluşturulurken bir sorun oluştu. Lütfen tekrar dene.')
 
         aiGeneration.updateStatus('failed')
         cleanupCompletion()
@@ -799,8 +799,8 @@
         // })
       }
     } catch (err) {
-      log.error('Error generating AI output', err)
-      toasts.error('Something went wrong generating the AI output. Please try again.')
+      log.error('AI çıktısı oluşturulurken hata', err)
+      toasts.error('AI çıktısı oluşturulurken bir sorun oluştu. Lütfen tekrar dene.')
 
       // const loading = getLastNode('loading')
       // if (loading) {
@@ -811,7 +811,7 @@
       aiGeneration?.updateStatus('failed')
 
       // Update global AI generation state to indicate error
-      updateAIGenerationProgress(100, 'Error generating AI output')
+      updateAIGenerationProgress(100, 'AI çıktısı oluşturulurken hata')
     } finally {
       // Reset both local and global generation state
       isGeneratingAI.set(false)
@@ -853,11 +853,11 @@
         } else if (type === MentionItemType.CONTEXT) {
           openSpaceInStuff(id)
         } else {
-          toasts.info('This is a built-in mention and cannot be opened')
+          toasts.info('Bu yerleşik bir bahsetme, açılamaz')
         }
       } else {
         if (type === MentionItemType.BUILT_IN || type === MentionItemType.MODEL) {
-          toasts.info('This is a built-in mention and cannot be opened')
+          toasts.info('Bu yerleşik bir bahsetme, açılamaz')
           return
         }
 
@@ -889,7 +889,7 @@
       }
     } catch (e) {
       log.error('Error handling mention click', e)
-      toasts.error('Failed to handle mention click')
+      toasts.error('Bahsetme tıklaması işlenemedi')
     }
   }
 
@@ -900,7 +900,7 @@
 
   const handleOpenBubbleMenu = () => {
     if (showOnboarding) {
-      showInfoPopover('#editor-bubble-similarity-btn', `Click to search`, 'right')
+      showInfoPopover('#editor-bubble-similarity-btn', `Aramak için tıkla`, 'right')
     }
   }
 
@@ -944,7 +944,7 @@
       const resource = await resourceManager.getResource(resourceId)
       if (!resource) {
         log.error('Resource not found', resourceId)
-        toasts.error('Resource to open not found')
+        toasts.error('Açılacak kaynak bulunamadı')
         return
       }
 
@@ -1020,7 +1020,7 @@
   const checkIfAlreadyRunning = (kind: string = 'ai generation') => {
     if ($isGeneratingAI) {
       log.debug(`Ignoring ${kind} request - AI generation already in progress`)
-      toasts.info('AI generation already running, please wait')
+      toasts.info('AI üretimi zaten çalışıyor, lütfen bekle')
       return true
     }
 
@@ -1110,7 +1110,7 @@
         mentions,
         PageChatMessageSentEventTrigger.NoteWebSearch,
         undefined,
-        'Processing the results to answer your question...'
+        'Sorunu yanıtlamak için sonuçlar işleniyor...'
       )
 
       // TODO: decide whether we should remove or keep the web search context after processing
@@ -1118,7 +1118,7 @@
       // contextManager.removeContextItem('web_search')
     } catch (e) {
       log.error('Error handling web search completed', e)
-      toasts.error('Failed to handle web search results')
+      toasts.error('Web arama sonuçları işlenemedi')
     }
   }
 
@@ -1153,7 +1153,7 @@
       }
     } catch (e) {
       log.error('Error handling note button click', e)
-      toasts.error('Failed to handle note button click')
+      toasts.error('Not düğmesi tıklaması işlenemedi')
     }
   }
 
@@ -1245,7 +1245,7 @@
 
           return {
             id: `resource-${resource.id}`,
-            section: 'My Stuff',
+            section: 'Kitaplığım',
             title:
               resource.metadata?.name ||
               (canonicalURL ? truncateURL(canonicalURL, 15) : getFileType(resource.type)),
@@ -1297,7 +1297,7 @@
   }
 
   const showSimilarityPopover = async () => {
-    showInfoPopover('output[data-id="similarity-selection"]', `Select Text`, 'left')
+    showInfoPopover('output[data-id="similarity-selection"]', `Metin Seç`, 'left')
   }
 
   let unsubscribeValue: () => void
@@ -1327,7 +1327,7 @@
       )
     } catch (e) {
       log.error('Error doing magic', e)
-      toasts.error('Failed to autocomplete')
+      toasts.error('Otomatik tamamlama başarısız')
     }
   }
 
@@ -1364,7 +1364,7 @@
 
       if (!generatedPrompts) {
         log.error('Failed to generate prompts')
-        toasts.error('Failed to generate suggestions')
+        toasts.error('Öneriler oluşturulamadı')
         generatingPrompts.set(false)
         return
       }
@@ -1373,7 +1373,7 @@
       prompts.set(generatedPrompts)
     } catch (e) {
       log.error('Error generating prompts', e)
-      toasts.error('Failed to generate suggestions')
+      toasts.error('Öneriler oluşturulamadı')
     } finally {
       generatingPrompts.set(false)
     }
@@ -1416,7 +1416,7 @@
       )
     } catch (e) {
       log.error('Error doing magic', e)
-      toasts.error('Failed to generate suggestion')
+      toasts.error('Öneri oluşturulamadı')
     }
   }
 
@@ -1703,7 +1703,7 @@
       log.debug('Inserted onboarding mention into editor', mentionItem)
     } catch (error) {
       log.error('Error inserting onboarding mention', error)
-      toasts.error('Failed to insert mention')
+      toasts.error('Bahsetme eklenemedi')
     }
   }
 
@@ -1737,7 +1737,7 @@
       log.debug('UseAsDefaultBrowser extension inserted successfully at the end of the document')
     } catch (err) {
       log.error('Error inserting UseAsDefaultBrowser extension', err)
-      toasts.error('Failed to insert default browser prompt')
+      toasts.error('Varsayılan tarayıcı istemi eklenemedi')
     }
   }
 
@@ -1787,7 +1787,7 @@
       // editor.commands.focus()
     } catch (err) {
       log.error('Error inserting extension', err)
-      toasts.error('Failed to insert content')
+      toasts.error('İçerik eklenemedi')
     }
   }
 
@@ -1811,7 +1811,7 @@
       // Create content for the footer
       let content = [
         { type: 'paragraph', content: [{ type: 'text', text: ' ' }] }, // Use a space instead of empty string
-        { type: 'paragraph', content: [{ type: 'text', text: 'Useful resources:' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Faydalı kaynaklar:' }] },
         {
           type: 'bulletList',
           content: links.map((link) => ({
@@ -1851,7 +1851,7 @@
       log.debug('Onboarding footer with links inserted successfully')
     } catch (err) {
       log.error('Error inserting onboarding footer', err)
-      toasts.error('Failed to insert resource links')
+      toasts.error('Kaynak bağlantıları eklenemedi')
     }
   }
 
@@ -1913,8 +1913,8 @@
           bind:focused={editorFocused}
           bind:editorElement
           placeholder={escapeFirstLineChat
-            ? 'Start writing a note…'
-            : `Ask Nitorel Surf or start writing a note (esc) …`}
+            ? 'Not yazmaya başla…'
+            : `Nitorel Surf’e sor ya da not yazmaya başla (esc) …`}
           placeholderNewLine={$editorPlaceholder}
           autocomplete={!($isFirstLine && escapeFirstLineChat)}
           floatingMenu

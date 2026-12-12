@@ -6,7 +6,7 @@ import { NotebookDefaults } from '@deta/types'
 const isValidInitialTitle = (title?: string): title is string => {
   return Boolean(
     title &&
-      title !== 'Untitled' &&
+      title !== 'Adsız' &&
       title !== NotebookDefaults.NOTE_DEFAULT_NAME &&
       title.trim() !== ''
   )
@@ -22,7 +22,7 @@ export interface TitleNodeOptions {
 
   /**
    * Placeholder text for empty title
-   * @default 'Untitled'
+   * @default 'Adsız'
    */
   placeholder: string
 
@@ -82,7 +82,7 @@ export const TitleNode = Node.create<TitleNodeOptions>({
   addOptions() {
     return {
       HTMLAttributes: {},
-      placeholder: 'Untitled',
+      placeholder: 'Adsız',
       isLoading: false,
       initialTitle: ''
     }
@@ -162,7 +162,7 @@ export const TitleNode = Node.create<TitleNodeOptions>({
 
           // Set appropriate placeholder text based on loading state
           const placeholderText =
-            isLoading && isEmpty ? 'Generating title...' : this.options.placeholder
+            isLoading && isEmpty ? 'Başlık oluşturuluyor...' : this.options.placeholder
           dom.setAttribute('data-placeholder', isEmpty ? placeholderText : '')
 
           if (isEmpty) {
@@ -244,7 +244,7 @@ export const TitleNode = Node.create<TitleNodeOptions>({
               if (titleNodeDOM) {
                 const isEmpty = !titleNodeDOM.textContent?.trim()
                 const placeholderText =
-                  loading && isEmpty ? 'Generating title...' : this.options.placeholder
+                  loading && isEmpty ? 'Başlık oluşturuluyor...' : this.options.placeholder
                 titleNodeDOM.setAttribute('data-placeholder', isEmpty ? placeholderText : '')
                 titleNodeDOM.setAttribute('data-loading', loading ? 'true' : 'false')
 

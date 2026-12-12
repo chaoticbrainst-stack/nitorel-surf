@@ -50,7 +50,7 @@
 </script>
 
 <div class="action-panel">
-  <div class="title">Actions for {action.name}</div>
+  <div class="title">{action.name} için eylemler</div>
   <ActionList actions={parsedOptions} on:execute={handleOptionClick} isOption />
 </div>
 

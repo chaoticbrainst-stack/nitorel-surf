@@ -27,14 +27,14 @@ const modelItems = derived([ai.models], ([models]) => {
     const recommendedModelIds = RECOMMENDED_AI_MODELS.map(m => m.id)
     const recommendedModels = models.filter(model => recommendedModelIds.includes(model.id))
     if (recommendedModels.length > 0) {
-        allItems.push({ label: 'Recommended', type: 'title' })
+        allItems.push({ label: 'Önerilen', type: 'title' })
         allItems.push(...recommendedModels.map(model => ({
             id: model.id,
             label: model.label,
             icon: model.icon,
             description: RECOMMENDED_AI_MODELS.find(m => m.id === model.id)?.description,
             rightIcon: !model.vision ? 'vision.off' : '',
-            rightLabel: !model.vision ? 'No Vision' : undefined,
+            rightLabel: !model.vision ? 'Görsel Yok' : undefined,
             action: () => selectModel(model.id)
         })))
         allItems.push({ type: 'separator' })
@@ -49,7 +49,7 @@ const modelItems = derived([ai.models], ([models]) => {
     //         label: model.label,
     //         icon: model.icon,
     //         rightIcon: !model.vision ? 'vision.off' : '',
-    //         rightLabel: !model.vision ? 'No Vision' : undefined,
+    //         rightLabel: !model.vision ? 'Görsel Yok' : undefined,
     //         action: () => selectModel(model.id)
     //     })))
     //     allItems.push({ type: 'separator' })
@@ -59,7 +59,7 @@ const modelItems = derived([ai.models], ([models]) => {
     const providerModels = models // .filter(model => model.provider !== 'custom')
     const providers = [...new Set(providerModels.map(model => model.provider))]
 
-    allItems.push({ label: 'All Providers', type: 'title' })
+    allItems.push({ label: 'Tüm Sağlayıcılar', type: 'title' })
     providers.forEach(provider => {
         const providerGroupModels = providerModels.filter(model => model.provider === provider)
         allItems.push({
@@ -71,7 +71,7 @@ const modelItems = derived([ai.models], ([models]) => {
                 label: model.label,
                 icon: model.icon,
                 rightIcon: !model.vision ? 'vision.off' : '',
-                rightLabel: !model.vision ? 'No Vision' : undefined,
+                rightLabel: !model.vision ? 'Görsel Yok' : undefined,
                 action: () => selectModel(model.id)
             }))
         })
@@ -79,7 +79,7 @@ const modelItems = derived([ai.models], ([models]) => {
 
     allItems.push({
         id: 'configure',
-        label: 'Configure AI Models',
+        label: 'AI Modellerini Yapılandır',
         icon: 'settings',
         topSeparator: true,
         action: () => openModelSettings()

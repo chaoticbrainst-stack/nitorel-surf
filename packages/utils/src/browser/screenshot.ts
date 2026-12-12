@@ -88,7 +88,7 @@ export const captureScreenshot = async (rect: {
 
 export const getScreenshotFileName = (host: string) => {
   const timestamp = new Date()
-    .toLocaleString('en-US', {
+    .toLocaleString('tr-TR', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',

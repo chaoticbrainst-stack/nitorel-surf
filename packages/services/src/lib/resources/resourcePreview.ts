@@ -342,7 +342,7 @@ export const getResourcePreview = async (resource: Resource, opts?: PreviewOptio
 
         const source = data?.type === 'comment' ? (data.data as AnnotationCommentData).source : null
         const sourceClean =
-          source === 'inline_ai' ? `Inline AI` : source === 'chat_ai' ? `Page AI` : undefined
+          source === 'inline_ai' ? `Satır İçi AI` : source === 'chat_ai' ? `Sayfa AI` : undefined
 
         previewData = {
           type: resource.type,

@@ -38,12 +38,12 @@ export class NavigationProvider implements ActionProvider {
 
       actions.push({
         id: `navigation-${generateUUID()}`,
-        name: `Go to ${normalizedUrl}`,
+        name: `${normalizedUrl} adresine git`,
         icon: `favicon;;${url}`,
-        section: 'Navigation',
+        section: 'Gezinti',
         priority: 100,
         keywords: ['navigate', 'go', 'visit', 'url', 'website'],
-        buttonText: 'Navigate',
+        buttonText: 'Git',
         // description: `Navigate to ${normalizedUrl}`,
         handler: async () => {
           await this.service.navigateToUrlOrSearch(url)

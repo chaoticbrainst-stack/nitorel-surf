@@ -59,7 +59,7 @@
           {:else}
             <div class="default-empty">
               <Icon name="search" size="1.5rem" />
-              <div>No results found for "{value}"</div>
+              <div>"{value}" için sonuç bulunamadı</div>
             </div>
           {/if}
         </div>

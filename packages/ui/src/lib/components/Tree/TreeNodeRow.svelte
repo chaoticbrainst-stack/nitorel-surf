@@ -87,7 +87,7 @@
       {@render chevron({ isExpanded, isLoading, hasChildren })}
     {:else if isLoading}
       <!-- Loading spinner -->
-      <div class="tree-node-spinner" aria-label="Loading...">
+      <div class="tree-node-spinner" aria-label="Yükleniyor...">
         <Icon name="loader" size="14" />
       </div>
     {:else if hasChildren}

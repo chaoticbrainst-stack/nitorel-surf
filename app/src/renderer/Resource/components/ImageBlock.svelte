@@ -187,7 +187,7 @@
           on:blur={handleCaptionBlur}
           on:keydown={handleCaptionKeydown}
           on:paste={handleCaptionPaste}
-          placeholder="Add a caption..."
+          placeholder="Açıklama ekle..."
           class="caption-input"
           rows="1"
         />
@@ -195,7 +195,7 @@
         <!-- svelte-ignore a11y-click-events-have-key-events -->
         <!-- svelte-ignore a11y-no-static-element-interactions -->
         <div class="caption-text" on:click={handleCaptionClick}>
-          {caption || 'Add a caption...'}
+          {caption || 'Açıklama ekle...'}
         </div>
       {/if}
     </div>

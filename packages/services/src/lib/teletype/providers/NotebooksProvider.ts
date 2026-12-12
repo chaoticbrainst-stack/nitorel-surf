@@ -30,13 +30,13 @@ export class NotebooksProvider implements ActionProvider {
       if ('drafts'.includes(query.trim().toLowerCase())) {
         actions.push({
           id: generateUUID(),
-          name: 'Drafts',
+          name: 'Taslaklar',
           icon: `notebook`,
-          section: 'Your Notebooks',
+          section: 'Defterlerin',
           priority: 80,
           keywords: ['search', 'notebook', 'note', 'context'],
           description: ``,
-          buttonText: 'Open',
+          buttonText: 'Aç',
           handler: async () => {
             await this.browser.openNotebookInCurrentTab('drafts')
           }
@@ -54,11 +54,11 @@ export class NotebooksProvider implements ActionProvider {
       id: generateUUID(),
       name: truncate(notebook.nameValue, 30),
       icon: `notebook`,
-      section: 'Your Notebooks',
+      section: 'Defterlerin',
       priority,
       keywords,
       description: ``,
-      buttonText: 'Open',
+      buttonText: 'Aç',
       handler: async () => {
         await this.browser.openNotebookInCurrentTab(notebook.id)
       }

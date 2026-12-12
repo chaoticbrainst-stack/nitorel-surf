@@ -2,6 +2,7 @@
 Type=Application
 Name=Nitorel Surf
 GenericName=Web Browser
+GenericName[tr]=Web Tarayıcısı
 Comment=Nitorel ile entegre PKM tarayıcısı
 Exec=nitorel-surf %U
 Icon=nitorel-surf

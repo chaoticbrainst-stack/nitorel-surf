@@ -18,7 +18,7 @@ export class APIError extends Error {
 
     this.detail =
       meta.detail ||
-      (meta.status ? `Server error ${meta.status || 500}` : 'Unknown server error ocurred')
+      (meta.status ? `Sunucu hatası ${meta.status || 500}` : 'Bilinmeyen bir sunucu hatası oluştu')
 
     this.body = meta.body
     this.status = meta.status
@@ -33,7 +33,7 @@ export interface NetworkErrorMeta {
 
 export class NetworkError extends Error {
   constructor(meta: NetworkErrorMeta) {
-    const msg = meta.message || meta.cause?.message || 'Unknown network error ocurred'
+    const msg = meta.message || meta.cause?.message || 'Bilinmeyen bir ağ hatası oluştu'
 
     super(msg, { cause: meta.cause })
 
@@ -47,7 +47,7 @@ export const getErrorMessage = (err: unknown, fallback?: string) => {
   } else if (err instanceof NetworkError) {
     return err.message
   } else {
-    return fallback || 'Unknown error ocurred'
+    return fallback || 'Bilinmeyen bir hata oluştu'
   }
 }
 

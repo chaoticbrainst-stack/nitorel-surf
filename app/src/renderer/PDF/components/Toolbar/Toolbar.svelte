@@ -122,7 +122,7 @@
     <Button size="md" square onclick={() => $pdfSlickStore?.pdfSlick?.downloadOrSave()}>
       <iconify-icon height="1em" icon="tabler:download" />
       <Tooltip position="bottom" alignX="right">
-        <p class="whitespace-nowrap">Download to System</p>
+        <p class="whitespace-nowrap">Sisteme İndir</p>
       </Tooltip>
     </Button>
     <DocumentInfo />

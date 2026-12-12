@@ -25,49 +25,49 @@ const handlers: Partial<Record<string, PermissionHandler>> = {
   media: {
     getName: (req) => {
       const types = req.details.mediaTypes || []
-      if (types.includes('audio') && types.includes('video')) return 'Camera and Microphone'
-      if (types.includes('audio')) return 'Microphone'
-      if (types.includes('video')) return 'Camera'
-      return 'Media'
+      if (types.includes('audio') && types.includes('video')) return 'Kamera ve Mikrofon'
+      if (types.includes('audio')) return 'Mikrofon'
+      if (types.includes('video')) return 'Kamera'
+      return 'Medya'
     },
     getMessage: (req) => {
       const types = req.details.mediaTypes || []
       if (types.includes('audio') && types.includes('video'))
-        return 'This website wants to use your camera and microphone.'
-      if (types.includes('audio')) return 'This website wants to use your microphone.'
-      if (types.includes('video')) return 'This website wants to use your camera.'
-      return 'This website wants to access media devices.'
+        return 'Bu web sitesi kameranı ve mikrofonunu kullanmak istiyor.'
+      if (types.includes('audio')) return 'Bu web sitesi mikrofonunu kullanmak istiyor.'
+      if (types.includes('video')) return 'Bu web sitesi kameranı kullanmak istiyor.'
+      return 'Bu web sitesi medya cihazlarına erişmek istiyor.'
     },
     getDialogBoxType: () => 'info'
   },
   geolocation: {
-    getName: () => 'Location',
-    getMessage: () => 'This website wants to know your location.',
+    getName: () => 'Konum',
+    getMessage: () => 'Bu web sitesi konumunu öğrenmek istiyor.',
     getDialogBoxType: () => 'info'
   },
   notifications: {
-    getName: () => 'Notifications',
-    getMessage: () => 'This website wants to send you notifications.',
+    getName: () => 'Bildirimler',
+    getMessage: () => 'Bu web sitesi sana bildirim göndermek istiyor.',
     getDialogBoxType: () => 'info'
   },
   openExternal: {
-    getName: () => 'External Application',
-    getMessage: () => 'This website wants to open an external application.',
+    getName: () => 'Harici Uygulama',
+    getMessage: () => 'Bu web sitesi harici bir uygulama açmak istiyor.',
     getDialogBoxType: () => 'warning'
   },
   'clipboard-read': {
-    getName: () => 'Clipboard',
-    getMessage: () => 'This website wants to read from your clipboard.',
+    getName: () => 'Pano',
+    getMessage: () => 'Bu web sitesi panonu okumak istiyor.',
     getDialogBoxType: () => 'info'
   },
   'window-management': {
-    getName: () => 'Window Management',
-    getMessage: () => 'This website wants to manage browser windows.',
+    getName: () => 'Pencere Yönetimi',
+    getMessage: () => 'Bu web sitesi tarayıcı pencerelerini yönetmek istiyor.',
     getDialogBoxType: () => 'info'
   },
   'persistent-storage': {
-    getName: () => 'Persistent Storage',
-    getMessage: () => 'This website wants to persist its data locally.',
+    getName: () => 'Kalıcı Depolama',
+    getMessage: () => 'Bu web sitesi verilerini yerel olarak kalıcı saklamak istiyor.',
     getDialogBoxType: () => 'info'
   }
   // TODO: soooooon
@@ -79,7 +79,7 @@ const handlers: Partial<Record<string, PermissionHandler>> = {
 
 const defaultHandler: PermissionHandler = {
   getName: (req) => prettifyPermissionType(req.type),
-  getMessage: (req) => `This website is requesting ${prettifyPermissionType(req.type)} permission.`,
+  getMessage: (req) => `Bu web sitesi ${prettifyPermissionType(req.type)} izni istiyor.`,
   getDialogBoxType: () => 'info'
 }
 
@@ -192,13 +192,13 @@ export function setupPermissionHandlers(session: Electron.Session) {
     const handler = getHandler(request.type)
     const response = await dialog.showMessageBox({
       type: handler.getDialogBoxType(),
-      buttons: ['Allow', 'Deny'],
+      buttons: ['İzin Ver', 'Reddet'],
       defaultId: 1,
       cancelId: 1,
-      title: `${handler.getName(request)} Request`,
+      title: `${handler.getName(request)} İzni`,
       message: handler.getMessage(request),
       detail: `${websiteInfo}`,
-      checkboxLabel: 'Remember this decision',
+      checkboxLabel: 'Bu kararı hatırla',
       checkboxChecked: false
     })
 

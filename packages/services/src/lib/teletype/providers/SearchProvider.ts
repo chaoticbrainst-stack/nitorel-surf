@@ -44,11 +44,11 @@ export class SearchProvider implements ActionProvider {
       id: generateUUID(),
       name: query,
       icon: 'search',
-      section: 'Search Suggestions',
+      section: 'Arama Önerileri',
       priority,
       keywords,
       description: ``,
-      buttonText: 'Search Web',
+      buttonText: 'Web’de Ara',
       handler: async ({ viewId }) => {
         await this.browser.handleTeletypeNavigateURL(query, 'active_tab', viewId)
       }

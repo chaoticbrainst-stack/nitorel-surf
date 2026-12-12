@@ -120,7 +120,7 @@
 
       if (!silent) {
         saveState.set('saved')
-        toasts.success(spaceId ? 'Saved to Context!' : 'Saved to Stuff!')
+        toasts.success(spaceId ? 'Deftere kaydedildi!' : 'Kitaplığa kaydedildi!')
       }
 
       return resource
@@ -260,7 +260,7 @@
             <button
               tabindex="-1"
               use:tooltip={{
-                text: webviewMuted ? 'Unmute Audio' : 'Mute Audio',
+                text: webviewMuted ? 'Sesi Aç' : 'Sesi Kapat',
                 position: 'left'
               }}
               class="flex items-center p-1 rounded-md transition-colors"
@@ -286,7 +286,7 @@
 
           <button
             tabindex="-1"
-            use:tooltip={{ text: 'Reload', position: 'left' }}
+            use:tooltip={{ text: 'Yenile', position: 'left' }}
             class="flex items-center p-1 rounded-md transition-colors"
             on:click|stopPropagation={() => reloadApp()}
           >
@@ -301,7 +301,7 @@
 
           <button
             tabindex="-1"
-            use:tooltip={{ text: 'Open in Mini Browser', position: 'left' }}
+            use:tooltip={{ text: 'Mini Tarayıcıda Aç', position: 'left' }}
             class="flex items-center p-1 rounded-md transition-colors"
             on:click|stopPropagation={() => openMiniBrowser()}
           >
@@ -310,7 +310,7 @@
 
           <button
             tabindex="-1"
-            use:tooltip={{ text: 'Open as Tab', position: 'left' }}
+            use:tooltip={{ text: 'Sekme Olarak Aç', position: 'left' }}
             class="flex items-center p-1 rounded-md transition-colors"
             on:click|stopPropagation={handleOpenAsTab}
           >

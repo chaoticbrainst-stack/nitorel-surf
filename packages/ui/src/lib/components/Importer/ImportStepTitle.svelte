@@ -8,17 +8,17 @@
 </script>
 
 {#if currentStepIdx === 0}
-  <h1>Get Started Where You Left Off</h1>
+  <h1>Kaldığın Yerden Devam Et</h1>
 {:else if currentStepIdx === 1}
-  <h1>Import Your Data from {selectedBrowser?.name}</h1>
+  <h1>Verilerini {selectedBrowser?.name} Tarayıcısından İçe Aktar</h1>
 {:else if currentStepIdx === 2 && (importStatus === 'idle' || importStatus === 'importing')}
-  <h1>Importing Your Data...</h1>
+  <h1>Verilerin İçe Aktarılıyor...</h1>
 {:else if currentStepIdx === 2 && importStatus === 'done'}
-  <h1>Ready to Go! 🎉</h1>
+  <h1>Hazırsın! 🎉</h1>
 {:else if currentStepIdx === 2 && importStatus === 'error'}
-  <h1>Something went wrong!</h1>
+  <h1>Bir şeyler ters gitti!</h1>
 {:else if currentStepIdx === 3}
-  <h1>Next Steps</h1>
+  <h1>Sonraki Adımlar</h1>
 {/if}
 
 <style lang="scss">

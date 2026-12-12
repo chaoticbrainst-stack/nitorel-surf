@@ -10,33 +10,33 @@
 
 {#if currentStepIdx === 0}
   <p>
-    Nitorel Surf can import your browser history and bookmarks from your old browser so you can continue
-    where you left off.
+    Nitorel Surf, kaldığın yerden devam edebilmen için eski tarayıcındaki geçmişi ve yer imlerini
+    içe aktarabilir.
   </p>
   {#if initialImport}
-    <p>Which browser did you use before Nitorel Surf?</p>
+    <p>Nitorel Surf’ten önce hangi tarayıcıyı kullanıyordun?</p>
   {/if}
 {:else if currentStepIdx === 1}
-  <p>Choose what data you want to import from {selectedBrowser?.name} into Nitorel Surf.</p>
+  <p>{selectedBrowser?.name} tarayıcısından Nitorel Surf’e hangi verileri aktarmak istediğini seç.</p>
 {:else if currentStepIdx === 2 && (importStatus === 'idle' || importStatus === 'importing')}
   <p>
-    We are importing your data from {selectedBrowser?.name} into Nitorel Surf. This may take a couple seconds.
+    Verilerin {selectedBrowser?.name} tarayıcısından Nitorel Surf’e aktarılıyor. Bu birkaç saniye sürebilir.
   </p>
 {:else if currentStepIdx === 2 && importStatus === 'done'}
-  <p>Your data from {selectedBrowser?.name} has been imported to Nitorel Surf successfully!</p>
+  <p>{selectedBrowser?.name} verilerin Nitorel Surf’e başarıyla aktarıldı!</p>
 {:else if currentStepIdx === 2 && importStatus === 'error'}
   <p>
-    Failed to import from {selectedBrowser?.name}. Please make sure it is installed and closed, then
-    try again.
+    {selectedBrowser?.name} tarayıcısından içe aktarılamadı. Kurulu ve kapalı olduğundan emin olup
+    tekrar dene.
   </p>
-  <p>If the problem persists, open an issue: <a href="https://github.com/chaoticbrainst-stack/nitorel-surf/issues">GitHub</a></p>
+  <p>Sorun devam ederse bir kayıt aç: <a href="https://github.com/chaoticbrainst-stack/nitorel-surf/issues">GitHub</a></p>
 {:else if currentStepIdx === 3}
   <p>
-    Your imported data is now saved in Stuff, Nitorel Surf's central place for anything you save from the
-    web.
+    İçe aktarılan verilerin artık Nitorel Surf’ün web’den kaydettiğin her şeyin merkezi olan Kitaplık’ta
+    kayıtlı.
   </p>
 
-  <p>Open Stuff or use one of the shortcuts to explore your imported data:</p>
+  <p>İçe aktarılan verileri keşfetmek için Kitaplık’ı aç ya da kısayollardan birini kullan:</p>
 {/if}
 
 <style lang="scss">

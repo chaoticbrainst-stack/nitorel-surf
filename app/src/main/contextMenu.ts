@@ -32,7 +32,7 @@ const createSpaceActions = (
       type: 'separator'
     }),
     {
-      label: 'More Contexts',
+      label: 'Diğer Defterler',
       submenu: unpinnedSpaces.map((space) => createSpaceAction(space, () => handler(space)))
     }
   ]
@@ -48,6 +48,26 @@ export function setupContextMenu(window: Electron.WebContents, options: contextM
     showCopyLink: false,
     showCopyVideoAddress: true,
     showInspectElement: true,
+    labels: {
+      cut: 'Kes',
+      copy: 'Kopyala',
+      paste: 'Yapıştır',
+      selectAll: 'Tümünü Seç',
+      saveImage: 'Görseli Kaydet',
+      saveImageAs: 'Görseli Farklı Kaydet…',
+      saveVideo: 'Videoyu Kaydet',
+      saveVideoAs: 'Videoyu Farklı Kaydet…',
+      copyLink: 'Bağlantıyı Kopyala',
+      saveLinkAs: 'Bağlantıyı Farklı Kaydet…',
+      copyImage: 'Görseli Kopyala',
+      copyImageAddress: 'Görsel Adresini Kopyala',
+      copyVideoAddress: 'Video Adresini Kopyala',
+      inspect: 'Öğeyi İncele',
+      services: 'Servisler',
+      searchWithGoogle: 'Google’da Ara',
+      lookUpSelection: '“{selection}” Ara',
+      learnSpelling: 'Yazımı Öğren'
+    },
     prepend: (defaultActions, parameters) => {
       const spaces = getCachedSpaces()
 
@@ -102,14 +122,14 @@ export function setupContextMenu(window: Electron.WebContents, options: contextM
         ...nitorelItems,
         defaultActions.separator(),
         {
-          label: 'Open in New Tab',
+          label: 'Yeni Sekmede Aç',
           visible: parameters.linkURL.length > 0,
           click: () => {
             ipcSenders.openURL(parameters.linkURL, false)
           }
         },
         {
-          label: 'Open in Sidebar',
+          label: 'Kenar Çubuğunda Aç',
           visible: parameters.linkURL.length > 0,
           click: () => {
             const webContentsId = window.id
@@ -123,21 +143,21 @@ export function setupContextMenu(window: Electron.WebContents, options: contextM
         },
         defaultActions.separator(),
         {
-          label: 'Save Link',
+          label: 'Bağlantıyı Kaydet',
           visible: parameters.linkURL.length > 0,
           click: () => {
             ipcSenders.saveLink(parameters.linkURL)
           }
         },
         {
-          label: 'Save Link to Notebook',
+          label: 'Bağlantıyı Deftere Kaydet',
           visible: parameters.linkURL.length > 0,
           submenu: saveToSpaceItems
         },
         defaultActions.copyLink({}),
         defaultActions.separator(),
         {
-          label: 'Search Google for “{selection}”',
+          label: '“{selection}” için Google’da Ara',
           visible: parameters.selectionText.trim().length > 0,
           click: () => {
             ipcSenders.openURL(
@@ -147,7 +167,7 @@ export function setupContextMenu(window: Electron.WebContents, options: contextM
           }
         },
         {
-          label: 'Search Perplexity for “{selection}”',
+          label: '“{selection}” için Perplexity’de Ara',
           visible: parameters.selectionText.trim().length > 0,
           click: () => {
             ipcSenders.openURL(

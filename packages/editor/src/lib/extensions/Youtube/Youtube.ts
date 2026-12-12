@@ -312,7 +312,7 @@ export const Youtube = Node.create<YoutubeOptions>({
             class: 'error',
             style: `width: ${this.options.width}px; height: ${this.options.height}px; display: flex; align-items: center; justify-content: center;`
           },
-          'Missing video URL'
+          'Video adresi eksik'
         ]
       }
 
@@ -346,7 +346,7 @@ export const Youtube = Node.create<YoutubeOptions>({
             class: 'error',
             style: `width: ${this.options.width}px; height: ${this.options.height}px; display: flex; align-items: center; justify-content: center;`
           },
-          'Invalid video URL'
+          'Geçersiz video adresi'
         ]
       }
 
@@ -378,7 +378,7 @@ export const Youtube = Node.create<YoutubeOptions>({
           class: 'error',
           style: `width: ${this.options.width}px; height: ${this.options.height}px; display: flex; align-items: center; justify-content: center;`
         },
-        'Failed to load video'
+        'Video yüklenemedi'
       ]
     }
   }

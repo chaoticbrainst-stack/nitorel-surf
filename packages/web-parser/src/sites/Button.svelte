@@ -3,7 +3,7 @@
   const dispatch = createEventDispatcher()
 </script>
 
-<button class="youtube-button" on:click={() => dispatch('click')}>Ask Video</button>
+<button class="youtube-button" on:click={() => dispatch('click')}>Videoya Sor</button>
 
 <style>
   .youtube-button {

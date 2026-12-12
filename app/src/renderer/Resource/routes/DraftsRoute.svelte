@@ -62,10 +62,10 @@
       return [
         {
           label: hasActiveTabMention
-            ? 'Analyzing Page'
+            ? 'Sayfa analiz ediliyor'
             : hasMentions
-              ? 'Analyzing Mentions'
-              : 'Generating Prompts',
+              ? 'Bahsedilenler analiz ediliyor'
+              : 'İstemler oluşturuluyor',
           prompt: '',
           loading: true
         }
@@ -90,11 +90,11 @@
 
   const handleDeleteNote = async (note: ResourceNote) => {
     const { closeType: confirmed } = await openDialog({
-      title: `Delete <i>${truncate(note.metadata.name, 26)}</i>`,
-      message: `This can't be undone.`,
+      title: `Sil: <i>${truncate(note.metadata.name, 26)}</i>`,
+      message: `Bu işlem geri alınamaz.`,
       actions: [
-        { title: 'Cancel', type: 'reset' },
-        { title: 'Delete', type: 'submit', kind: 'danger' }
+        { title: 'İptal', type: 'reset' },
+        { title: 'Sil', type: 'submit', kind: 'danger' }
       ]
     })
     if (!confirmed) return
@@ -137,7 +137,7 @@
         if (hasMentions) {
           contextManager.getPrompts({ mentions: $mentions })
         } /*else {
-          contextManager.getPrompts({ text: 'generate prompts that are useful for the user to kick off a new research session. make them insightful and relevant' })
+          contextManager.getPrompts({ text: 'kullanıcının yeni bir araştırma oturumuna başlaması için faydalı istemler üret. istemler Türkçe, içgörülü ve alakalı olsun' })
         }*/
       }),
 
@@ -156,7 +156,7 @@
 </script>
 
 <svelte:head>
-  <title>Drafts</title>
+  <title>Taslaklar</title>
 </svelte:head>
 
 <NotebookLayout>
@@ -164,7 +164,7 @@
     <div class="tty-wrapper">
       <div class="name">
         <NotebookCover
-          title="Drafts"
+          title="Taslaklar"
           height="5ch"
           fontSize="0.3rem"
           --round-base="6px"
@@ -175,7 +175,7 @@
             ['#efefef', '#efefef']
           ]}
         />
-        <h1>Drafts</h1>
+        <h1>Taslaklar</h1>
       </div>
       <TeletypeEntry open={true} hideNavigation />
     </div>

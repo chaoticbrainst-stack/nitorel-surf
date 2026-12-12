@@ -16,7 +16,7 @@ export class ContextItemWebSearch extends ContextItemBase {
   constructor(service: ContextService, links: SearchResultLink[] = []) {
     super(service, 'web_search', 'world')
 
-    this.label = writable('Web Search')
+    this.label = writable('Web Araması')
     this.links = links
   }
 

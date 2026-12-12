@@ -15,7 +15,7 @@
   <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
   <div class="header" on:click={() => (expanded = !expanded)} contenteditable="false">
     <Icon name="chevron.right" size="16px" className="{expanded ? 'rotate-90' : ''} transition" />
-    <div>Reasoning</div>
+    <div>Düşünüyor</div>
   </div>
 
   <div class="content-wrapper" class:expanded contenteditable="false">

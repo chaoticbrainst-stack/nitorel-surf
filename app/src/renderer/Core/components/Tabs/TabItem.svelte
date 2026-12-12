@@ -62,25 +62,25 @@
     {
       type: 'action',
       icon: 'reload',
-      text: 'Reload Tab',
+      text: 'Sekmeyi Yenile',
       action: () => tab.view.webContents?.reload()
     },
     {
       type: 'action',
       icon: 'copy',
-      text: 'Copy URL',
+      text: 'Adresi Kopyala',
       action: () => tab.copyURL()
     },
     {
       type: 'action',
       icon: 'sidebar.right',
-      text: 'Open in Sidebar',
+      text: 'Kenar Çubuğunda Aç',
       action: () => browser.moveTabToSidebar(tab)
     },
     {
       type: 'action',
       icon: tab.pinned ? 'pinned-off' : 'pin',
-      text: tab.pinned ? 'Unpin Tab' : 'Pin Tab',
+      text: tab.pinned ? 'Sabitlemeyi Kaldır' : 'Sekmeyi Sabitle',
       action: async () => {
         if (tab.pinned) {
           // Unpin and move to end of pinned section
@@ -98,7 +98,7 @@
     {
       type: 'action',
       icon: 'close',
-      text: 'Close Tab',
+      text: 'Sekmeyi Kapat',
       action: () => closeTab(true)
     }
   ] satisfies CtxItem[]

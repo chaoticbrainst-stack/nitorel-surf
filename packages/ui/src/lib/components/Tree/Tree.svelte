@@ -89,7 +89,7 @@
         {#if empty}
           {@render empty()}
         {:else}
-          <span class="tree-empty-text">No items to display</span>
+          <span class="tree-empty-text">Gösterilecek öğe yok</span>
         {/if}
       </div>
     {:else}

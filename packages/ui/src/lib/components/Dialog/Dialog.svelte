@@ -33,8 +33,8 @@
     title,
     message,
     actions = [
-      { title: 'Cancel', type: 'reset' },
-      { title: 'OK', type: 'submit' }
+      { title: 'İptal', type: 'reset' },
+      { title: 'Tamam', type: 'submit' }
     ]
   }: {
     icon?: string

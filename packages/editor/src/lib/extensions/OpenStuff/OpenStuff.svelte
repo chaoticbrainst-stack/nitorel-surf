@@ -23,11 +23,11 @@
     </div>
     <div class="flex flex-row w-full justify-between">
       <div class="span flex flex-col">
-        <span class="headline">Where did this note go?</span>
-        <span class="message">Nitorel Surf has storage, called Stuff, try it out</span>
+        <span class="headline">Bu not nereye gitti?</span>
+        <span class="message">Nitorel Surf’ün Kitaplık adında bir deposu var, bir dene</span>
       </div>
       <div class="button-wrapper">
-        <Button text={`Open Stuff (${isMac() ? '⌘' : 'Ctrl'} + O)`} onClick={handleOpenStuff} />
+        <Button text={`Kitaplığı Aç (${isMac() ? '⌘' : 'Ctrl'} + O)`} onClick={handleOpenStuff} />
       </div>
     </div>
   </div>

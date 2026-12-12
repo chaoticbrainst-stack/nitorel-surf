@@ -347,7 +347,7 @@
         'image/png',
         blob,
         {
-          name: `Screenshot ${getFormattedDate(Date.now())}`
+          name: `Ekran Görüntüsü ${getFormattedDate(Date.now())}`
         },
         [ResourceTag.screenshot(), ResourceTag.silent()]
       )
@@ -648,7 +648,7 @@
             on:keydown={handleInputKeydown}
             on:click|stopPropagation
             disabled={true}
-            placeholder="Name"
+            placeholder="Ad"
             class="text-base font-medium bg-gray-800 w-full rounded-md p-1 bg-transparent focus:outline-none opacity-60 focus:opacity-100 cursor-text"
           />
         </div>
@@ -662,14 +662,14 @@
               on:click|stopPropagation={() => showPreviewView()}
               class:active={shouldShowPreview}
             >
-              <div class="flex items-center gap-2">App</div>
+              <div class="flex items-center gap-2">Uygulama</div>
             </button>
             <button
               class="no-custom px-3 py-1 text-sm"
               on:click|stopPropagation={() => showCodeView()}
               class:active={!shouldShowPreview}
             >
-              <div class="flex items-center gap-2">Code</div>
+              <div class="flex items-center gap-2">Kod</div>
             </button>
           </div>
         {/if}
@@ -679,7 +679,7 @@
             <div
               class="p-1 opacity-60"
               use:tooltip={{
-                text: 'Generating an app...',
+                text: 'Uygulama oluşturuluyor...',
                 position: 'left'
               }}
             >
@@ -697,7 +697,7 @@
               {#if showUnLink && $resource}
                 <button
                   on:click|stopPropagation={handleUnLink}
-                  use:tooltip={{ text: 'Unlink from page', position: 'left' }}
+                  use:tooltip={{ text: 'Sayfayla bağlantıyı kaldır', position: 'left' }}
                   class="flex items-center p-1 rounded-md transition-colors"
                 >
                   <Icon name="close" />
@@ -718,7 +718,7 @@
 
               {#if shouldShowPreview}
                 <button
-                  use:tooltip={{ text: 'Reload', position: 'left' }}
+                  use:tooltip={{ text: 'Yenile', position: 'left' }}
                   class="flex items-center p-1 rounded-md transition-colors"
                   on:click|stopPropagation={() => reloadApp()}
                 >
@@ -732,7 +732,7 @@
                 </button>
               {:else}
                 <button
-                  use:tooltip={{ text: 'Copy Code', position: 'left' }}
+                  use:tooltip={{ text: 'Kodu Kopyala', position: 'left' }}
                   class="flex items-center p-1 rounded-md transition-colors"
                   on:click|stopPropagation={handleCopyCode}
                 >

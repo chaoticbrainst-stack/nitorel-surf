@@ -315,7 +315,7 @@ export class WebParser {
       }
     } else if (resource.type === ResourceTypes.DOCUMENT_SPACE_NOTE) {
       return {
-        title: 'Document',
+        title: 'Belge',
         type: ResourceTypes.DOCUMENT_SPACE_NOTE,
         url: null
       }
@@ -349,13 +349,13 @@ export class WebParser {
       }
     } else if (resource.type === 'text/plain') {
       return {
-        title: 'Text',
+        title: 'Metin',
         type: 'text/plain',
         url: null
       }
     } else {
       return {
-        title: 'Unknown',
+        title: 'Bilinmeyen',
         type: 'unknown',
         url: null
       }

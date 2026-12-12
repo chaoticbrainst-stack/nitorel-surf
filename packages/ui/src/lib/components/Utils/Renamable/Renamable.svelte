@@ -133,7 +133,7 @@
   {:else if children}
     {@render children()}
   {:else}
-    <span class="renamable-empty">Click to edit</span>
+    <span class="renamable-empty">Düzenlemek için tıkla</span>
   {/if}
 </span>
 

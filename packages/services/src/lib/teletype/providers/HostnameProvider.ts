@@ -50,13 +50,13 @@ export class HostnameProvider implements ActionProvider {
     const url = entry.url ? prependProtocol(entry.url) : null
     return {
       id: `hostname-${generateUUID()}`,
-      name: `Go to ${normalizeURL(url!)}`,
+      name: `${normalizeURL(url!)} adresine git`,
       icon: url ? `favicon;;${url}` : `file;;${getFileKind(entry.type)}`,
-      section: 'Navigation',
+      section: 'Gezinti',
       priority,
       keywords,
       // description: `Navigate to ${normalizeURL(url!)}`,
-      buttonText: 'Navigate',
+      buttonText: 'Git',
       handler: async ({ viewId }) => {
         await this.browser.handleTeletypeNavigateURL(entry.url!, 'active_tab', viewId)
       }

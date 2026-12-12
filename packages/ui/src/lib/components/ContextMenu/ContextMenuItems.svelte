@@ -291,7 +291,7 @@
     <div class="search-container">
       <input
         type="text"
-        placeholder="Search..."
+        placeholder="Ara..."
         bind:value={$searchQuery}
         bind:this={searchInputElement}
         class="search-input"

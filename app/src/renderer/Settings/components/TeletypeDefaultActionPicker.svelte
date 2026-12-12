@@ -5,24 +5,24 @@
   const dispatch = createEventDispatcher<{ update: string }>()
 
   const AVAILABLE_OPTIONS = [
-    { key: 'auto', label: 'Auto (Smart)', description: 'Automatically select based on query type' },
+    { key: 'auto', label: 'Otomatik (Akıllı)', description: 'Sorgu türüne göre otomatik seç' },
     {
       key: 'always_ask',
-      label: 'Always Ask Nitorel Surf',
-      description: 'Always default to Ask Nitorel Surf action'
+      label: 'Her Zaman Nitorel Surf’e Sor',
+      description: 'Varsayılan olarak her zaman Nitorel Surf’e Sor eylemini kullan'
     },
     {
       key: 'always_search',
-      label: 'Always Web Search',
-      description: 'Always default to Search Web action'
+      label: 'Her Zaman Web’de Ara',
+      description: 'Varsayılan olarak her zaman Web’de Ara eylemini kullan'
     }
   ]
 </script>
 
 <div class="wrapper">
   <div class="header">
-    <h3>Teletype Default Action</h3>
-    <p class="description">Choose how the command bar selects actions by default</p>
+    <h3>Komut Çubuğu Varsayılan Eylemi</h3>
+    <p class="description">Komut çubuğunun varsayılan olarak eylemi nasıl seçeceğini belirle</p>
   </div>
   <select bind:value on:change={(e) => dispatch('update', e.target.value)}>
     {#each AVAILABLE_OPTIONS as option}

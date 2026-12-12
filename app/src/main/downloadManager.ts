@@ -64,7 +64,7 @@ export function initDownloadManager(partition: string) {
       log.debug('source is PDF viewer, skipping resource creation')
 
       downloadItem.setSaveDialogOptions({
-        title: 'Save PDF',
+        title: 'PDF’i Kaydet',
         defaultPath: defaultPath
       })
 
@@ -158,7 +158,7 @@ export function initDownloadManager(partition: string) {
 
         if (copyToUserDownloadsDirectory) {
           const { filePath, canceled } = await dialog.showSaveDialog(mainWindow, {
-            title: 'Save File',
+            title: 'Dosyayı Kaydet',
             defaultPath: defaultPath
           })
 
@@ -299,12 +299,12 @@ export const openResourceAsFile = async (resourceId: string, basePath: string) =
     if (!config.settings.acknowledged_editing_resource_files) {
       const { response } = await dialog.showMessageBox(mainWindow, {
         type: 'info',
-        buttons: ['I Understand', 'Cancel'],
+        buttons: ['Anladım', 'İptal'],
         defaultId: 0,
         cancelId: 1,
-        title: 'Open Resource Location',
+        title: 'Kaynak Konumunu Aç',
         message:
-          'Heads up: Please avoid renaming or moving resource files outside of Nitorel Surf to prevent issues.'
+          'Dikkat: Sorun yaşamamak için kaynak dosyalarını Nitorel Surf dışında yeniden adlandırma veya taşıma.'
       })
 
       if (response !== 0) {
@@ -370,7 +370,7 @@ export const exportResource = async (resourceId: string, basePath: string) => {
 
     // prompt user to select save location
     const { filePath, canceled } = await dialog.showSaveDialog(mainWindow, {
-      title: 'Export Resource',
+      title: 'Kaynağı Dışa Aktar',
       defaultPath: fileName
     })
 

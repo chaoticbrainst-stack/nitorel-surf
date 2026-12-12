@@ -301,7 +301,7 @@ export class BrowserService {
         await this.navigateToUrl(payload.openTabUrl, { target: 'tab' })
         payload.mentions.unshift({
           id: 'active_tab',
-          label: 'Active Tab',
+          label: 'Etkin Sekme',
           type: MentionItemType.ACTIVE_TAB,
           icon: 'sparkles'
         })
@@ -324,7 +324,7 @@ export class BrowserService {
       //   this.log.debug('No mentions in sidebar, adding active tab mention')
       //   mentions.push({
       //     id: 'active_tab',
-      //     label: 'Active Tab',
+      //     label: 'Etkin Sekme',
       //     type: MentionItemType.ACTIVE_TAB,
       //     icon: 'sparkles'
       //   })
@@ -435,7 +435,7 @@ export class BrowserService {
         resource = await this.resourceManager.createResourceNote(
           '',
           {
-            name: 'Untitled Note'
+            name: 'Adsız Not'
           },
           [ResourceTag.preloadedResource(), ResourceTag.emptyResource()]
         )

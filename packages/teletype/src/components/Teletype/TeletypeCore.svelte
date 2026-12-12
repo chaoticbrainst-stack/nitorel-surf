@@ -116,7 +116,7 @@
   })
 
   const placeholder = $derived(
-    hideNavigation ? 'Ask a question...' : 'Search the web, enter a URL or ask a question...'
+    hideNavigation ? 'Bir soru sor...' : 'Web’de ara, adres gir ya da bir soru sor...'
     // $currentAction && $currentAction.placeholder ? $currentAction.placeholder : $placeholderText
   )
 
@@ -555,7 +555,7 @@
             }}
             onkeydown={handleInputKey}
           >
-            Close
+            Kapat
           </div>
         {:else}
           {#if $currentAction?.footerText}
@@ -635,13 +635,13 @@
               disabled={$inputValueWithoutMentions.length === 0}
             >
               {#if ttyActions.secondary === 'ask'}
-                Ask Nitorel Surf
+                Nitorel Surf’e Sor
               {:else if ttyActions.secondary === 'create-note'}
-                Create Note
+                Not Oluştur
               {:else if ttyActions.secondary === 'search-web'}
-                Search Web
+                Web’de Ara
               {:else if ttyActions.secondary === 'selected'}
-                {$selectedAction?.buttonText || 'Execute'}
+                {$selectedAction?.buttonText || 'Çalıştır'}
               {/if}
 
               <ShortcutVisualizer
@@ -659,15 +659,15 @@
             disabled={$inputValueWithoutMentions.length === 0}
           >
             {#if ttyActions.primary === 'ask'}
-              Ask Nitorel Surf
+              Nitorel Surf’e Sor
             {:else if ttyActions.primary === 'create-note'}
-              Create Note
+              Not Oluştur
             {:else if ttyActions.primary === 'search-web'}
-              Search Web
+              Web’de Ara
             {:else if ttyActions.primary === 'navigate'}
-              Navigate
+              Git
             {:else if ttyActions.primary === 'selected'}
-              {$selectedAction?.buttonText || 'Search'}
+              {$selectedAction?.buttonText || 'Ara'}
             {/if}
 
             <ShortcutVisualizer shortcut={['return']} size="tiny" color="#6076f4" />
@@ -710,13 +710,13 @@
             <div transition:slide class="loading-text">
               {$currentAction?.loadingPlaceholder ||
                 fallbackAction?.loadingPlaceholder ||
-                'Loading actions...'}
+                'Eylemler yükleniyor...'}
             </div>
           {:else if !$currentAction?.requireInput && $inputValue && $inputValue.length > 0 && $currentAction !== null}
             <div transition:slide class="empty">
               {fallbackAction?.placeholder
                 ? fallbackAction.placeholder
-                : 'Nothing found, try another search'}
+                : 'Hiçbir şey bulunamadı, başka bir arama dene'}
             </div>
           {/if}
         {/if}

@@ -611,11 +611,11 @@ export const promptForFilesAndTurnIntoResources = async (
   notebookId?: string
 ) => {
   const files = await promptUserToSelectFiles({
-    title: 'Select File to Use as Context',
+    title: 'Bağlam Olarak Kullanılacak Dosyayı Seç',
     buttonLabel: 'Import to Nitorel Surf',
     filters: [
       {
-        name: 'Files',
+        name: 'Dosyalar',
         extensions: [
           'pdf',
           'png',

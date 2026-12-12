@@ -120,8 +120,8 @@ class AppMenu {
     const userDataPath = app.getPath('userData')
     const surfDataPath = join(userDataPath, 'sffs_backend')
     const label = isMac()
-      ? 'Show Nitorel Surf Data in Finder'
-      : 'Show Nitorel Surf Data in File Manager'
+      ? 'Nitorel Surf Verilerini Finder’da Göster'
+      : 'Nitorel Surf Verilerini Dosya Yöneticisinde Göster'
 
     return {
       label,
@@ -132,10 +132,10 @@ class AppMenu {
   private getSurfMenu(isMacApp = isMac()): MenuConfig {
     const surfItems = [
       ...(isMacApp
-        ? ([{ label: 'About Nitorel Surf', role: 'about' }, { type: 'separator' }] as MenuConfig[])
+        ? ([{ label: 'Nitorel Surf Hakkında', role: 'about' }, { type: 'separator' }] as MenuConfig[])
         : []),
       {
-        label: 'Preferences',
+        label: 'Ayarlar',
         accelerator: 'CmdOrCtrl+,',
         click: () => createSettingsWindow()
       },
@@ -148,23 +148,23 @@ class AppMenu {
       ...(isMacApp
         ? [
             { type: 'separator' },
-            { role: 'services', label: 'Services' },
+            { role: 'services', label: 'Servisler' },
             { type: 'separator' },
             {
-              label: 'Hide Nitorel Surf',
+              label: 'Nitorel Surf’ü Gizle',
               accelerator: 'CmdOrCtrl+H',
               role: 'hide'
             },
             {
-              label: 'Hide Others',
+              label: 'Diğerlerini Gizle',
               accelerator: 'CmdOrCtrl+Shift+H',
               role: 'hideOthers'
             },
-            { label: 'Show All', role: 'unhide' }
+            { label: 'Tümünü Göster', role: 'unhide' }
           ]
         : []),
       { type: 'separator' },
-      { label: 'Quit Nitorel Surf', role: 'quit' }
+      { label: 'Nitorel Surf’ten Çık', role: 'quit' }
     ]
 
     return {
@@ -175,16 +175,16 @@ class AppMenu {
 
   private getFileMenu(): MenuConfig {
     return {
-      label: 'File',
+      label: 'Dosya',
       submenu: [
-        ...(isMac() ? ([{ role: 'close', accelerator: 'CmdOrCtrl+Shift+W' }] as MenuConfig[]) : []),
+        ...(isMac() ? ([{ label: 'Pencereyi Kapat', role: 'close', accelerator: 'CmdOrCtrl+Shift+W' }] as MenuConfig[]) : []),
         {
-          label: 'New Tab',
+          label: 'Yeni Sekme',
           accelerator: 'CmdOrCtrl+T',
           click: () => ipcSenders.createNewTab()
         },
         {
-          label: 'Close Tab',
+          label: 'Sekmeyi Kapat',
           accelerator: 'CmdOrCtrl+W',
           click: () => ipcSenders.closeActiveTab()
         },
@@ -196,7 +196,7 @@ class AppMenu {
         // },
         {
           id: 'importFiles',
-          label: 'Import Files',
+          label: 'Dosya İçe Aktar',
           click: () => importFiles()
         },
         // {
@@ -206,23 +206,26 @@ class AppMenu {
         //     ipcSenders.openImporter()
         //   }
         // },
-        ...(isMac() ? [] : [{ type: 'separator' }, { role: 'quit' }])
+        ...(isMac() ? [] : [{ type: 'separator' }, { label: 'Çıkış', role: 'quit' }])
       ] as MenuConfig[]
     }
   }
 
   private getEditMenu(): MenuConfig {
     return {
-      label: 'Edit',
+      label: 'Düzen',
       submenu: [
-        { role: 'cut' },
-        { role: 'copy' },
-        { role: 'paste' },
-        { role: 'delete' },
-        { role: 'selectAll' },
+        { label: 'Geri Al', role: 'undo' },
+        { label: 'Yinele', role: 'redo' },
+        { type: 'separator' },
+        { label: 'Kes', role: 'cut' },
+        { label: 'Kopyala', role: 'copy' },
+        { label: 'Yapıştır', role: 'paste' },
+        { label: 'Sil', role: 'delete' },
+        { label: 'Tümünü Seç', role: 'selectAll' },
         { type: 'separator' },
         {
-          label: 'Copy URL',
+          label: 'Adresi Kopyala',
           accelerator: 'CmdOrCtrl+Shift+C',
           click: () => ipcSenders.copyActiveTabURL()
         }
@@ -232,19 +235,19 @@ class AppMenu {
 
   private getViewMenu(): MenuConfig {
     return {
-      label: 'View',
+      label: 'Görünüm',
       submenu: [
         {
           id: 'showTabsInSidebar',
-          label: 'Show Tabs in Sidebar',
+          label: 'Sekmeleri Kenar Çubuğunda Göster',
           type: 'checkbox',
           accelerator: 'CmdOrCtrl+O',
           click: () => ipcSenders.toggleTabsPosition()
         },
         { type: 'separator' },
-        { role: 'togglefullscreen' },
+        { label: 'Tam Ekran', role: 'togglefullscreen' },
         {
-          label: 'Toggle Developer Tools',
+          label: 'Geliştirici Araçları',
           accelerator: isMac() ? 'Cmd+Option+I' : 'Ctrl+Shift+I',
           click: () => ipcSenders.openDevTools()
         }
@@ -254,7 +257,7 @@ class AppMenu {
 
   private getNavigateMenu(): MenuConfig {
     return {
-      label: 'Navigate',
+      label: 'Gezinti',
       submenu: [
         // {
         //   label: 'My Stuff',
@@ -268,12 +271,12 @@ class AppMenu {
         // },
         // { type: 'separator' },
         {
-          label: 'Reload Tab',
+          label: 'Sekmeyi Yenile',
           accelerator: 'CmdOrCtrl+R',
           click: () => ipcSenders.reloadActiveTab()
         },
         {
-          label: 'Force Reload Tab',
+          label: 'Sekmeyi Zorla Yenile',
           accelerator: 'CmdOrCtrl+Shift+R',
           click: () => ipcSenders.reloadActiveTab(true)
         }
@@ -374,28 +377,28 @@ class AppMenu {
 
   private getToolsMenu(): MenuConfig {
     return {
-      label: 'Tools',
+      label: 'Araçlar',
       submenu: [
         {
           id: 'adblocker',
           // this will automatically change to the correct label on startup
           // based on the previous stored state when the adblocker is initialized
-          label: 'Enable Adblocker',
+          label: 'Reklam Engelleyiciyi Aç',
           click: () => toggleAdblocker('persist:horizon')
         },
         { type: 'separator' },
         {
-          label: 'Reload App',
+          label: 'Uygulamayı Yenile',
           role: 'reload',
           accelerator: 'CmdOrCtrl+Alt+R'
         },
         {
-          label: 'Force Reload App',
+          label: 'Uygulamayı Zorla Yenile',
           role: 'forceReload',
           accelerator: 'CmdOrCtrl+Alt+Shift+R'
         },
         {
-          label: 'Toggle Developer Tools for Nitorel Surf',
+          label: 'Nitorel Surf Geliştirici Araçları',
           accelerator: isMac() ? 'Cmd+Shift+I' : 'Option+Shift+I',
           role: 'toggleDevTools'
         }
@@ -405,33 +408,33 @@ class AppMenu {
 
   private getWindowMenu(): MenuConfig {
     return {
-      label: 'Window',
+      label: 'Pencere',
       submenu: [
-        { role: 'minimize' },
-        { role: 'zoom' },
+        { label: 'Simge Durumuna Küçült', role: 'minimize' },
+        { label: 'Yakınlaştır', role: 'zoom' },
         ...(isMac()
           ? ([
               { type: 'separator' },
-              { role: 'front' },
+              { label: 'Tümünü Öne Getir', role: 'front' },
               { type: 'separator' },
-              { role: 'window' }
+              { label: 'Pencere', role: 'window' }
             ] as MenuConfig[])
-          : [{ role: 'close' }])
+          : [{ label: 'Kapat', role: 'close' }])
       ]
     }
   }
 
   private getHelpMenu(): MenuConfig {
     return {
-      label: 'Help',
+      label: 'Yardım',
       submenu: [
         {
-          label: 'Open Cheat Sheet',
+          label: 'Kısayol Listesini Aç',
           click: () => ipcSenders.openCheatSheet(),
           accelerator: 'F1'
         },
         {
-          label: 'Open Changelog',
+          label: 'Değişiklik Günlüğünü Aç',
           click: () => ipcSenders.openChangelog()
         },
         /* TODO: renable when welcome page is ready and no bug
@@ -442,12 +445,12 @@ class AppMenu {
         */
         { type: 'separator' },
         {
-          label: 'Give Feedback',
+          label: 'Geri Bildirim Gönder',
           click: () => ipcSenders.openFeedbackPage(),
           accelerator: 'CmdOrCtrl+Shift+H'
         },
         {
-          label: 'Keyboard Shortcuts',
+          label: 'Klavye Kısayolları',
           click: () => ipcSenders.openShortcutsPage()
         }
       ]

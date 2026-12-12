@@ -28,8 +28,8 @@
   let editorFocused = true
   let editor: Editor
   let menuItems = [
-    { name: 'Save...', icon: 'save' },
-    { name: 'Copy', icon: 'copy' }
+    { name: 'Kaydet...', icon: 'save' },
+    { name: 'Kopyala', icon: 'copy' }
   ]
 
   let lastPrompt = ''
@@ -56,13 +56,13 @@
   const runningText = derived(runningAction, (runningAction) => {
     switch (runningAction) {
       case 'summarize':
-        return 'Summarizing selection…'
+        return 'Seçim özetleniyor…'
       case 'explain':
-        return 'Explaining selection…'
+        return 'Seçim açıklanıyor…'
       case 'grammar':
-        return 'Improving selection…'
+        return 'Seçim iyileştiriliyor…'
       case 'translate':
-        return 'Translating selection…'
+        return 'Seçim çevriliyor…'
       default:
         return ''
     }
@@ -240,21 +240,21 @@
 <Wrapper bind:elem expanded={$view === 'comment'}>
   {#if $view === 'initial'}
     <div class="btn-row">
-      <Button on:click={() => showAIMenu()} kind="secondary" tooltip="Ask AI">
+      <Button on:click={() => showAIMenu()} kind="secondary" tooltip="AI’a Sor">
         <Icon name="sparkles" />
       </Button>
 
       <div class="divider"></div>
 
-      <Button on:click={handleMarker} tooltip="Highlight and Save (⌘+Shift+H)">
+      <Button on:click={handleMarker} tooltip="Vurgula ve Kaydet (⌘+Shift+H)">
         <IconConfirmation bind:this={markerIcon} name="marker" />
       </Button>
 
-      <Button on:click={() => showCommentMenu()} icon="message" tooltip="Add Comment" />
+      <Button on:click={() => showCommentMenu()} icon="message" tooltip="Yorum Ekle" />
 
       <div class="divider"></div>
 
-      <Button on:click={handleAddToChat} tooltip="Add to Chat (⌘+Shift+L)">
+      <Button on:click={handleAddToChat} tooltip="Sohbete Ekle (⌘+Shift+L)">
         <Icon name="message-forward" />
       </Button>
 
@@ -305,7 +305,7 @@
               on:keypress={handleInputKey}
               disabled={running}
               type="text"
-              placeholder={running ? $runningText : 'Ask a question...'}
+              placeholder={running ? $runningText : 'Bir soru sor...'}
             />
             <!-- <Editor
               bind:this={editor}
@@ -313,7 +313,7 @@
               bind:focused={editorFocused}
               on:submit={handleAISubmit}
               autofocus={true}
-              placeholder="Ask a question..."
+              placeholder="Bir soru sor..."
             /> -->
           </div>
         </form>
@@ -333,7 +333,7 @@
           >
             {#if inputValue.length > 0 && !running}
               <!-- <kbd class="text-gray-500">↵</kbd> -->
-              <span>Submit</span>
+              <span>Gönder</span>
             {:else if running}
               <div>
                 <span class="ball"></span>
@@ -342,7 +342,7 @@
               </div>
             {:else}
               <!-- <kbd class="text-gray-500 text-xs">ESC</kbd> -->
-              <span>Cancel</span>
+              <span>İptal</span>
             {/if}
           </button>
 
@@ -372,7 +372,7 @@
           on:submit={handleComment}
           on:hashtags={handleHashtags}
           parseHashtags
-          placeholder="Jot down your thoughts…"
+          placeholder="Düşüncelerini not al…"
           autofocus
           submitOnEnter
         />
@@ -384,14 +384,14 @@
         use:autosize
         rows={1}
         disabled={running}
-        placeholder="Jot down your thoughts…"
+        placeholder="Düşüncelerini not al…"
       /> -->
 
       <!-- {#if !expandedInput}
         <Button
           on:click={handleExpandInput}
           disabled={running}
-          tooltip="Expand Input"
+          tooltip="Girişi Genişlet"
           icon="arrowHorizontal"
         />
       {/if} -->
@@ -399,7 +399,7 @@
       <Button
         type="submit"
         disabled={running}
-        tooltip={running ? 'Saving…' : 'Add Comment (↵)'}
+        tooltip={running ? 'Kaydediliyor…' : 'Yorum Ekle (↵)'}
         kind="primary"
       >
         {#if running}

@@ -94,7 +94,7 @@
           tabindex={-1}
         >
           <div class="flex flex-col space-y-1 p-2">
-            <div class="text-sm font-medium text-gray-900 py-1">Color</div>
+            <div class="text-sm font-medium text-gray-900 py-1">Renk</div>
             {#each colorStrengths as s}
               <div class="flex space-x-1">
                 {#each colorNames as name}
@@ -122,7 +122,7 @@
           <div class="p-2 flex flex-col">
             <div class="py-1 flex space-x-2 items-center">
               <label for="inkThickness" class="text-sm w-20 font-medium text-gray-900"
-                >Thickness</label
+                >Kalınlık</label
               >
               <div class="w-full flex flex-1 items-center">
                 <input
@@ -137,7 +137,7 @@
             </div>
 
             <div class="py-1 flex space-x-2 items-center">
-              <label for="inkOpacity" class="text-sm w-20 font-medium text-gray-900">Opacity</label>
+              <label for="inkOpacity" class="text-sm w-20 font-medium text-gray-900">Opaklık</label>
               <div class="w-full flex flex-1 items-center">
                 <input
                   class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none dark:bg-gray-700"

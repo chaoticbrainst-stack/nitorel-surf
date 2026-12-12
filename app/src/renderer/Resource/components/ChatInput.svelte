@@ -133,7 +133,7 @@
         [
           ...$filteredBuiltInPrompts,
           ...conditionalArrayItem($generatingPrompts, {
-            label: 'Analyzing Page',
+            label: 'Sayfa Analiz Ediliyor',
             prompt: '',
             loading: true
           }),
@@ -256,7 +256,7 @@
           {/if}
         </div>
         {#if $statusMessage.type === 'error'}
-          <button class="dismiss-button" on:click={dismissStatus} aria-label="Dismiss">
+          <button class="dismiss-button" on:click={dismissStatus} aria-label="Kapat">
             <Icon name="close" size="0.75rem" />
           </button>
         {/if}
@@ -278,7 +278,7 @@
       bind:editor
       value={inputValue}
       active={$contextManagementDialogOpen}
-      placeholder={writable($isLoading ? 'Answering...' : 'Ask me anything…')}
+      placeholder={writable($isLoading ? 'Yanıtlanıyor...' : 'Bana her şeyi sorabilirsin…')}
       bind:focusInput
       submitOnEnter
       parseMentions
@@ -318,7 +318,7 @@
                 </span>
               {:else}
                 <Icon name="cursor" size="14" />
-                <span>Ask</span>
+                <span>Sor</span>
               {/if}
             </button>
           </div>
