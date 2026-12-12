@@ -133,6 +133,10 @@ if [[ -f "$FLAGS_FILE" ]]; then
     [[ -n "\$line" ]] && FLAGS+=("\$line")
   done <"$FLAGS_FILE"
 fi
+# Record what the app loads, for the login prefetch (see nitorel-surf-prefetch).
+if [[ -x "$BIN_DIR/$APP_ID-prefetch" ]]; then
+  ( sleep 20; nice -n 19 "$BIN_DIR/$APP_ID-prefetch" --record ) >/dev/null 2>&1 &
+fi
 exec "$INSTALL_DIR/$bin" "\${FLAGS[@]}" "\$@"
 EOF
   chmod +x "$BIN_DIR/$APP_ID"

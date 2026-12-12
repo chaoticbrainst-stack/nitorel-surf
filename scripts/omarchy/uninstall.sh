@@ -7,6 +7,7 @@ UNIT="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/$APP_ID-prefetch.service"
 if [[ -f "$UNIT" ]]; then
   systemctl --user disable "$APP_ID-prefetch.service" >/dev/null 2>&1 || true
   rm -f "$UNIT"
+  rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/$APP_ID"
   systemctl --user daemon-reload 2>/dev/null || true
 fi
 rm -rf "$DATA/$APP_ID"
