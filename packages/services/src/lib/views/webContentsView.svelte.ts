@@ -98,6 +98,7 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
   private _newWindowHandlerRegistered = false
   private _lastReceivedFavicons: string[] = []
   private _programmaticNavigation = false
+  private destroyPromise: Promise<void> | undefined
   private readonly previewCapture = new PreviewCapture()
   private readonly boundsDispatcher = new BoundsDispatcher(
     (bounds) => this.saveBounds(bounds),
@@ -1346,14 +1347,19 @@ export class WebContents extends EventEmitterBase<WebContentsEmitterEvents> {
    * Cleans up the view and its resources.
    * This method is called before the view gets fully destroyed.
    */
-  onDestroy() {
+  onDestroy(): Promise<void> {
+    if (this.destroyPromise) return this.destroyPromise
     this.log.debug('Destroying web contents view')
-    // Clean up any resources or listeners associated with this view
-    void this.action(WebContentsViewActionType.DESTROY).catch((error) => {
-      this.log.warn('Failed to destroy web contents:', error)
-    })
-
-    this.cleanup()
+    this.destroyPromise = this.action(WebContentsViewActionType.DESTROY).then(
+      () => {},
+      (error) => this.log.warn('Failed to destroy web contents:', error)
+    )
+    try {
+      this.cleanup()
+    } catch (error) {
+      this.log.warn('Failed to clean up renderer subscriptions:', error)
+    }
+    return this.destroyPromise
   }
 }
 
@@ -1385,6 +1391,7 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
   private preventUnmounting: boolean = false
   private readonly lifetime = new ViewLifetime()
   private readonly nativeCreation = new NativeCreation<WebContents>()
+  private pendingNativeRelease: Promise<void> = Promise.resolve()
   private formActivityObserved = false
   private mediaActivityObserved = false
 
@@ -1733,8 +1740,11 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
     options: WebContentsViewCreateOptions,
     domElement?: HTMLElement
   ): Promise<WebContents> {
-    return this.nativeCreation.run(async () => {
-      if (this.isPermanentlyClosed) throw new Error('Cannot create a closed view')
+    return this.nativeCreation.run(async (isCurrent) => {
+      await this.pendingNativeRelease
+      if (this.isPermanentlyClosed || !isCurrent()) {
+        throw new Error('Cannot create a closed or superseded view')
+      }
       if (this.webContents) return this.webContents
 
       // @ts-ignore
@@ -1743,14 +1753,20 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
         options
       )
 
-      const release = (id: number | undefined) => {
+      const id: number | undefined = result?.webContentsId
+      const release = async () => {
         if (!id) return
-        // @ts-ignore
-        void window.api.webContentsViewAction(this.id, WebContentsViewActionType.DESTROY).catch(
-          (error: unknown) => this.log.warn('Failed to release native renderer:', error)
-        )
+        try {
+          // @ts-ignore
+          await window.api.webContentsViewAction(this.id, WebContentsViewActionType.DESTROY)
+        } catch (error) {
+          this.log.warn('Failed to release native renderer:', error)
+        }
       }
-      const id = this.lifetime.acceptCreated(result?.webContentsId, release)
+      if (this.isPermanentlyClosed || !isCurrent()) {
+        await release()
+        throw new Error('View closed or superseded during native creation')
+      }
       if (!id) throw new Error('Failed to create webContents')
 
       try {
@@ -1758,7 +1774,7 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
         this.webContents = webContents
         return webContents
       } catch (error) {
-        release(id)
+        await release()
         throw error
       }
     })
@@ -2278,18 +2294,27 @@ export class WebContentsView extends EventEmitterBase<WebContentsViewEmitterEven
     if (this.isPermanentlyClosed) return
     this.log.debug('Destroying view:', this.id)
 
-    this.onDestroy()
-    this.manager.destroy(this.id)
-
+    const renderer = this.webContents
+    this.releaseNativeRenderer()
+    if (renderer) this.manager.forgetMountedRenderer(this.id, renderer)
     this.emit(WebContentsViewEmitterNames.DESTROYED)
   }
 
-  onDestroy() {
-    if (this.webContents) {
-      this.webContents.onDestroy()
-      this.webContents = null
-    }
+  private releaseNativeRenderer() {
+    this.nativeCreation.invalidate()
+    const renderer = this.webContents
+    this.webContents = null
+    if (renderer) this.pendingNativeRelease = renderer.onDestroy()
+    this.domReady.set(false)
+    this.didFinishLoad.set(false)
+    this.isLoading.set(false)
+    this.isFocused.set(false)
+    this.isFullScreen.set(false)
+    this.isMediaPlaying.set(false)
+  }
 
+  onDestroy() {
+    this.releaseNativeRenderer()
     this.unsubs.forEach((unsub) => unsub())
     this.unsubs = []
   }
