@@ -21,6 +21,7 @@
   import { openDialog, prepareContextMenu } from '@deta/ui'
   import SmartNotesOptions from './components/SmartNotesOptions.svelte'
   import LayoutPicker from '../components/LayoutPicker.svelte'
+  import NitorelSettings from './components/NitorelSettings.svelte'
 
   // let error = ''
   // let loading = false
@@ -45,7 +46,7 @@
   ) as SettingsWindowTab | null
 
   const isDefaultBrowser = writable(false)
-  const activeTab = writable<SettingsWindowTab>(tabParam ?? 'general')
+  const activeTab = writable<SettingsWindowTab>(tabParam ?? 'nitorel')
   const models = writable<Model[]>([])
   const selectedModel = writable<string>('')
 
@@ -233,6 +234,25 @@
 <!-- svelte-ignore a11y-click-events-have-key-events -->
 <main>
   <div class="tabs drag">
+    <div class="rail-brand">
+      <img src={appIcon} alt="" />
+      <div>
+        <strong>Nitorel Surf</strong>
+        <span>Ayarlar</span>
+      </div>
+    </div>
+
+    <div
+      on:click={() => activeTab.set('nitorel')}
+      role="tab"
+      tabindex="0"
+      class="tab no-drag"
+      class:active={$activeTab === 'nitorel'}
+    >
+      <Icon name="bookmark" size="20" />
+      <h1>Nitorel</h1>
+    </div>
+
     <div
       on:click={() => activeTab.set('general')}
       role="tab"
@@ -240,8 +260,8 @@
       class="tab no-drag"
       class:active={$activeTab === 'general'}
     >
-      <Icon name="settings" size="24" />
-      <h1>General</h1>
+      <Icon name="settings" size="20" />
+      <h1>Genel</h1>
     </div>
 
     <div
@@ -251,8 +271,8 @@
       class="tab no-drag"
       class:active={$activeTab === 'ai'}
     >
-      <Icon name="sparkles" size="24" />
-      <h1>AI</h1>
+      <Icon name="sparkles" size="20" />
+      <h1>Yapay zekâ</h1>
     </div>
 
     <!-- <div
@@ -281,9 +301,17 @@
   </div>
 
   <div class="content-wrapper">
-    {#if $activeTab === 'general'}
+    {#if $activeTab === 'nitorel'}
       <article class="general">
-        <img src={appIcon} alt="App Icon" />
+        <header class="page-head">
+          <h2>Nitorel</h2>
+          <p>Hesap, Marks'a ekle ve Markdown kaydı.</p>
+        </header>
+        <NitorelSettings />
+      </article>
+    {:else if $activeTab === 'general'}
+      <article class="general">
+        <img class="app-icon" src={appIcon} alt="" />
         <div class="app-id">
           <h1>Nitorel Surf</h1>
 
@@ -306,16 +334,16 @@
           <div class="dark-mode-wrapper">
             <SettingsOption
               icon="moon"
-              title="Dark Mode"
-              description="Enable dark appearance for the application."
+              title="Koyu tema"
+              description="Uygulamayı koyu görünümde kullan."
               bind:value={isDarkMode}
               on:update={handleDarkModeToggle}
             />
           </div>
 
           <SettingsOption
-            title="Memory Saver"
-            description="Prepare new tabs and notebooks only when needed, and release inactive tab previews. Open tabs stay loaded; new tabs may open slightly slower."
+            title="Bellek tasarrufu"
+            description="Yeni sekme ve defterleri yalnız gerektiğinde hazırla, etkin olmayan sekme önizlemelerini bırak. Açık sekmeler yüklü kalır; yeni sekmeler biraz geç açılabilir."
             bind:value={userConfigSettings.memory_saver}
             on:update={handleSettingsUpdate}
           />
@@ -342,7 +370,7 @@
               <div class="license-icon" class:open={showLicenses}>
                 <Icon name="chevron.down" />
               </div>
-              Open Source Licenses And Notices
+              Açık kaynak lisansları
             </div>
 
             {#if showLicenses}
@@ -359,7 +387,7 @@
             <div class="license-icon" class:open={showMiscInfo}>
               <Icon name="chevron.down" />
             </div>
-            Miscellaneous
+            Diğer
           </div>
         </div>
       </article>
@@ -914,5 +942,145 @@
 
   .links-wrapper {
     margin-bottom: 2rem;
+  }
+  /* ---------- Nitorel look (paper, ink, peach), like nitorel.com/profil ---------- */
+  main {
+    color: var(--nt-ink, #1b1712);
+    background-color: var(--nt-paper, #fbf6ec);
+    font-family: var(--default, Inter, system-ui, sans-serif);
+  }
+
+  .tabs {
+    width: 220px;
+    gap: 4px;
+    background: var(--nt-paper-2, #efe4cf);
+    background-image: radial-gradient(var(--nt-dot, #d9cfbd) 1px, transparent 1.2px);
+    background-size: 14px 14px;
+    border-right: 1.5px solid var(--nt-line, #1b1712);
+
+    @media (prefers-color-scheme: dark) {
+      background: var(--nt-paper-2, #24201a);
+      background-image: radial-gradient(var(--nt-dot, #3a342b) 1px, transparent 1.2px);
+      background-size: 14px 14px;
+    }
+  }
+
+  .rail-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px 14px;
+    margin-bottom: 6px;
+    border-bottom: 1px dashed color-mix(in srgb, currentColor 25%, transparent);
+
+    img {
+      width: 34px;
+      height: 34px;
+    }
+    div {
+      display: grid;
+      line-height: 1.2;
+    }
+    strong {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    span {
+      font-size: 0.78rem;
+      color: var(--nt-ink-soft, #5b544a);
+    }
+  }
+
+  .tab {
+    border-radius: 10px;
+    color: var(--nt-ink-soft, #5b544a);
+    border: 1.5px solid transparent;
+
+    &:hover {
+      background: color-mix(in srgb, var(--nt-card, #fff) 70%, transparent);
+      box-shadow: none;
+    }
+
+    &.active,
+    &.active:hover {
+      color: var(--nt-ink, #1b1712);
+      background: var(--nt-card, #fff);
+      border: 1.5px solid var(--nt-line, #1b1712);
+      box-shadow: 0 2px 0 var(--nt-shadow, #1b1712);
+
+      @media (prefers-color-scheme: dark) {
+        background: var(--nt-card, #26221c);
+        box-shadow: 0 2px 0 var(--nt-shadow, #000);
+      }
+    }
+
+    h1 {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+  }
+
+  .content-wrapper {
+    background-color: var(--nt-paper, #fbf6ec);
+    box-shadow: none;
+    padding: 2.5rem 2rem;
+  }
+
+  .page-head {
+    width: 100%;
+    max-width: 620px;
+    margin-bottom: 0.5rem;
+
+    h2 {
+      margin: 0;
+      font-family: var(--font-serif, 'Gambarino', Georgia, serif);
+      font-size: 2rem;
+      font-weight: 400;
+    }
+    p {
+      margin: 4px 0 0;
+      color: var(--nt-ink-soft, #5b544a);
+      font-size: 0.92rem;
+    }
+  }
+
+  .general {
+    .app-icon {
+      width: 72px;
+      height: 72px;
+    }
+
+    .app-id {
+      h1 {
+        font-family: var(--font-serif, 'Gambarino', Georgia, serif);
+        font-weight: 400;
+      }
+      .version-pill {
+        font-size: 0.8rem;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: var(--nt-peach, #f2c48d);
+        color: #1b1712;
+        border: 1.5px solid var(--nt-ink, #1b1712);
+      }
+    }
+  }
+
+  .dev-wrapper,
+  .search-wrapper,
+  .teletype-wrapper,
+  .dark-mode-wrapper {
+    max-width: 620px;
+    background: var(--nt-card, #fff);
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    border-radius: 14px;
+    box-shadow: none;
+    margin: 0.4rem 0;
+
+    @media (prefers-color-scheme: dark) {
+      background: var(--nt-card, #26221c);
+      border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+      box-shadow: none;
+    }
   }
 </style>

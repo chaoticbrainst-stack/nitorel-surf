@@ -2,7 +2,7 @@ import { isMac } from '@deta/utils/system'
 import { app, BrowserWindow, dialog, session } from 'electron'
 import path from 'path'
 import { setAdblockerState, getAdblockerState } from './adblocker'
-import { getMainWindow, getWebContentsViews } from './mainWindow'
+import { getActiveViewWebContents, getMainWindow, getWebContentsViews } from './mainWindow'
 import { getUserConfig, updateUserConfig, updateUserConfigSettings } from './config'
 import { handleDragStart } from './drag'
 import {
@@ -23,6 +23,13 @@ import { getAppMenu } from './appMenu'
 import fs from 'fs/promises'
 import tokenManager from './token'
 import { getAccount, signIn, signOut, syncRequest } from './nitorelAccount'
+import {
+  clipToMarks,
+  getClipperSettings,
+  notifyClip,
+  openClipFolder,
+  updateClipperSettings
+} from './nitorelClipper'
 import { updateCachedSpaces } from './spaces'
 import { useLogScope } from '@deta/utils'
 
@@ -304,6 +311,54 @@ function setupIpcHandlers(backendRootPath: string) {
       log.warn('Nitorel sync request failed', err)
       return { status: 0, etag: null, body: String((err as Error)?.message ?? err) }
     }
+  })
+
+  // "Marks'a ekle" from the navigation bar: clips the active tab (see nitorelClipper.ts).
+  IPC_EVENTS_MAIN.nitorelClip.handle(async (event) => {
+    if (!validateIPCSender(event)) {
+      return { ok: false, title: '', results: [] }
+    }
+    const contents = getActiveViewWebContents()
+    if (!contents) {
+      return {
+        ok: false,
+        title: '',
+        results: [{ target: 'marks' as const, ok: false, text: 'Açık sekme yok' }]
+      }
+    }
+    const outcome = await clipToMarks(contents)
+    notifyClip(outcome)
+    return outcome
+  })
+
+  IPC_EVENTS_MAIN.nitorelClipperSettingsGet.handle(async (event) => {
+    if (!validateIPCSender(event)) throw new Error('invalid_sender')
+    return getClipperSettings()
+  })
+
+  IPC_EVENTS_MAIN.nitorelClipperSettingsSet.handle(async (event, patch) => {
+    if (!validateIPCSender(event)) throw new Error('invalid_sender')
+    return updateClipperSettings(patch ?? {})
+  })
+
+  IPC_EVENTS_MAIN.nitorelClipPickFolder.handle(async (event) => {
+    if (!validateIPCSender(event)) throw new Error('invalid_sender')
+    const owner = BrowserWindow.fromWebContents(event.sender) ?? getMainWindow()
+    const options: Electron.OpenDialogOptions = {
+      title: 'Kırpıntıların kaydedileceği klasör',
+      defaultPath: getClipperSettings().localFolder,
+      properties: ['openDirectory', 'createDirectory']
+    }
+    const result = owner
+      ? await dialog.showOpenDialog(owner, options)
+      : await dialog.showOpenDialog(options)
+    if (result.canceled || !result.filePaths[0]) return getClipperSettings()
+    return updateClipperSettings({ localFolder: result.filePaths[0] })
+  })
+
+  IPC_EVENTS_MAIN.nitorelClipOpenFolder.handle(async (event) => {
+    if (!validateIPCSender(event)) return
+    await openClipFolder()
   })
 
   IPC_EVENTS_MAIN.isDefaultBrowser.handle((event) => {

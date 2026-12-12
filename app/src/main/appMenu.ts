@@ -14,11 +14,11 @@ import {
   NITOREL_PROFILE,
   getNitorelAccount,
   notifyResult,
-  saveToMarks,
   selectionNote,
   sendToDump
 } from './nitorelBridge'
 import { getAccount, signIn, signOut } from './nitorelAccount'
+import { clipToMarks, notifyClip } from './nitorelClipper'
 import { Notification } from 'electron'
 
 const log = useLogScope('Main App Menu')
@@ -287,16 +287,12 @@ class AppMenu {
       label: 'Nitorel',
       submenu: [
         {
-          label: "Sayfayı Marks'a kaydet",
+          label: "Sayfayı Marks'a ekle (.md)",
           accelerator: 'CmdOrCtrl+Shift+M',
           click: async () => {
             const contents = getActiveViewWebContents()
             if (!contents) return
-            notifyResult(
-              'Marks',
-              await saveToMarks(contents.getURL(), contents.getTitle()),
-              openProfile
-            )
+            notifyClip(await clipToMarks(contents))
           }
         },
         {
@@ -330,6 +326,10 @@ class AppMenu {
           click: openProfile
         },
         {
+          label: 'Nitorel ayarları (Marks, .md)',
+          click: () => createSettingsWindow('nitorel')
+        },
+        {
           label: 'Nitorel ile giriş yap (senkron)',
           click: async () => {
             try {
@@ -341,7 +341,11 @@ class AppMenu {
               }).show()
             } catch (err) {
               if (String(err).includes('cancelled')) return
-              new Notification({ title: 'Nitorel', body: `Giriş yapılamadı: ${err}`, silent: true }).show()
+              new Notification({
+                title: 'Nitorel',
+                body: `Giriş yapılamadı: ${err}`,
+                silent: true
+              }).show()
             }
           }
         },
@@ -351,7 +355,11 @@ class AppMenu {
             const account = await getAccount()
             if (!account.signedIn) return
             await signOut()
-            new Notification({ title: 'Nitorel', body: 'Surf hesaptan çıkış yaptı.', silent: true }).show()
+            new Notification({
+              title: 'Nitorel',
+              body: 'Surf hesaptan çıkış yaptı.',
+              silent: true
+            }).show()
           }
         },
         {

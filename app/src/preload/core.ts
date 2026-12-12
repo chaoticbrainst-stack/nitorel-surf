@@ -37,6 +37,7 @@ import {
   setupMessagePortPrimary,
   type ShowOpenDialog,
   type NitorelSyncRequestPayload,
+  type NitorelClipperSettings,
   SpaceBasicData
 } from '@deta/services/ipc'
 
@@ -707,6 +708,12 @@ const api = {
   nitorelSignIn: () => IPC_EVENTS_RENDERER.nitorelSignIn.invoke(),
   nitorelSignOut: () => IPC_EVENTS_RENDERER.nitorelSignOut.invoke(),
   nitorelSync: (req: NitorelSyncRequestPayload) => IPC_EVENTS_RENDERER.nitorelSync.invoke(req),
+  nitorelClip: () => IPC_EVENTS_RENDERER.nitorelClip.invoke(),
+  nitorelClipperSettings: () => IPC_EVENTS_RENDERER.nitorelClipperSettingsGet.invoke(),
+  nitorelClipperSettingsUpdate: (patch: Partial<NitorelClipperSettings>) =>
+    IPC_EVENTS_RENDERER.nitorelClipperSettingsSet.invoke(patch),
+  nitorelClipPickFolder: () => IPC_EVENTS_RENDERER.nitorelClipPickFolder.invoke(),
+  nitorelClipOpenFolder: () => IPC_EVENTS_RENDERER.nitorelClipOpenFolder.invoke(),
 
   // Used by the Settings page
   getPrompts: () => {
