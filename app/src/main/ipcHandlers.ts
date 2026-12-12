@@ -32,6 +32,8 @@ import {
 } from './nitorelClipper'
 import { updateCachedSpaces } from './spaces'
 import { useLogScope } from '@deta/utils'
+import { isTopFrame, isResourceDocument, isCoreDocument, isExpectedDocument } from './ipcSenderPolicy'
+import { pathToFileURL } from 'node:url'
 
 const log = useLogScope('IpcHandlers')
 
@@ -41,37 +43,29 @@ export function setupIpc(backendRootPath: string) {
   setupIpcHandlers(backendRootPath)
 }
 
-// Make sure the sender is one of the main windows (main, settings, setup) to prevent spoofing of messages from other windows (very unlikely but still recommended)
+// Authorize the real top frame, not merely a matching WebContents id or URL prefix.
 export const validateIPCSender = (event: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent) => {
-  const validIDs: number[] = []
-  const mainWindow = getMainWindow()
-  const settingsWindow = getSettingsWindow()
-
-  if (!mainWindow) {
-    log.warn('Main window not found')
-  }
-
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    validIDs.push(mainWindow.webContents.id)
-  }
-
-  if (settingsWindow && !settingsWindow.isDestroyed()) {
-    validIDs.push(settingsWindow.webContents.id)
-  }
-
-  if (
-    event.senderFrame?.url.startsWith('surf://surf/resource/') ||
-    event.senderFrame?.url.startsWith('surf://surf/notebook')
-  ) {
-    validIDs.push(event.sender.id)
-  }
-
-  if (!validIDs.includes(event.sender.id)) {
-    log.warn('Invalid sender:', event.senderFrame?.url)
+  try {
+    const frame = event.senderFrame
+    if (!frame || event.sender.isDestroyed() || !isTopFrame(frame, event.sender.mainFrame)) return false
+    const mainWindow = getMainWindow()
+    const settingsWindow = getSettingsWindow()
+    if (mainWindow && !mainWindow.isDestroyed() && event.sender.id === mainWindow.webContents.id) {
+      return isCoreDocument(frame.url)
+    }
+    if (settingsWindow && !settingsWindow.isDestroyed() && event.sender.id === settingsWindow.webContents.id) {
+      const expected = import.meta.env.DEV && process.env.ELECTRON_RENDERER_URL
+        ? `${process.env.ELECTRON_RENDERER_URL}/Settings/settings.html`
+        : pathToFileURL(path.join(app.getAppPath(), 'out', 'renderer', 'Settings', 'settings.html')).href
+      return isExpectedDocument(frame.url, expected)
+    }
+    if (isResourceDocument(frame.url)) {
+      return getWebContentsViews().some((view) => !view.webContents.isDestroyed() && view.webContents.id === event.sender.id)
+    }
+    return false
+  } catch {
     return false
   }
-
-  return true
 }
 
 function setupIpcHandlers(backendRootPath: string) {
@@ -302,7 +296,7 @@ function setupIpcHandlers(backendRootPath: string) {
   // Only the main window runs the notes sync; the request is limited to the vault's Surf folder.
   IPC_EVENTS_MAIN.nitorelSync.handle(async (event, req) => {
     const mainWindow = getMainWindow()
-    if (!mainWindow || mainWindow.isDestroyed() || event.sender.id !== mainWindow.webContents.id) {
+    if (!validateIPCSender(event) || !mainWindow || mainWindow.isDestroyed() || event.sender.id !== mainWindow.webContents.id) {
       return { status: 403, etag: null, body: '' }
     }
     try {
