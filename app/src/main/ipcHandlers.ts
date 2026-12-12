@@ -23,7 +23,7 @@ import { getAppMenu } from './appMenu'
 import fs from 'fs/promises'
 import tokenManager from './token'
 import { getAccount, signIn, signOut, syncRequest } from './nitorelAccount'
-import { saveToMarks, sendToDay, sendToDump } from './nitorelBridge'
+import { getMarksAgenda, saveToMarks, sendToDay, sendToDump, setMarksTaskDone } from './nitorelBridge'
 import { isNitorelApp, openNitorelApp } from './nitorelApps'
 import {
   clipToMarks,
@@ -381,6 +381,25 @@ function setupIpcHandlers(backendRootPath: string) {
   IPC_EVENTS_MAIN.nitorelOpenApp.on((event, app) => {
     if (!validateIPCSender(event) || !isNitorelApp(app)) return
     openNitorelApp(app, (url) => ipcSenders.openURL(url, true))
+  })
+
+  // Sidebar agenda: the week's Marks tasks.
+  IPC_EVENTS_MAIN.nitorelMarksAgenda.handle(async (event) => {
+    if (!validateIPCSender(event)) return { ok: false, reason: 'failed' }
+    return getMarksAgenda()
+  })
+
+  IPC_EVENTS_MAIN.nitorelMarksTaskDone.handle(async (event, input) => {
+    if (!validateIPCSender(event)) return 'failed'
+    if (
+      !input ||
+      !Number.isSafeInteger(input.version) ||
+      typeof input.project_id !== 'string' ||
+      typeof input.id !== 'string' ||
+      typeof input.done !== 'boolean'
+    )
+      return 'failed'
+    return setMarksTaskDone(input)
   })
 
   IPC_EVENTS_MAIN.isDefaultBrowser.handle((event) => {

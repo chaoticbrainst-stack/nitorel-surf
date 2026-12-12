@@ -7,6 +7,7 @@
   import WebContentsView from '../WebContentsView.svelte'
   import NavigationBar from '../NavigationBar/NavigationBar.svelte'
   import NavigationBarGroup from '../NavigationBar/NavigationBarGroup.svelte'
+  import MarksAgenda from './MarksAgenda.svelte'
   import { useKVTable, type BaseKVItem } from '@deta/services'
   import { onMount } from 'svelte'
   import { isInternalRendererURL, useDebounce } from '@deta/utils'
@@ -27,6 +28,22 @@
 
   const activeSidebarView = $derived(viewManager.activeSidebarView)
   const activeSidebarLocation = $derived(activeSidebarView?.url ?? writable(null))
+
+  // Kenar çubuğu kendi başına açıldığında (varsayılan sayfa) Marks haftalık ajandası görünür.
+  // Bir sayfa "Kenar Çubuğunda Aç" ile açıldığında o sayfa görünür; butonla ikisi arasında geçilir.
+  const isDefaultSidebarPage = (url: string | null | undefined) =>
+    !url || url.startsWith('surf://notebook') || url.startsWith('surf://new')
+  let agendaOverride = $state<boolean | null>(null)
+  let lastSidebarViewId: string | null = null
+  const showAgenda = $derived(agendaOverride ?? isDefaultSidebarPage($activeSidebarLocation))
+
+  $effect(() => {
+    const id = viewManager.activeSidebarView?.id ?? null
+    if (id !== lastSidebarViewId) {
+      lastSidebarViewId = id
+      agendaOverride = null
+    }
+  })
 
   let isResizing = $state(false)
   let targetSidebarWidth = 670
@@ -121,7 +138,20 @@
     <div class="resize-handle" onmousedown={handleResizeMouseDown} data-resizing={isResizing}></div>
     <aside class:open={viewManager.sidebarViewOpen}>
       <div class="sidebar-content">
-        {#if viewManager.activeSidebarView}
+        {#if showAgenda}
+          <div class="agenda-bar">
+            <Button size="md" onclick={() => (agendaOverride = false)}>
+              <Icon name="notebook" size="1.1em" />
+              <span>Sayfaya dön</span>
+            </Button>
+            <Button size="md" square onclick={() => viewManager.setSidebarState({ open: false })}>
+              <Icon name="close" size="1.2em" />
+            </Button>
+          </div>
+          <div class="agenda-wrap">
+            <MarksAgenda />
+          </div>
+        {:else if viewManager.activeSidebarView}
           <NavigationBar
             view={viewManager.activeSidebarView}
             readonlyLocation
@@ -134,6 +164,9 @@
                 <!-- TODO: Implement sth like surf://new -->
                 <Button size="md" square onclick={handleNewNote}>
                   <Icon name="edit" size="1.2em" />
+                </Button>
+                <Button size="md" square onclick={() => (agendaOverride = true)}>
+                  <Icon name="list-check" size="1.2em" />
                 </Button>
               </NavigationBarGroup>
             {/snippet}
@@ -257,6 +290,23 @@
       width: 4px;
     }
   }
+  .agenda-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.35rem 0.4rem;
+
+    :global(button) {
+      gap: 0.4rem;
+    }
+  }
+
+  .agenda-wrap {
+    flex: 1;
+    min-height: 0;
+    padding: 0 0.4rem 0.4rem 0;
+  }
+
   aside {
     display: flex;
     width: 100%;

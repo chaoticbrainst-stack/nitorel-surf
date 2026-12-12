@@ -187,6 +187,29 @@ export interface NitorelCapture extends IPCEvent {
   output: NitorelCaptureResult
 }
 
+export type NitorelAgendaTask = {
+  id: string
+  project_id: string
+  project: string
+  title: string
+  due_date: string | null
+  done: boolean
+}
+
+export type NitorelAgendaResult =
+  | { ok: true; version: number; tasks: NitorelAgendaTask[] }
+  | { ok: false; reason: 'signed-out' | 'disabled' | 'failed' }
+
+export interface NitorelMarksAgenda extends IPCEvent {
+  payload: void
+  output: NitorelAgendaResult
+}
+
+export interface NitorelMarksTaskDone extends IPCEvent {
+  payload: { version: number; project_id: string; id: string; done: boolean }
+  output: 'ok' | 'conflict' | 'signed-out' | 'failed'
+}
+
 export type SpaceBasicData = {
   id: string
   name: string
@@ -286,6 +309,10 @@ const IPC_EVENTS = ipcService.registerEvents({
   nitorelSync: ipcService.addEventWithReturn<NitorelSync>('nitorel-sync'),
   nitorelCapture: ipcService.addEventWithReturn<NitorelCapture>('nitorel-capture'),
   nitorelOpenApp: ipcService.addEvent<NitorelCaptureTarget>('nitorel-open-app'),
+  nitorelMarksAgenda: ipcService.addEventWithReturn<NitorelMarksAgenda>('nitorel-marks-agenda'),
+  nitorelMarksTaskDone: ipcService.addEventWithReturn<NitorelMarksTaskDone>(
+    'nitorel-marks-task-done'
+  ),
   nitorelClip: ipcService.addEventWithReturn<NitorelClip>('nitorel-clip'),
   nitorelClipperSettingsGet: ipcService.addEventWithReturn<NitorelClipperSettingsGet>(
     'nitorel-clipper-settings-get'
