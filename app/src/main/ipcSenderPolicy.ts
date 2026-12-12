@@ -1,0 +1,35 @@
+type FrameIdentity = { processId: number; routingId: number; url: string }
+
+export function isTopFrame(sender: FrameIdentity | null | undefined, main: FrameIdentity | null | undefined): boolean {
+  return !!sender && !!main && sender.processId === main.processId && sender.routingId === main.routingId
+}
+
+/** Privileged resource views must be managed and match the exact internal document route. */
+export function isResourceDocument(url: string): boolean {
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === 'surf:' && parsed.hostname === 'surf' &&
+      !parsed.username && !parsed.password && !parsed.port &&
+      (!parsed.searchParams.has('raw') || parsed.searchParams.get('raw') === 'false') &&
+      (/^\/(resource|notebook)\/[^/]+\/?$/.test(parsed.pathname) || parsed.pathname === '/notebook') &&
+      !/%2f|%5c/i.test(parsed.pathname)
+  } catch { return false }
+}
+
+export function isExpectedDocument(url: string, expected: string): boolean {
+  try {
+    const actual = new URL(url)
+    const target = new URL(expected)
+    actual.search = actual.hash = ''
+    target.search = target.hash = ''
+    return !actual.username && !actual.password && actual.href === target.href
+  } catch { return false }
+}
+
+export function isCoreDocument(url: string): boolean {
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === 'surf-internal:' && parsed.hostname.toLowerCase() === 'core' &&
+      parsed.pathname === '/Core/core.html' && !parsed.username && !parsed.password && !parsed.port
+  } catch { return false }
+}
